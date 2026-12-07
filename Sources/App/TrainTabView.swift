@@ -55,6 +55,7 @@ struct TrainTabView: View {
                 } label: {
                     Image(systemName: "gearshape.fill")
                 }
+                .contentShape(Rectangle())
                 .accessibilityLabel("设置")
                 .accessibilityIdentifier("open-settings")
             }
@@ -84,10 +85,6 @@ struct TrainTabView: View {
             case .celebration(let result):
                 WorkoutSummarySheet(celebration: result, store: store)
             }
-        }
-        .confirmationDialog("放弃本次进行中的训练？", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-            Button("放弃并清空进度", role: .destructive) { store.discardActiveWorkout() }
-            Button("继续训练", role: .cancel) {}
         }
     }
 
@@ -421,6 +418,10 @@ struct TrainTabView: View {
             }
             .font(.footnote.weight(.semibold))
             .padding(.vertical, 4)
+            .confirmationDialog("放弃本次进行中的训练？", isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                Button("放弃并清空进度", role: .destructive) { store.discardActiveWorkout() }
+                Button("继续训练", role: .cancel) {}
+            }
         }
         .padding(.top, 4)
     }

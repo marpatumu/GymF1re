@@ -5,7 +5,7 @@ final class GymF1reCoreTests: XCTestCase {
     func testExerciseCatalogAndTemplateIntegrity() {
         XCTAssertEqual(ScientificProgram.exercises.count, 26)
         XCTAssertEqual(Set(ScientificProgram.exercises.map(\.id)).count, 26)
-        XCTAssertEqual(ScientificProgram.allTemplates.count, 24)
+        XCTAssertEqual(ScientificProgram.mesocycleTemplates.count, 24)
 
         for phase in 0..<4 {
             let phaseTemplates = ScientificProgram.templates(forPhase: phase)
@@ -23,10 +23,10 @@ final class GymF1reCoreTests: XCTestCase {
         }
 
         // Alternatives for any exercise exclude itself and match same muscle group
-        let smithIncline = ScientificProgram.exercise("smith-incline-press")!
-        let alts = ScientificProgram.alternatives(for: smithIncline.id)
+        let smithFlat = ScientificProgram.exercise("chest-smith-flat-press")!
+        let alts = ScientificProgram.alternatives(for: smithFlat.id)
         XCTAssertFalse(alts.isEmpty)
-        XCTAssertTrue(alts.allSatisfy { $0.muscle == .chest && $0.id != smithIncline.id })
+        XCTAssertTrue(alts.allSatisfy { $0.muscle == .chest && $0.id != smithFlat.id })
     }
 
     func testFourPhaseMesocycleVolumeAndRepDiversity() {
@@ -40,20 +40,21 @@ final class GymF1reCoreTests: XCTestCase {
         XCTAssertEqual(blockSets, [80, 93, 103, 58])
 
         // Verify rep diversity spans strength-hypertrophy through metabolic isolation
-        let allReps = Set(ScientificProgram.allTemplates.flatMap(\.exercises).map(\.reps))
+        let allReps = Set(ScientificProgram.mesocycleTemplates.flatMap(\.exercises).map(\.reps))
         for expected in [8, 10, 12, 15, 20] {
             XCTAssertTrue(allReps.contains(expected), "Expected rep target \(expected) in program")
         }
 
-        // Single-session per-muscle cap: no single muscle exceeds 11 direct sets in any template
-        for tmpl in ScientificProgram.allTemplates {
+        // Single-session per-muscle cap: chest/back <= 11 sets, 3-head delts <= 12 sets
+        for tmpl in ScientificProgram.mesocycleTemplates {
             var perMuscle: [MuscleGroup: Int] = [:]
             for planned in tmpl.exercises {
                 let muscle = ScientificProgram.exercise(planned.exerciseID)!.muscle
                 perMuscle[muscle, default: 0] += planned.sets
             }
             for (muscle, sets) in perMuscle {
-                XCTAssertLessThanOrEqual(sets, 11, "Session \(tmpl.id) exceeded per-session cap for \(muscle.title): \(sets)")
+                let cap = muscle == .shoulders ? 12 : 11
+                XCTAssertLessThanOrEqual(sets, cap, "Session \(tmpl.id) exceeded per-session cap for \(muscle.title): \(sets)")
             }
         }
     }
@@ -204,8 +205,8 @@ final class GymF1reCoreTests: XCTestCase {
               "actual": [
                 {
                   "exercise": {
-                    "id": "smith-incline-press",
-                    "name": "史密斯上斜卧推",
+                    "id": "chest-smith-flat-press",
+                    "name": "史密斯平板卧推",
                     "muscle": "胸",
                     "sets": 4,
                     "reps": 8

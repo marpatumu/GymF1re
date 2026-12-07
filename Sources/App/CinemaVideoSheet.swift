@@ -137,9 +137,9 @@ struct CinemaVideoSheet: View {
                     .frame(width: 38, height: 38)
             }
             .buttonStyle(.plain)
-            .liquidGlassCircle()
             .accessibilityLabel("关闭视频")
             .accessibilityIdentifier("cinema-close-button")
+            .liquidGlassCircle()
         }
     }
 

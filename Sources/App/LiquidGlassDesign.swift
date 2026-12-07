@@ -336,6 +336,8 @@ struct OfflinePosterView: View {
                 Image(uiImage: img)
                     .resizable()
                     .scaledToFill()
+                    .frame(width: width, height: height)
+                    .clipped()
             } else {
                 EmberTheme.elevated(scheme)
             }
@@ -348,6 +350,7 @@ struct OfflinePosterView: View {
         }
         .frame(width: width, height: height)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.75)

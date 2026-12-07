@@ -14,6 +14,20 @@ struct WorkoutCelebration: Identifiable {
     let newPRs: [String]
 }
 
+enum AppModal: Identifiable {
+    case video(ExerciseDefinition)
+    case settings
+    case celebration(WorkoutCelebration)
+
+    var id: String {
+        switch self {
+        case .video(let ex): "video-\(ex.id)"
+        case .settings: "settings"
+        case .celebration(let c): "celebration-\(c.id.uuidString)"
+        }
+    }
+}
+
 @MainActor
 @Observable
 final class RestTimerController {
@@ -136,9 +150,7 @@ final class AppStore {
     var today: Day = Day()
     var database: GymF1reDatabase
     var restTimer = RestTimerController()
-    var playingExercise: ExerciseDefinition?
-    var showingSettings = false
-    var celebration: WorkoutCelebration?
+    var activeModal: AppModal? = nil
     var toastMessage: String?
 
     let mediaCatalog = BundledMediaCatalog()
@@ -332,7 +344,7 @@ final class AppStore {
         database.activeWorkout = nil
         restTimer.stop()
         persist()
-        celebration = WorkoutCelebration(workout: finished, newPRs: prs)
+        activeModal = .celebration(WorkoutCelebration(workout: finished, newPRs: prs))
     }
 
     func updateCompletedWorkout(_ updated: CompletedWorkout) {
@@ -402,8 +414,12 @@ final class AppStore {
 
     func openVideo(exerciseID: String) {
         if let def = ScientificProgram.exercise(exerciseID) {
-            playingExercise = def
+            activeModal = .video(def)
         }
+    }
+
+    func openSettings() {
+        activeModal = .settings
     }
 
     func showToast(_ message: String) {

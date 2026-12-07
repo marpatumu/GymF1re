@@ -49,7 +49,7 @@ final class GymF1reUITests: XCTestCase {
         XCTAssertTrue(firstVideoButton.waitForExistence(timeout: 6))
         firstVideoButton.tap()
 
-        let closeVideo = app.buttons["cinema-close-button"].firstMatch
+        let closeVideo = app.descendants(matching: .any)["cinema-close-button"].firstMatch
         XCTAssertTrue(closeVideo.waitForExistence(timeout: 8), "Cinema video sheet should open")
         sleep(1)
         capture("06-Video-Theater")

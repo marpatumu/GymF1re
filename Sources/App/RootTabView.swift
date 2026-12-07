@@ -9,43 +9,11 @@ struct RootTabView: View {
         store.restTimer.isRunning || store.database.activeWorkout != nil
     }
 
-    private enum RootModal: Identifiable {
-        case video(ExerciseDefinition)
-        case settings
-        case celebration(WorkoutCelebration)
-
-        var id: String {
-            switch self {
-            case .video(let ex): "video-\(ex.id)"
-            case .settings: "settings"
-            case .celebration(let c): "celebration-\(c.id.uuidString)"
-            }
-        }
-    }
-
-    private var activeModalBinding: Binding<RootModal?> {
-        Binding(
-            get: {
-                if let ex = store.playingExercise { return .video(ex) }
-                if store.showingSettings { return .settings }
-                if let result = store.celebration { return .celebration(result) }
-                return nil
-            },
-            set: { newValue in
-                if newValue == nil {
-                    store.playingExercise = nil
-                    store.showingSettings = false
-                    store.celebration = nil
-                }
-            }
-        )
-    }
-
     var body: some View {
         rootTabs
             .tint(EmberTheme.ember)
             .preferredColorScheme(store.preferredColorScheme)
-            .sheet(item: activeModalBinding) { modal in
+            .sheet(item: $store.activeModal) { modal in
                 switch modal {
                 case .video(let exercise):
                     CinemaVideoSheet(

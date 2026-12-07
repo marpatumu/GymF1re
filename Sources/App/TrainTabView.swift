@@ -14,8 +14,7 @@ struct TrainTabView: View {
     }
 
     @Bindable var store: AppStore
-    @State private var editingSet: SetEditTarget?
-    @State private var swappingExerciseIndex: Int?
+    @State private var activeModal: TrainModal? = nil
     @State private var confirmingDiscard = false
     @Environment(\.colorScheme) private var scheme
 
@@ -48,7 +47,7 @@ struct TrainTabView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    store.showingSettings = true
+                    store.openSettings()
                 } label: {
                     Image(systemName: "gearshape.fill")
                 }
@@ -56,19 +55,7 @@ struct TrainTabView: View {
                 .accessibilityIdentifier("open-settings")
             }
         }
-        .sheet(item: Binding<TrainModal?>(
-            get: {
-                if let target = editingSet { return .editSet(target) }
-                if let idx = swappingExerciseIndex { return .swapExercise(idx) }
-                return nil
-            },
-            set: { newValue in
-                if newValue == nil {
-                    editingSet = nil
-                    swappingExerciseIndex = nil
-                }
-            }
-        )) { modal in
+        .sheet(item: $activeModal) { modal in
             switch modal {
             case .editSet(let target):
                 SetWeightPlateSheet(store: store, target: target)
@@ -81,7 +68,7 @@ struct TrainTabView: View {
                         catalog: store.mediaCatalog
                     ) { chosen in
                         store.swapExercise(at: idx, with: chosen)
-                        swappingExerciseIndex = nil
+                        activeModal = nil
                     }
                     .presentationDetents([.medium, .large])
                 }
@@ -237,6 +224,7 @@ struct TrainTabView: View {
                             OfflinePosterView(exerciseID: def.id, catalog: store.mediaCatalog, width: 68, height: 50, cornerRadius: 12)
                         }
                         .buttonStyle(.plain)
+                        .contentShape(Rectangle())
                         .accessibilityIdentifier("preview-video-\(def.id)")
 
                         VStack(alignment: .leading, spacing: 4) {
@@ -384,9 +372,9 @@ struct TrainTabView: View {
                 previousLog: OverloadAdvisor.lastLog(for: exerciseLog.exerciseID, before: active.day, in: store.database.workouts),
                 store: store,
                 onTapSetLoad: { setIdx in
-                    editingSet = SetEditTarget(exerciseIndex: exIndex, setIndex: setIdx)
+                    activeModal = .editSet(SetEditTarget(exerciseIndex: exIndex, setIndex: setIdx))
                 },
-                onSwap: { swappingExerciseIndex = exIndex }
+                onSwap: { activeModal = .swapExercise(exIndex) }
             )
         }
     }

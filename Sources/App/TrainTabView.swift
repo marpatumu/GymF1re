@@ -1,6 +1,18 @@
 import SwiftUI
 
 struct TrainTabView: View {
+    private enum TrainModal: Identifiable {
+        case editSet(SetEditTarget)
+        case swapExercise(Int)
+
+        var id: String {
+            switch self {
+            case .editSet(let target): "edit-\(target.id)"
+            case .swapExercise(let idx): "swap-\(idx)"
+            }
+        }
+    }
+
     @Bindable var store: AppStore
     @State private var editingSet: SetEditTarget?
     @State private var swappingExerciseIndex: Int?
@@ -44,26 +56,35 @@ struct TrainTabView: View {
                 .accessibilityIdentifier("open-settings")
             }
         }
-        .sheet(item: $editingSet) { target in
-            SetWeightPlateSheet(store: store, target: target)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: Binding(
-            get: { swappingExerciseIndex != nil },
-            set: { if !$0 { swappingExerciseIndex = nil } }
-        )) {
-            if let idx = swappingExerciseIndex,
-               let active = store.database.activeWorkout,
-               active.exercises.indices.contains(idx) {
-                SwapExerciseSheet(
-                    current: active.exercises[idx],
-                    catalog: store.mediaCatalog
-                ) { chosen in
-                    store.swapExercise(at: idx, with: chosen)
+        .sheet(item: Binding<TrainModal?>(
+            get: {
+                if let target = editingSet { return .editSet(target) }
+                if let idx = swappingExerciseIndex { return .swapExercise(idx) }
+                return nil
+            },
+            set: { newValue in
+                if newValue == nil {
+                    editingSet = nil
                     swappingExerciseIndex = nil
                 }
-                .presentationDetents([.medium, .large])
+            }
+        )) { modal in
+            switch modal {
+            case .editSet(let target):
+                SetWeightPlateSheet(store: store, target: target)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+            case .swapExercise(let idx):
+                if let active = store.database.activeWorkout, active.exercises.indices.contains(idx) {
+                    SwapExerciseSheet(
+                        current: active.exercises[idx],
+                        catalog: store.mediaCatalog
+                    ) { chosen in
+                        store.swapExercise(at: idx, with: chosen)
+                        swappingExerciseIndex = nil
+                    }
+                    .presentationDetents([.medium, .large])
+                }
             }
         }
         .confirmationDialog("放弃本次进行中的训练？", isPresented: $confirmingDiscard, titleVisibility: .visible) {

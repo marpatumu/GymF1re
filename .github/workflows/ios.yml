@@ -96,7 +96,7 @@ jobs:
           set -o pipefail
           swift test 2>&1 | tee logs/swift-test.log
 
-      - name: Run iOS 26 Simulator UI Tests & Capture Screenshots
+      - name: Run iOS 26 Simulator UI Tests
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_ui_tests != false }}
         run: |
           set -o pipefail
@@ -111,6 +111,10 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee logs/ui-tests.log
 
+      - name: Export iOS 26 Simulator Screenshots
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.run_ui_tests != false) }}
+        run: |
+          [ -d logs/GymF1re.xcresult ] || exit 0
           mkdir -p logs/screenshots logs/named-screenshots
           xcrun xcresulttool export attachments \
             --path logs/GymF1re.xcresult \

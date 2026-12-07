@@ -1,0 +1,169 @@
+name: Build GymF1re iOS 26 IPA
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_ui_tests:
+        description: "Run iOS 26 Simulator UI tests & capture screenshots"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: gymf1re-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26 & Resolve iOS Simulator
+        run: |
+          set -euo pipefail
+          mkdir -p logs artifacts
+          echo "=== Installed Xcode bundles ==="
+          ls -d /Applications/Xcode*.app || true
+          XCODE_26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$XCODE_26" ]; then
+            sudo xcode-select -s "$XCODE_26/Contents/Developer"
+          fi
+          xcode-select -p
+          xcodebuild -version | tee logs/xcode-version.log
+          xcodebuild -showsdks | tee logs/xcode-sdks.log
+
+          python3 - <<'PY'
+          import json, os, subprocess
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
+          data = json.loads(raw)
+          candidates = []
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              for dev in devices:
+                  if not dev.get("isAvailable", False):
+                      continue
+                  name = dev.get("name", "")
+                  if "iPhone" not in name:
+                      continue
+                  score = 0
+                  if "Pro Max" in name:
+                      score += 30
+                  elif "Pro" in name:
+                      score += 20
+                  elif "Plus" in name:
+                      score += 10
+                  candidates.append((runtime, score, name, dev["udid"]))
+          if not candidates:
+              raise SystemExit("No available iPhone simulators found!")
+          candidates.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+          runtime, _, name, udid = candidates[0]
+          print(f"Selected simulator: {name} ({udid}) on {runtime}")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fh:
+              fh.write(f"SIM_UDID={udid}\n")
+              fh.write(f"SIM_NAME={name}\n")
+          PY
+
+      - name: Verify Bundled Offline Media (26 Videos & 26 Posters)
+        run: python3 tools/verify_media.py
+
+      - name: Run GymF1reCore Unit Tests (SwiftPM)
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee logs/swift-test.log
+
+      - name: Run iOS 26 Simulator UI Tests & Capture Screenshots
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_ui_tests != false }}
+        run: |
+          set -o pipefail
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcodebuild test \
+            -project GymF1re.xcodeproj \
+            -scheme GymF1re \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -resultBundlePath logs/GymF1re.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee logs/ui-tests.log
+
+          mkdir -p logs/screenshots logs/named-screenshots
+          xcrun xcresulttool export attachments \
+            --path logs/GymF1re.xcresult \
+            --output-path logs/screenshots \
+            --type all || true
+
+          python3 - <<'PY'
+          import json, shutil
+          from pathlib import Path
+
+          src = Path("logs/screenshots")
+          dst = Path("logs/named-screenshots")
+          manifest = src / "manifest.json"
+          if manifest.exists():
+              entries = json.loads(manifest.read_text(encoding="utf-8"))
+              for test_entry in entries:
+                  for att in test_entry.get("attachments", []):
+                      exported = att.get("exportedFileName")
+                      suggested = att.get("suggestedHumanReadableName", "")
+                      if exported and (src / exported).exists() and exported.lower().endswith(".png"):
+                          clean = suggested.split("_")[0] if "_" in suggested else Path(suggested).stem
+                          out_name = f"{clean}.png" if clean else exported
+                          shutil.copy2(src / exported, dst / out_name)
+          print("Named screenshots:", sorted(p.name for p in dst.glob("*.png")))
+          PY
+
+      - name: Build Unsigned Release IPA (iOS 26 SDK)
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project GymF1re.xcodeproj \
+            -scheme GymF1re \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            2>&1 | tee logs/release-build.log
+
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/GymF1re.app"
+          test -d "$APP_PATH"
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+          IPA_NAME="GymF1re-1.0.0-${GITHUB_RUN_NUMBER}-${SHORT_SHA}-unsigned.ipa"
+
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          (cd build && zip -qry "../artifacts/${IPA_NAME}" Payload)
+          (cd artifacts && shasum -a 256 "${IPA_NAME}" > SHA256SUMS.txt)
+          cat artifacts/SHA256SUMS.txt
+          python3 tools/verify_ipa.py "artifacts/${IPA_NAME}"
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GymF1re-unsigned-IPA
+          path: |
+            artifacts/*.ipa
+            artifacts/SHA256SUMS.txt
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload Build Logs & Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GymF1re-build-logs
+          path: |
+            logs/*.log
+            logs/named-screenshots/*.png
+            logs/screenshots/*.png
+          retention-days: 7
+          if-no-files-found: ignore

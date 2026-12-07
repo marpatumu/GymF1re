@@ -42,7 +42,6 @@ struct CinemaVideoSheet: View {
         .preferredColorScheme(.dark)
         .onAppear(perform: setupPlayer)
         .onDisappear(perform: teardownPlayer)
-        .accessibilityIdentifier("cinema-video-sheet")
     }
 
     private var videoStage: some View {

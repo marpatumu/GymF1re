@@ -147,7 +147,6 @@ struct SettingsSheet: View {
                 Text(alertMessage)
             }
         }
-        .accessibilityIdentifier("settings-sheet")
     }
 
     private func prepareExport() {

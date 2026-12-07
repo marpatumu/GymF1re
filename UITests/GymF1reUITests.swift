@@ -59,13 +59,19 @@ final class GymF1reUITests: XCTestCase {
         capture("06-Video-Theater")
         closeVideo.tap()
 
+        // Wait for fullScreenCover dismissal animation to complete before opening Settings sheet
+        let dismissed = NSPredicate(format: "exists == false")
+        expectation(for: dismissed, evaluatedWith: closeVideo)
+        waitForExpectations(timeout: 5)
+        sleep(1)
+
         // Open and dismiss Settings sheet
         let openSettings = app.buttons["open-settings"].firstMatch
         XCTAssertTrue(openSettings.waitForExistence(timeout: 6))
         openSettings.tap()
 
-        let doneSettings = app.buttons["settings-done-button"].firstMatch
-        XCTAssertTrue(doneSettings.waitForExistence(timeout: 6))
+        let doneSettings = app.descendants(matching: .any)["settings-done-button"].firstMatch
+        XCTAssertTrue(doneSettings.waitForExistence(timeout: 8), "Settings sheet should open")
         doneSettings.tap()
     }
 

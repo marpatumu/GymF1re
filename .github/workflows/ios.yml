@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build-ios:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 40
     steps:
       - name: Checkout repository
@@ -31,39 +31,57 @@ jobs:
           echo "=== Installed Xcode bundles ==="
           ls -d /Applications/Xcode*.app || true
           XCODE_26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
-          if [ -n "$XCODE_26" ]; then
-            sudo xcode-select -s "$XCODE_26/Contents/Developer"
+          if [ -z "$XCODE_26" ]; then
+            echo "ERROR: No Xcode 26 bundle found in /Applications" >&2
+            exit 1
           fi
+          sudo xcode-select -s "$XCODE_26/Contents/Developer"
+          export DEVELOPER_DIR="$XCODE_26/Contents/Developer"
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
           xcode-select -p
           xcodebuild -version | tee logs/xcode-version.log
           xcodebuild -showsdks | tee logs/xcode-sdks.log
 
-          python3 - <<'PY'
-          import json, os, subprocess
+          SIM_SDK="$(xcodebuild -version -sdk iphonesimulator SDKVersion)"
+          echo "Active iPhoneSimulator SDK: $SIM_SDK"
+
+          python3 - "$SIM_SDK" <<'PY'
+          import json, os, subprocess, sys
+          sdk_ver = sys.argv[1].strip()
+          target_runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + sdk_ver.replace(".", "-")
           raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
           data = json.loads(raw)
-          candidates = []
-          for runtime, devices in data.get("devices", {}).items():
-              if "iOS" not in runtime:
-                  continue
-              for dev in devices:
-                  if not dev.get("isAvailable", False):
+
+          def pick_from(runtime_filter):
+              candidates = []
+              for runtime, devices in data.get("devices", {}).items():
+                  if not runtime_filter(runtime):
                       continue
-                  name = dev.get("name", "")
-                  if "iPhone" not in name:
-                      continue
-                  score = 0
-                  if "Pro Max" in name:
-                      score += 30
-                  elif "Pro" in name:
-                      score += 20
-                  elif "Plus" in name:
-                      score += 10
-                  candidates.append((runtime, score, name, dev["udid"]))
-          if not candidates:
+                  for dev in devices:
+                      if not dev.get("isAvailable", False):
+                          continue
+                      name = dev.get("name", "")
+                      if "iPhone" not in name:
+                          continue
+                      score = 0
+                      if "Pro Max" in name:
+                          score += 30
+                      elif "Pro" in name:
+                          score += 20
+                      elif "Plus" in name:
+                          score += 10
+                      candidates.append((runtime, score, name, dev["udid"]))
+              candidates.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+              return candidates[0] if candidates else None
+
+          chosen = (
+              pick_from(lambda r: r == target_runtime)
+              or pick_from(lambda r: "SimRuntime.iOS-26" in r)
+              or pick_from(lambda r: "SimRuntime.iOS-" in r)
+          )
+          if not chosen:
               raise SystemExit("No available iPhone simulators found!")
-          candidates.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
-          runtime, _, name, udid = candidates[0]
+          runtime, _, name, udid = chosen
           print(f"Selected simulator: {name} ({udid}) on {runtime}")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fh:
               fh.write(f"SIM_UDID={udid}\n")
@@ -88,6 +106,7 @@ jobs:
             -project GymF1re.xcodeproj \
             -scheme GymF1re \
             -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -parallel-testing-enabled NO \
             -resultBundlePath logs/GymF1re.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee logs/ui-tests.log
@@ -95,8 +114,7 @@ jobs:
           mkdir -p logs/screenshots logs/named-screenshots
           xcrun xcresulttool export attachments \
             --path logs/GymF1re.xcresult \
-            --output-path logs/screenshots \
-            --type all || true
+            --output-path logs/screenshots || true
 
           python3 - <<'PY'
           import json, shutil
@@ -127,9 +145,10 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build/DerivedData \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             2>&1 | tee logs/release-build.log
 

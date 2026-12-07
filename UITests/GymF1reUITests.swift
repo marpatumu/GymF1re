@@ -43,7 +43,23 @@ final class GymF1reUITests: XCTestCase {
         XCTAssertTrue(startButton.waitForExistence(timeout: 10), "Start workout CTA should appear on Launchpad")
         capture("02-Train-Launchpad-Light")
 
-        // Open offline Cinema Video Theater from first preview exercise poster
+        // Open and pop native NavigationStack Settings screen
+        let openSettings = app.descendants(matching: .any)["open-settings"].firstMatch
+        XCTAssertTrue(openSettings.waitForExistence(timeout: 6))
+        openSettings.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+
+        let exportButton = app.descendants(matching: .any)["settings-export-button"].firstMatch
+        if !exportButton.waitForExistence(timeout: 8) {
+            print("=== DEBUG HIERARCHY ON SETTINGS OPEN FAILURE ===")
+            print(app.debugDescription)
+            XCTFail("Settings view should open")
+        }
+        let backButton = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(backButton.waitForExistence(timeout: 5))
+        backButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(startButton.waitForExistence(timeout: 6))
+
+        // Open offline Cinema Video Theater from first preview exercise card
         let previewVideoPredicate = NSPredicate(format: "identifier BEGINSWITH 'preview-video-'")
         let firstVideoButton = app.buttons.matching(previewVideoPredicate).firstMatch
         XCTAssertTrue(firstVideoButton.waitForExistence(timeout: 6))
@@ -58,25 +74,6 @@ final class GymF1reUITests: XCTestCase {
         sleep(1)
         capture("06-Video-Theater")
         closeVideo.tap()
-
-        // Wait for fullScreenCover dismissal animation to complete before opening Settings sheet
-        let dismissed = NSPredicate(format: "exists == false")
-        expectation(for: dismissed, evaluatedWith: closeVideo)
-        waitForExpectations(timeout: 5)
-        sleep(1)
-
-        // Open and dismiss Settings sheet (use center coordinate for iOS 26 Liquid Glass toolbar buttons)
-        let openSettings = app.buttons["open-settings"].firstMatch
-        XCTAssertTrue(openSettings.waitForExistence(timeout: 6))
-        openSettings.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-
-        let doneSettings = app.descendants(matching: .any)["settings-done-button"].firstMatch
-        if !doneSettings.waitForExistence(timeout: 8) {
-            print("=== DEBUG HIERARCHY ON SETTINGS OPEN FAILURE ===")
-            print(app.debugDescription)
-            XCTFail("Settings sheet should open")
-        }
-        doneSettings.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func tapTab(_ app: XCUIApplication, title: String) {

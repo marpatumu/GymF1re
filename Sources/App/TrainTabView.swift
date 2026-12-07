@@ -4,14 +4,12 @@ struct TrainTabView: View {
     private enum TrainModal: Identifiable {
         case editSet(SetEditTarget)
         case swapExercise(Int)
-        case settings
         case celebration(WorkoutCelebration)
 
         var id: String {
             switch self {
             case .editSet(let target): "edit-\(target.id)"
             case .swapExercise(let idx): "swap-\(idx)"
-            case .settings: "settings"
             case .celebration(let c): "celebration-\(c.id.uuidString)"
             }
         }
@@ -50,12 +48,11 @@ struct TrainTabView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    activeModal = .settings
+                NavigationLink {
+                    SettingsSheet(store: store)
                 } label: {
                     Image(systemName: "gearshape.fill")
                 }
-                .contentShape(Rectangle())
                 .accessibilityLabel("设置")
                 .accessibilityIdentifier("open-settings")
             }
@@ -80,8 +77,6 @@ struct TrainTabView: View {
                     }
                     .presentationDetents([.medium, .large])
                 }
-            case .settings:
-                SettingsSheet(store: store)
             case .celebration(let result):
                 WorkoutSummarySheet(celebration: result, store: store)
             }

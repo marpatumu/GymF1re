@@ -3,7 +3,6 @@ import UniformTypeIdentifiers
 
 struct SettingsSheet: View {
     @Bindable var store: AppStore
-    @Environment(\.dismiss) private var dismiss
 
     @State private var showingExporter = false
     @State private var showingImporter = false
@@ -31,8 +30,7 @@ struct SettingsSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
+        Form {
                 Section {
                     Picker("界面主题", selection: Binding(
                         get: { store.database.preferences.themeMode },
@@ -112,40 +110,32 @@ struct SettingsSheet: View {
                     Text("关于 GymF1re")
                 }
             }
-            .navigationTitle("设置")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("完成") { dismiss() }
-                        .fontWeight(.bold)
-                        .accessibilityIdentifier("settings-done-button")
-                }
+        .navigationTitle("设置")
+        .navigationBarTitleDisplayMode(.inline)
+        .fileExporter(
+            isPresented: $showingExporter,
+            document: exportDocument,
+            contentType: .json,
+            defaultFilename: "GymF1re-Backup-\(store.today.id)"
+        ) { result in
+            switch result {
+            case .success:
+                store.showToast("备份文件已导出")
+            case .failure(let error):
+                presentAlert(title: "导出失败", message: error.localizedDescription)
             }
-            .fileExporter(
-                isPresented: $showingExporter,
-                document: exportDocument,
-                contentType: .json,
-                defaultFilename: "GymF1re-Backup-\(store.today.id)"
-            ) { result in
-                switch result {
-                case .success:
-                    store.showToast("备份文件已导出")
-                case .failure(let error):
-                    presentAlert(title: "导出失败", message: error.localizedDescription)
-                }
-            }
-            .fileImporter(
-                isPresented: $showingImporter,
-                allowedContentTypes: [.json],
-                allowsMultipleSelection: false
-            ) { result in
-                handleImport(result)
-            }
-            .alert(alertTitle, isPresented: $showingAlert) {
-                Button("好的", role: .cancel) {}
-            } message: {
-                Text(alertMessage)
-            }
+        }
+        .fileImporter(
+            isPresented: $showingImporter,
+            allowedContentTypes: [.json],
+            allowsMultipleSelection: false
+        ) { result in
+            handleImport(result)
+        }
+        .alert(alertTitle, isPresented: $showingAlert) {
+            Button("好的", role: .cancel) {}
+        } message: {
+            Text(alertMessage)
         }
     }
 

@@ -142,7 +142,6 @@ final class AppStore {
     var database: GymF1reDatabase
     var restTimer = RestTimerController()
     var videoRequest: VideoRequest? = nil
-    var settingsRequestID: UUID? = nil
     var celebrationRequest: WorkoutCelebration? = nil
     var toastMessage: String?
 
@@ -337,6 +336,7 @@ final class AppStore {
         database.activeWorkout = nil
         restTimer.stop()
         persist()
+        selectedTab = .train
         celebrationRequest = WorkoutCelebration(workout: finished, newPRs: prs)
     }
 
@@ -409,10 +409,6 @@ final class AppStore {
         if let def = ScientificProgram.exercise(exerciseID) {
             videoRequest = VideoRequest(exercise: def)
         }
-    }
-
-    func openSettings() {
-        settingsRequestID = UUID()
     }
 
     func showToast(_ message: String) {

@@ -71,7 +71,11 @@ final class GymF1reUITests: XCTestCase {
         openSettings.tap()
 
         let doneSettings = app.descendants(matching: .any)["settings-done-button"].firstMatch
-        XCTAssertTrue(doneSettings.waitForExistence(timeout: 8), "Settings sheet should open")
+        if !doneSettings.waitForExistence(timeout: 8) {
+            print("=== DEBUG HIERARCHY ON SETTINGS OPEN FAILURE ===")
+            print(app.debugDescription)
+            XCTFail("Settings sheet should open")
+        }
         doneSettings.tap()
     }
 

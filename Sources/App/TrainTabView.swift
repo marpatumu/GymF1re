@@ -4,11 +4,15 @@ struct TrainTabView: View {
     private enum TrainModal: Identifiable {
         case editSet(SetEditTarget)
         case swapExercise(Int)
+        case settings
+        case celebration(WorkoutCelebration)
 
         var id: String {
             switch self {
             case .editSet(let target): "edit-\(target.id)"
             case .swapExercise(let idx): "swap-\(idx)"
+            case .settings: "settings"
+            case .celebration(let c): "celebration-\(c.id.uuidString)"
             }
         }
     }
@@ -47,13 +51,16 @@ struct TrainTabView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    store.openSettings()
+                    activeModal = .settings
                 } label: {
                     Image(systemName: "gearshape.fill")
                 }
                 .accessibilityLabel("设置")
                 .accessibilityIdentifier("open-settings")
             }
+        }
+        .onChange(of: store.celebrationRequest) { _, result in
+            if let result { activeModal = .celebration(result) }
         }
         .sheet(item: $activeModal) { modal in
             switch modal {
@@ -72,6 +79,10 @@ struct TrainTabView: View {
                     }
                     .presentationDetents([.medium, .large])
                 }
+            case .settings:
+                SettingsSheet(store: store)
+            case .celebration(let result):
+                WorkoutSummarySheet(celebration: result, store: store)
             }
         }
         .confirmationDialog("放弃本次进行中的训练？", isPresented: $confirmingDiscard, titleVisibility: .visible) {

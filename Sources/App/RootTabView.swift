@@ -92,22 +92,9 @@ struct RootTabView: View {
 }
 
 private struct TabModalHost: ViewModifier {
-    private enum TabSheet: Identifiable {
-        case settings
-        case celebration(WorkoutCelebration)
-
-        var id: String {
-            switch self {
-            case .settings: "settings"
-            case .celebration(let c): "celebration-\(c.id.uuidString)"
-            }
-        }
-    }
-
     let store: AppStore
     let tab: AppTab
     @State private var presentedVideo: ExerciseDefinition? = nil
-    @State private var presentedSheet: TabSheet? = nil
 
     func body(content: Content) -> some View {
         content
@@ -115,28 +102,12 @@ private struct TabModalHost: ViewModifier {
                 guard store.selectedTab == tab, let req else { return }
                 presentedVideo = req.exercise
             }
-            .onChange(of: store.settingsRequestID) { _, id in
-                guard store.selectedTab == tab, id != nil else { return }
-                presentedSheet = .settings
-            }
-            .onChange(of: store.celebrationRequest) { _, celebration in
-                guard store.selectedTab == tab, let celebration else { return }
-                presentedSheet = .celebration(celebration)
-            }
             .fullScreenCover(item: $presentedVideo) { exercise in
                 CinemaVideoSheet(
                     exercise: exercise,
                     catalog: store.mediaCatalog,
                     defaultMuted: store.database.preferences.videoMutedByDefault
                 )
-            }
-            .sheet(item: $presentedSheet) { sheet in
-                switch sheet {
-                case .settings:
-                    SettingsSheet(store: store)
-                case .celebration(let result):
-                    WorkoutSummarySheet(celebration: result, store: store)
-                }
             }
     }
 }

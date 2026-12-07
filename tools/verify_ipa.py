@@ -1,4 +1,4 @@
-"""Verify the unsigned GymF1re IPA layout, binary architecture, Info.plist, and bundled 26 videos."""
+"""Verify the unsigned GymF1re IPA layout, arm64 binaries, Dynamic Island Live Activity extension, and 26 offline videos."""
 import hashlib
 import json
 import plistlib
@@ -6,6 +6,13 @@ import struct
 import sys
 import zipfile
 from pathlib import Path
+
+
+def assert_arm64(exe: bytes, label: str) -> None:
+    magic, cputype = struct.unpack("<II", exe[:8])
+    assert magic == 0xFEEDFACF and cputype == 0x0100000C, (
+        f"{label} is not arm64 Mach-O: magic={hex(magic)} cpu={hex(cputype)}"
+    )
 
 
 def verify(ipa_path: Path) -> None:
@@ -18,17 +25,35 @@ def verify(ipa_path: Path) -> None:
         info = plistlib.loads(zf.read(info_name))
         assert info.get("CFBundleIdentifier") == "com.gymf1re.app", f"Unexpected bundle ID: {info.get('CFBundleIdentifier')}"
         assert info.get("CFBundleDisplayName") == "GymF1re", f"Unexpected display name: {info.get('CFBundleDisplayName')}"
-        assert info.get("CFBundleShortVersionString") == "1.0.0", f"Unexpected version: {info.get('CFBundleShortVersionString')}"
+        assert info.get("CFBundleShortVersionString") == "1.1.0", f"Unexpected version: {info.get('CFBundleShortVersionString')}"
         assert info.get("DTPlatformName") == "iphoneos", f"Unexpected platform: {info.get('DTPlatformName')}"
+        assert info.get("NSSupportsLiveActivities") is True, "Missing NSSupportsLiveActivities=true in main Info.plist"
 
         exe_name = prefix + info["CFBundleExecutable"]
         assert exe_name in names, f"Missing executable {exe_name}"
-        exe = zf.read(exe_name)
-        magic, cputype = struct.unpack("<II", exe[:8])
-        assert magic == 0xFEEDFACF and cputype == 0x0100000C, f"Not arm64 Mach-O: magic={hex(magic)} cpu={hex(cputype)}"
+        assert_arm64(zf.read(exe_name), "GymF1re")
 
-        # Ensure no paid/incompatible extensions bundled
-        assert not any(".appex/" in n for n in names), "Unexpected app extension in IPA"
+        # Verify ONLY the expected Live Activity widget extension is embedded
+        expected_ext = prefix + "PlugIns/GymF1reWidgets.appex/"
+        appex_dirs = {n.split(".appex/")[0] + ".appex/" for n in names if ".appex/" in n}
+        assert appex_dirs == {expected_ext}, f"Unexpected app extensions: {appex_dirs}"
+
+        ext_info_name = expected_ext + "Info.plist"
+        assert ext_info_name in names, f"Missing {ext_info_name}"
+        ext_info = plistlib.loads(zf.read(ext_info_name))
+        assert ext_info.get("CFBundleIdentifier") == "com.gymf1re.app.widgets", (
+            f"Unexpected extension bundle ID: {ext_info.get('CFBundleIdentifier')}"
+        )
+        assert ext_info.get("CFBundleShortVersionString") == "1.1.0", (
+            f"Extension version mismatch: {ext_info.get('CFBundleShortVersionString')}"
+        )
+        assert ext_info.get("NSSupportsLiveActivities") is True, "Missing NSSupportsLiveActivities=true in extension Info.plist"
+        ext_point = ext_info.get("NSExtension", {}).get("NSExtensionPointIdentifier")
+        assert ext_point == "com.apple.widgetkit-extension", f"Unexpected NSExtensionPointIdentifier: {ext_point}"
+
+        ext_exe_name = expected_ext + ext_info["CFBundleExecutable"]
+        assert ext_exe_name in names, f"Missing extension executable {ext_exe_name}"
+        assert_arm64(zf.read(ext_exe_name), "GymF1reWidgets")
 
         catalog = json.loads(zf.read(prefix + "ExerciseVideoCatalog.json").decode("utf-8"))
         videos = catalog["videos"]
@@ -43,6 +68,7 @@ def verify(ipa_path: Path) -> None:
             total_bytes += len(mp4_bytes)
 
         print(f"Verified GymF1re IPA: {info['CFBundleDisplayName']} {info['CFBundleShortVersionString']} ({info['CFBundleIdentifier']}), arm64 iPhoneOS.")
+        print(f"Verified Dynamic Island Live Activity extension: {ext_info['CFBundleIdentifier']} ({ext_point}), arm64.")
         print(f"Verified {len(videos)} offline action videos ({total_bytes} bytes) and 26 posters inside IPA.")
 
 

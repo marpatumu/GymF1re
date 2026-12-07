@@ -75,10 +75,33 @@ struct SettingsSheet: View {
                     if store.database.preferences.reminderEnabled {
                         DatePicker("提醒时间", selection: reminderTimeBinding, displayedComponents: .hourAndMinute)
                     }
+
+                    LabeledContent(
+                        "灵动岛实时活动",
+                        value: store.restTimer.liveActivity.isSupportedAndEnabled ? "已开启" : "需在系统设置开启"
+                    )
+
+                    if !store.restTimer.liveActivity.lastStatusNote.isEmpty {
+                        LabeledContent("灵动岛状态", value: store.restTimer.liveActivity.lastStatusNote)
+                            .font(.caption)
+                    }
+
+                    Button {
+                        store.restTimer.start(
+                            seconds: 25,
+                            exerciseName: "灵动岛倒计时测试",
+                            workoutTitle: "GymF1re",
+                            setProgress: "退回桌面或锁屏查看"
+                        )
+                        store.showToast("已启动 25 秒计时，退回桌面查看灵动岛")
+                    } label: {
+                        Label("测试 25 秒灵动岛倒计时", systemImage: "timer.circle.fill")
+                    }
+                    .accessibilityIdentifier("settings-test-live-activity")
                 } header: {
                     Text("训练体验")
                 } footer: {
-                    Text("休息日会自动跳过训练提醒，并同步暂停补剂打卡。")
+                    Text("休息日会自动跳过训练提醒，并同步暂停补剂打卡。退出 App 或锁屏时，灵动岛将同步显示组间休息倒计时。")
                 }
 
                 Section {
@@ -102,7 +125,7 @@ struct SettingsSheet: View {
                 }
 
                 Section {
-                    LabeledContent("版本", value: "GymF1re 1.0.0")
+                    LabeledContent("版本", value: "GymF1re 1.1.0")
                     LabeledContent("离线视频库", value: "\(store.mediaCatalog.assetsByExerciseID.count)/\(ScientificProgram.exercises.count) 支高清示范")
                     LabeledContent("科学周期引擎", value: "RP MAV · Pelland 分数计组")
                     LabeledContent("数据存储", value: "纯本地离线 · 零追踪")

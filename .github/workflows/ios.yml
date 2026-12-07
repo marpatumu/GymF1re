@@ -166,12 +166,13 @@ jobs:
 
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/GymF1re.app"
           test -d "$APP_PATH"
+          APP_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist")
           SHORT_SHA=$(git rev-parse --short=7 HEAD)
-          IPA_NAME="GymF1re-1.0.0-${GITHUB_RUN_NUMBER}-${SHORT_SHA}-unsigned.ipa"
+          IPA_NAME="GymF1re-${APP_VERSION}-${GITHUB_RUN_NUMBER}-${SHORT_SHA}-unsigned.ipa"
 
           rm -rf build/Payload
           mkdir -p build/Payload
-          cp -R "$APP_PATH" build/Payload/
+          ditto "$APP_PATH" build/Payload/GymF1re.app
           (cd build && zip -qry "../artifacts/${IPA_NAME}" Payload)
           (cd artifacts && shasum -a 256 "${IPA_NAME}" > SHA256SUMS.txt)
           cat artifacts/SHA256SUMS.txt

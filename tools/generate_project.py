@@ -1,4 +1,4 @@
-"""Generate GymF1re.xcodeproj using only the Python standard library."""
+"""Generate GymF1re.xcodeproj (App + Live Activity WidgetExtension + UITests) using stdlib only."""
 import hashlib
 import json
 from pathlib import Path
@@ -6,6 +6,9 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 project_dir = root / "GymF1re.xcodeproj"
 objects = {}
+file_ref_cache: dict[str, str] = {}
+
+APP_VERSION = "1.1.0"
 
 
 def oid(name: str) -> str:
@@ -48,70 +51,121 @@ def configs(name: str, common: dict) -> str:
     )
 
 
-def files(paths: list[str]):
-    file_refs, build_refs = [], []
+def ensure_file_ref(path: str) -> str:
+    if path in file_ref_cache:
+        return file_ref_cache[path]
     kind_map = {
         ".swift": "sourcecode.swift",
         ".xcassets": "folder.assetcatalog",
         ".json": "text.json",
         ".mp4": "video.mpeg-4",
         ".jpg": "image.jpeg",
+        ".plist": "text.plist.xml",
     }
+    kind = kind_map[Path(path).suffix]
+    fref = obj(path, "PBXFileReference", lastKnownFileType=kind, path=path, sourceTree="SOURCE_ROOT")
+    file_ref_cache[path] = fref
+    return fref
+
+
+def files(target_name: str, paths: list[str]):
+    build_refs = []
     for path in paths:
-        kind = kind_map[Path(path).suffix]
-        file_ref = obj(path, "PBXFileReference", lastKnownFileType=kind, path=path, sourceTree="SOURCE_ROOT")
-        file_refs.append(file_ref)
-        build_refs.append(obj(path + "build", "PBXBuildFile", fileRef=file_ref))
-    return file_refs, build_refs
+        file_ref = ensure_file_ref(path)
+        build_refs.append(obj(f"{target_name}:{path}:build", "PBXBuildFile", fileRef=file_ref))
+    return build_refs
 
 
 def relative_glob(pattern: str) -> list[str]:
     return sorted(p.relative_to(root).as_posix() for p in root.glob(pattern))
 
 
-def target(name: str, source_paths: list[str], resource_paths: list[str], is_test: bool = False):
-    file_refs, sources = files(source_paths)
-    resource_refs, bundle = files(resource_paths)
-    product = name + (".xctest" if is_test else ".app")
+def make_dependency(dep_key: str, target_name: str) -> str:
+    proxy = obj(
+        dep_key + ":proxy",
+        "PBXContainerItemProxy",
+        containerPortal=ref("project"),
+        proxyType=1,
+        remoteGlobalIDString=ref(target_name),
+        remoteInfo=target_name,
+    )
+    return obj(dep_key, "PBXTargetDependency", target=ref(target_name), targetProxy=proxy)
+
+
+def target(
+    name: str,
+    source_paths: list[str],
+    resource_paths: list[str],
+    kind: str,  # "app" | "widget" | "uitest"
+    extra_phases: list[str] | None = None,
+    deps: list[str] | None = None,
+):
+    sources = files(name, source_paths)
+    bundle = files(name, resource_paths)
+
+    if kind == "uitest":
+        product = name + ".xctest"
+        explicit_type = "wrapper.cfbundle"
+        product_type = "com.apple.product-type.bundle.ui-testing"
+        bundle_id = "com.gymf1re.app.uitests"
+    elif kind == "widget":
+        product = name + ".appex"
+        explicit_type = "wrapper.app-extension"
+        product_type = "com.apple.product-type.app-extension"
+        bundle_id = "com.gymf1re.app.widgets"
+    else:
+        product = name + ".app"
+        explicit_type = "wrapper.application"
+        product_type = "com.apple.product-type.application"
+        bundle_id = "com.gymf1re.app"
+
     product_ref = obj(
         product,
         "PBXFileReference",
-        explicitFileType="wrapper.cfbundle" if is_test else "wrapper.application",
+        explicitFileType=explicit_type,
         includeInIndex=0,
         path=product,
         sourceTree="BUILT_PRODUCTS_DIR",
     )
+
     base = dict(
         PRODUCT_NAME="$(TARGET_NAME)",
-        PRODUCT_BUNDLE_IDENTIFIER="com.gymf1re.app" + (".uitests" if is_test else ""),
+        PRODUCT_BUNDLE_IDENTIFIER=bundle_id,
         GENERATE_INFOPLIST_FILE="YES",
         CURRENT_PROJECT_VERSION=1,
-        MARKETING_VERSION="1.0.0",
+        MARKETING_VERSION=APP_VERSION,
+        TARGETED_DEVICE_FAMILY=1,
     )
-    deps = []
-    if is_test:
+
+    if kind == "uitest":
         base.update(TEST_TARGET_NAME="GymF1re")
-        proxy = obj(
-            "proxy",
-            "PBXContainerItemProxy",
-            containerPortal=ref("project"),
-            proxyType=1,
-            remoteGlobalIDString=ref("GymF1re"),
-            remoteInfo="GymF1re",
-        )
-        deps.append(obj("dependency", "PBXTargetDependency", target=ref("GymF1re"), targetProxy=proxy))
-    else:
+    elif kind == "widget":
+        ensure_file_ref("Widgets/Info.plist")
         base.update(
+            INFOPLIST_FILE="Widgets/Info.plist",
+            INFOPLIST_KEY_CFBundleDisplayName="GymF1re 灵动岛",
+            APPLICATION_EXTENSION_API_ONLY="YES",
+            SKIP_INSTALL="YES",
+            LD_RUNPATH_SEARCH_PATHS=[
+                "$(inherited)",
+                "@executable_path/Frameworks",
+                "@executable_path/../../Frameworks",
+            ],
+        )
+    else:
+        ensure_file_ref("Resources/Info.plist")
+        base.update(
+            INFOPLIST_FILE="Resources/Info.plist",
             INFOPLIST_KEY_CFBundleDisplayName="GymF1re",
             INFOPLIST_KEY_UILaunchScreen_Generation="YES",
             INFOPLIST_KEY_LSApplicationCategoryType="public.app-category.healthcare-fitness",
             ASSETCATALOG_COMPILER_APPICON_NAME="AppIcon",
             ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME="AccentColor",
-            TARGETED_DEVICE_FAMILY=1,
             INFOPLIST_KEY_UIApplicationSceneManifest_Generation="YES",
             INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents="YES",
             INFOPLIST_KEY_UISupportedInterfaceOrientations="UIInterfaceOrientationPortrait",
         )
+
     phases = [
         obj(
             name + phase,
@@ -122,20 +176,28 @@ def target(name: str, source_paths: list[str], resource_paths: list[str], is_tes
         )
         for phase, members in [("Sources", sources), ("Frameworks", []), ("Resources", bundle)]
     ]
+    if extra_phases:
+        phases.extend(extra_phases)
+
     target_ref = obj(
         name,
         "PBXNativeTarget",
         buildConfigurationList=configs(name, base),
         buildPhases=phases,
         buildRules=[],
-        dependencies=deps,
+        dependencies=deps or [],
         name=name,
         productName=name,
         productReference=product_ref,
-        productType="com.apple.product-type.bundle.ui-testing" if is_test else "com.apple.product-type.application",
+        productType=product_type,
     )
-    return target_ref, file_refs + resource_refs, product_ref
+    return target_ref, product_ref
 
+
+shared_sources = relative_glob("Sources/Shared/*.swift")
+widget_sources = relative_glob("Widgets/*.swift") + shared_sources
+app_sources = relative_glob("Sources/App/*.swift") + relative_glob("Sources/Core/*.swift") + shared_sources
+uitest_sources = relative_glob("UITests/*.swift")
 
 resources = (
     ["Resources/Assets.xcassets"]
@@ -143,14 +205,59 @@ resources = (
     + relative_glob("Resources/Media/*.mp4")
     + relative_glob("Resources/Media/*.jpg")
 )
-app, app_files, app_product = target(
-    "GymF1re",
-    relative_glob("Sources/App/*.swift") + relative_glob("Sources/Core/*.swift"),
-    resources,
+
+# 1. Widget Extension target (Live Activity / Dynamic Island)
+widget_target, widget_product = target("GymF1reWidgets", widget_sources, [], "widget")
+
+# 2. Embed Foundation Extensions phase for main App target
+embed_widget_build = obj(
+    "GymF1reWidgets:embed",
+    "PBXBuildFile",
+    fileRef=widget_product,
+    settings={"ATTRIBUTES": ["RemoveHeadersOnCopy"]},
 )
-tests, test_files, test_product = target("GymF1reUITests", relative_glob("UITests/*.swift"), [], True)
-products = obj("products", "PBXGroup", children=[app_product, test_product], name="Products", sourceTree="<group>")
-main = obj("main", "PBXGroup", children=app_files + test_files + [products], sourceTree="<group>")
+embed_extensions_phase = obj(
+    "GymF1reEmbedExtensions",
+    "PBXCopyFilesBuildPhase",
+    buildActionMask=2147483647,
+    dstPath="",
+    dstSubfolderSpec=13,
+    files=[embed_widget_build],
+    name="Embed Foundation Extensions",
+    runOnlyForDeploymentPostprocessing=0,
+)
+app_dep_widget = make_dependency("GymF1re->GymF1reWidgets", "GymF1reWidgets")
+
+# 3. Main App target
+app_target, app_product = target(
+    "GymF1re",
+    app_sources,
+    resources,
+    "app",
+    extra_phases=[embed_extensions_phase],
+    deps=[app_dep_widget],
+)
+
+# 4. UI Tests target
+uitest_dep_app = make_dependency("GymF1reUITests->GymF1re", "GymF1re")
+tests_target, test_product = target(
+    "GymF1reUITests",
+    uitest_sources,
+    [],
+    "uitest",
+    deps=[uitest_dep_app],
+)
+
+products = obj(
+    "products",
+    "PBXGroup",
+    children=[app_product, widget_product, test_product],
+    name="Products",
+    sourceTree="<group>",
+)
+main_children = list(file_ref_cache.values()) + [products]
+main = obj("main", "PBXGroup", children=main_children, sourceTree="<group>")
+
 project = obj(
     "project",
     "PBXProject",
@@ -175,7 +282,7 @@ project = obj(
     productRefGroup=products,
     projectDirPath="",
     projectRoot="",
-    targets=[app, tests],
+    targets=[app_target, widget_target, tests_target],
 )
 
 project_dir.mkdir(exist_ok=True)
@@ -196,11 +303,13 @@ def build_ref(name: str, product: str) -> str:
 
 
 app_ref = build_ref("GymF1re", "GymF1re.app")
+widget_ref = build_ref("GymF1reWidgets", "GymF1reWidgets.appex")
 test_ref = build_ref("GymF1reUITests", "GymF1reUITests.xctest")
 (schemes / "GymF1re.xcscheme").write_text(
     f"""<?xml version="1.0" encoding="UTF-8"?>
 <Scheme LastUpgradeVersion="2600" version="1.7">
   <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES"><BuildActionEntries>
+    <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">{widget_ref}</BuildActionEntry>
     <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">{app_ref}</BuildActionEntry>
     <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">{test_ref}</BuildActionEntry>
   </BuildActionEntries></BuildAction>
@@ -213,4 +322,7 @@ test_ref = build_ref("GymF1reUITests", "GymF1reUITests.xctest")
 """,
     encoding="utf-8",
 )
-print(f"Generated GymF1re.xcodeproj with {len(app_files)} app entries and {len(test_files)} UI test entries.")
+print(
+    f"Generated GymF1re.xcodeproj v{APP_VERSION}: {len(app_sources)} app sources, "
+    f"{len(widget_sources)} widget sources, {len(uitest_sources)} UI test sources, {len(resources)} resources."
+)

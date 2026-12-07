@@ -27,6 +27,11 @@ struct RootTabView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.refreshDay() }
         }
+        .onOpenURL { url in
+            if url.scheme == "gymf1re" {
+                store.selectedTab = .train
+            }
+        }
     }
 
     @ViewBuilder

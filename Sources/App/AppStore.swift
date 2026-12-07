@@ -29,8 +29,12 @@ final class RestTimerController {
     private(set) var totalSeconds = 90
     private(set) var exerciseName: String?
     private(set) var completedTick = 0
+    let liveActivity = RestLiveActivityManager()
 
+    @ObservationIgnored private var startDate: Date?
     @ObservationIgnored private var endDate: Date?
+    @ObservationIgnored private var workoutTitle: String = "GymF1re"
+    @ObservationIgnored private var setProgress: String = "组间休息"
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let center = UNUserNotificationCenter.current()
 
@@ -43,34 +47,66 @@ final class RestTimerController {
         String(format: "%d:%02d", remainingSeconds / 60, remainingSeconds % 60)
     }
 
-    func start(seconds: Int, exerciseName: String?) {
+    func start(
+        seconds: Int,
+        exerciseName: String?,
+        workoutTitle: String = "GymF1re",
+        setProgress: String = "组间休息"
+    ) {
         let clamped = max(15, seconds)
+        let now = Date()
+        let end = now.addingTimeInterval(TimeInterval(clamped))
         totalSeconds = clamped
         remainingSeconds = clamped
         self.exerciseName = exerciseName
-        endDate = Date().addingTimeInterval(TimeInterval(clamped))
+        self.workoutTitle = workoutTitle
+        self.setProgress = setProgress
+        self.startDate = now
+        self.endDate = end
         isRunning = true
         scheduleNotification(after: clamped, exerciseName: exerciseName)
+        liveActivity.startOrUpdate(
+            workoutTitle: workoutTitle,
+            exerciseName: exerciseName ?? "组间休息",
+            setProgress: setProgress,
+            startDate: now,
+            endDate: end,
+            totalSeconds: clamped
+        )
         startTicker()
     }
 
     func adjust(by delta: Int) {
         guard isRunning, let endDate else { return }
-        let left = max(5, Int(ceil(endDate.timeIntervalSinceNow)) + delta)
+        let now = Date()
+        let left = max(5, Int(ceil(endDate.timeIntervalSince(now))) + delta)
+        let newEnd = now.addingTimeInterval(TimeInterval(left))
         totalSeconds = max(totalSeconds, left)
         remainingSeconds = left
-        self.endDate = Date().addingTimeInterval(TimeInterval(left))
+        let effectiveStart = min(startDate ?? now, now)
+        self.startDate = effectiveStart
+        self.endDate = newEnd
         scheduleNotification(after: left, exerciseName: exerciseName)
+        liveActivity.startOrUpdate(
+            workoutTitle: workoutTitle,
+            exerciseName: exerciseName ?? "组间休息",
+            setProgress: setProgress,
+            startDate: effectiveStart,
+            endDate: newEnd,
+            totalSeconds: totalSeconds
+        )
     }
 
     func stop() {
         task?.cancel()
         task = nil
+        startDate = nil
         endDate = nil
         isRunning = false
         remainingSeconds = 0
         exerciseName = nil
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
+        liveActivity.stopImmediately()
     }
 
     func syncOnForeground() {
@@ -99,14 +135,19 @@ final class RestTimerController {
     }
 
     private func finish() {
+        let finishedName = exerciseName ?? "组间休息"
+        let finishedProgress = setProgress
+        let finishedTotal = totalSeconds
         task?.cancel()
         task = nil
+        startDate = nil
         endDate = nil
         isRunning = false
         remainingSeconds = 0
         exerciseName = nil
         completedTick += 1
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
+        liveActivity.finish(exerciseName: finishedName, setProgress: finishedProgress, totalSeconds: finishedTotal)
     }
 
     private func scheduleNotification(after seconds: Int, exerciseName: String?) {
@@ -173,6 +214,9 @@ final class AppStore {
         #if DEBUG
         applyUITestSeedIfNeeded()
         #endif
+        if !Self.isUITesting {
+            restTimer.liveActivity.cleanupStaleOnLaunch()
+        }
     }
 
     func refreshDay() {
@@ -231,7 +275,14 @@ final class AppStore {
 
         if nowCompleted && database.preferences.autoStartRestTimer {
             let ex = active.exercises[exerciseIndex]
-            restTimer.start(seconds: ex.restSeconds, exerciseName: ex.exerciseName)
+            let doneSets = ex.completedWorkingSets.count
+            let totalSets = max(1, ex.sets.filter { !$0.isWarmup }.count)
+            restTimer.start(
+                seconds: ex.restSeconds,
+                exerciseName: ex.exerciseName,
+                workoutTitle: active.title,
+                setProgress: "第 \(doneSets)/\(totalSets) 组"
+            )
         }
     }
 

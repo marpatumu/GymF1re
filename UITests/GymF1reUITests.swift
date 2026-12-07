@@ -65,10 +65,10 @@ final class GymF1reUITests: XCTestCase {
         waitForExpectations(timeout: 5)
         sleep(1)
 
-        // Open and dismiss Settings sheet
+        // Open and dismiss Settings sheet (use center coordinate for iOS 26 Liquid Glass toolbar buttons)
         let openSettings = app.buttons["open-settings"].firstMatch
         XCTAssertTrue(openSettings.waitForExistence(timeout: 6))
-        openSettings.tap()
+        openSettings.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
 
         let doneSettings = app.descendants(matching: .any)["settings-done-button"].firstMatch
         if !doneSettings.waitForExistence(timeout: 8) {
@@ -76,7 +76,7 @@ final class GymF1reUITests: XCTestCase {
             print(app.debugDescription)
             XCTFail("Settings sheet should open")
         }
-        doneSettings.tap()
+        doneSettings.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func tapTab(_ app: XCUIApplication, title: String) {

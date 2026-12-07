@@ -145,6 +145,7 @@ struct TrainTabView: View {
                 .gymGlassButton(prominent: true)
                 .tint(EmberTheme.ember)
                 .accessibilityIdentifier("start-workout-button")
+                .accessibilityValue(store.videoRequest?.exercise.id ?? "none")
             }
         }
         .padding(20)
@@ -210,7 +211,7 @@ struct TrainTabView: View {
                 Text("今日动作编排")
                     .font(.title3.weight(.heavy))
                 Spacer()
-                Text("点击缩略图即播示范")
+                Text("点击动作即播示范")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -219,39 +220,44 @@ struct TrainTabView: View {
                 if let def = ScientificProgram.exercise(planned.exerciseID) {
                     let advice = OverloadAdvisor.suggest(for: planned, before: store.today, in: store.database.workouts)
                     let accent = EmberTheme.muscleColor(def.muscle, scheme: scheme)
-                    HStack(spacing: 12) {
-                        Button {
-                            store.openVideo(exerciseID: def.id)
-                        } label: {
+                    Button {
+                        store.openVideo(exerciseID: def.id)
+                    } label: {
+                        HStack(spacing: 12) {
                             OfflinePosterView(exerciseID: def.id, catalog: store.mediaCatalog, width: 68, height: 50, cornerRadius: 12)
-                        }
-                        .buttonStyle(.plain)
-                        .contentShape(Rectangle())
-                        .accessibilityIdentifier("preview-video-\(def.id)")
 
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 6) {
-                                Text(def.name)
-                                    .font(.subheadline.weight(.bold))
-                                    .lineLimit(1)
-                                EmberBadge(text: def.muscle.title, foreground: accent, background: accent.opacity(0.14))
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(spacing: 6) {
+                                    Text(def.name)
+                                        .font(.subheadline.weight(.bold))
+                                        .foregroundStyle(Color.primary)
+                                        .lineLimit(1)
+                                    EmberBadge(text: def.muscle.title, foreground: accent, background: accent.opacity(0.14))
+                                }
+                                HStack(spacing: 8) {
+                                    Text("\(planned.sets) 组 × \(planned.reps) 次")
+                                        .font(.caption.weight(.bold).monospacedDigit())
+                                        .foregroundStyle(Color.primary)
+                                    Text("休 \(WeightFormatter.restLabel(planned.restSeconds))")
+                                        .font(.caption.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                                if let advice {
+                                    Text(advice.badgeText)
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(advice.isUpgrade ? EmberTheme.accentInk(scheme) : Color.secondary)
+                                }
                             }
-                            HStack(spacing: 8) {
-                                Text("\(planned.sets) 组 × \(planned.reps) 次")
-                                    .font(.caption.weight(.bold).monospacedDigit())
-                                Text("休 \(WeightFormatter.restLabel(planned.restSeconds))")
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundStyle(.secondary)
-                            }
-                            if let advice {
-                                Text(advice.badgeText)
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(advice.isUpgrade ? EmberTheme.accentInk(scheme) : Color.secondary)
-                            }
+                            Spacer(minLength: 4)
+                            Image(systemName: "play.circle.fill")
+                                .font(.title3)
+                                .foregroundStyle(EmberTheme.ember.opacity(0.85))
                         }
-                        Spacer(minLength: 4)
+                        .surfaceCard(padding: 12, radius: 20)
                     }
-                    .surfaceCard(padding: 12, radius: 20)
+                    .buttonStyle(.plain)
+                    .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .accessibilityIdentifier("preview-video-\(def.id)")
                 }
             }
         }

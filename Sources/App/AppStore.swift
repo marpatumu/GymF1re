@@ -8,24 +8,15 @@ enum AppTab: String, CaseIterable, Identifiable {
     var id: Self { self }
 }
 
-struct WorkoutCelebration: Identifiable {
+struct WorkoutCelebration: Identifiable, Equatable {
     let id = UUID()
     let workout: CompletedWorkout
     let newPRs: [String]
 }
 
-enum AppModal: Identifiable {
-    case video(ExerciseDefinition)
-    case settings
-    case celebration(WorkoutCelebration)
-
-    var id: String {
-        switch self {
-        case .video(let ex): "video-\(ex.id)"
-        case .settings: "settings"
-        case .celebration(let c): "celebration-\(c.id.uuidString)"
-        }
-    }
+struct VideoRequest: Equatable {
+    let id = UUID()
+    let exercise: ExerciseDefinition
 }
 
 @MainActor
@@ -150,7 +141,9 @@ final class AppStore {
     var today: Day = Day()
     var database: GymF1reDatabase
     var restTimer = RestTimerController()
-    var activeModal: AppModal? = nil
+    var videoRequest: VideoRequest? = nil
+    var settingsRequestID: UUID? = nil
+    var celebrationRequest: WorkoutCelebration? = nil
     var toastMessage: String?
 
     let mediaCatalog = BundledMediaCatalog()
@@ -344,7 +337,7 @@ final class AppStore {
         database.activeWorkout = nil
         restTimer.stop()
         persist()
-        activeModal = .celebration(WorkoutCelebration(workout: finished, newPRs: prs))
+        celebrationRequest = WorkoutCelebration(workout: finished, newPRs: prs)
     }
 
     func updateCompletedWorkout(_ updated: CompletedWorkout) {
@@ -414,12 +407,12 @@ final class AppStore {
 
     func openVideo(exerciseID: String) {
         if let def = ScientificProgram.exercise(exerciseID) {
-            activeModal = .video(def)
+            videoRequest = VideoRequest(exercise: def)
         }
     }
 
     func openSettings() {
-        activeModal = .settings
+        settingsRequestID = UUID()
     }
 
     func showToast(_ message: String) {

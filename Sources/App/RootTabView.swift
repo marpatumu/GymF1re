@@ -15,20 +15,6 @@ struct RootTabView: View {
         }
         .tint(EmberTheme.ember)
         .preferredColorScheme(store.preferredColorScheme)
-        .sheet(item: $store.activeModal) { modal in
-            switch modal {
-            case .video(let exercise):
-                CinemaVideoSheet(
-                    exercise: exercise,
-                    catalog: store.mediaCatalog,
-                    defaultMuted: store.database.preferences.videoMutedByDefault
-                )
-            case .settings:
-                SettingsSheet(store: store)
-            case .celebration(let result):
-                WorkoutSummarySheet(celebration: result, store: store)
-            }
-        }
         .overlay(alignment: .top) {
             if let toast = store.toastMessage {
                 toastPill(toast)
@@ -50,21 +36,25 @@ struct RootTabView: View {
                 NavigationStack {
                     TrainTabView(store: store)
                 }
+                .modifier(TabModalHost(store: store, tab: .train))
             }
             Tab("计划", systemImage: "calendar.badge.clock", value: AppTab.plan) {
                 NavigationStack {
                     PlanTabView(store: store)
                 }
+                .modifier(TabModalHost(store: store, tab: .plan))
             }
             Tab("补剂", systemImage: "capsule.lefthalf.filled", value: AppTab.fuel) {
                 NavigationStack {
                     FuelTabView(store: store)
                 }
+                .modifier(TabModalHost(store: store, tab: .fuel))
             }
             Tab("数据", systemImage: "chart.xyaxis.line", value: AppTab.insights) {
                 NavigationStack {
                     InsightsTabView(store: store)
                 }
+                .modifier(TabModalHost(store: store, tab: .insights))
             }
         }
 
@@ -98,6 +88,56 @@ struct RootTabView: View {
             .padding(.vertical, 10)
             .liquidGlassCapsule(tint: EmberTheme.ember, interactive: false)
             .accessibilityIdentifier("gym-toast")
+    }
+}
+
+private struct TabModalHost: ViewModifier {
+    private enum TabSheet: Identifiable {
+        case settings
+        case celebration(WorkoutCelebration)
+
+        var id: String {
+            switch self {
+            case .settings: "settings"
+            case .celebration(let c): "celebration-\(c.id.uuidString)"
+            }
+        }
+    }
+
+    let store: AppStore
+    let tab: AppTab
+    @State private var presentedVideo: ExerciseDefinition? = nil
+    @State private var presentedSheet: TabSheet? = nil
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: store.videoRequest) { _, req in
+                guard store.selectedTab == tab, let req else { return }
+                presentedVideo = req.exercise
+            }
+            .onChange(of: store.settingsRequestID) { _, id in
+                guard store.selectedTab == tab, id != nil else { return }
+                presentedSheet = .settings
+            }
+            .onChange(of: store.celebrationRequest) { _, celebration in
+                guard store.selectedTab == tab, let celebration else { return }
+                presentedSheet = .celebration(celebration)
+            }
+            .fullScreenCover(item: $presentedVideo) { exercise in
+                CinemaVideoSheet(
+                    exercise: exercise,
+                    catalog: store.mediaCatalog,
+                    defaultMuted: store.database.preferences.videoMutedByDefault
+                )
+            }
+            .sheet(item: $presentedSheet) { sheet in
+                switch sheet {
+                case .settings:
+                    SettingsSheet(store: store)
+                case .celebration(let result):
+                    WorkoutSummarySheet(celebration: result, store: store)
+                }
+            }
     }
 }
 

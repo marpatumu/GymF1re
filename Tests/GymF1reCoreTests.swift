@@ -1,0 +1,269 @@
+import XCTest
+@testable import GymF1reCore
+
+final class GymF1reCoreTests: XCTestCase {
+    func testExerciseCatalogAndTemplateIntegrity() {
+        XCTAssertEqual(ScientificProgram.exercises.count, 26)
+        XCTAssertEqual(Set(ScientificProgram.exercises.map(\.id)).count, 26)
+        XCTAssertEqual(ScientificProgram.allTemplates.count, 24)
+
+        for phase in 0..<4 {
+            let phaseTemplates = ScientificProgram.templates(forPhase: phase)
+            XCTAssertEqual(phaseTemplates.count, 6)
+            for tmpl in phaseTemplates {
+                XCTAssertEqual(tmpl.phaseIndex, phase)
+                XCTAssertFalse(tmpl.exercises.isEmpty)
+                for planned in tmpl.exercises {
+                    XCTAssertNotNil(ScientificProgram.exercise(planned.exerciseID), "Missing exercise \(planned.exerciseID)")
+                    XCTAssertGreaterThan(planned.sets, 0)
+                    XCTAssertGreaterThan(planned.reps, 0)
+                    XCTAssertTrue((60...180).contains(planned.restSeconds))
+                }
+            }
+        }
+
+        // Alternatives for any exercise exclude itself and match same muscle group
+        let smithIncline = ScientificProgram.exercise("smith-incline-press")!
+        let alts = ScientificProgram.alternatives(for: smithIncline.id)
+        XCTAssertFalse(alts.isEmpty)
+        XCTAssertTrue(alts.allSatisfy { $0.muscle == .chest && $0.id != smithIncline.id })
+    }
+
+    func testFourPhaseMesocycleVolumeAndRepDiversity() {
+        let blockSets = (0..<4).map { phase in
+            FractionalVolumeAudit(phaseIndex: phase, scheduleMode: .rollingThreeOnOneOff).totalBlockSets
+        }
+        // P1 MEV < P2 MAV < P3 MAV+ and P4 Deload < P1
+        XCTAssertLessThan(blockSets[0], blockSets[1])
+        XCTAssertLessThan(blockSets[1], blockSets[2])
+        XCTAssertLessThan(blockSets[3], blockSets[0])
+        XCTAssertEqual(blockSets, [80, 93, 103, 58])
+
+        // Verify rep diversity spans strength-hypertrophy through metabolic isolation
+        let allReps = Set(ScientificProgram.allTemplates.flatMap(\.exercises).map(\.reps))
+        for expected in [8, 10, 12, 15, 20] {
+            XCTAssertTrue(allReps.contains(expected), "Expected rep target \(expected) in program")
+        }
+
+        // Single-session per-muscle cap: no single muscle exceeds 11 direct sets in any template
+        for tmpl in ScientificProgram.allTemplates {
+            var perMuscle: [MuscleGroup: Int] = [:]
+            for planned in tmpl.exercises {
+                let muscle = ScientificProgram.exercise(planned.exerciseID)!.muscle
+                perMuscle[muscle, default: 0] += planned.sets
+            }
+            for (muscle, sets) in perMuscle {
+                XCTAssertLessThanOrEqual(sets, 11, "Session \(tmpl.id) exceeded per-session cap for \(muscle.title): \(sets)")
+            }
+        }
+    }
+
+    func testFractionalVolumeAuditBounds() {
+        let peakAudit = FractionalVolumeAudit(phaseIndex: 2, scheduleMode: .rollingThreeOnOneOff)
+        let deloadAudit = FractionalVolumeAudit(phaseIndex: 3, scheduleMode: .rollingThreeOnOneOff)
+        XCTAssertEqual(peakAudit.metrics.count, 7)
+
+        for metric in peakAudit.metrics {
+            XCTAssertGreaterThanOrEqual(metric.effectiveWeeklySets, metric.mev, "\(metric.title) below MEV at peak")
+            XCTAssertLessThanOrEqual(metric.effectiveWeeklySets, metric.mrv, "\(metric.title) exceeded MRV at peak")
+        }
+        let peakTotal = peakAudit.metrics.reduce(0.0) { $0 + $1.effectiveWeeklySets }
+        let deloadTotal = deloadAudit.metrics.reduce(0.0) { $0 + $1.effectiveWeeklySets }
+        XCTAssertLessThan(deloadTotal, peakTotal * 0.65)
+    }
+
+    func testRollingThreeOnOneOffScheduleAndMissedDayPause() {
+        let start = Day("2026-12-01")!
+        var db = GymF1reDatabase(started: start)
+
+        // Day before start is inactive, never rest
+        let preStart = ScheduleEngine(database: db, today: start).dayPlan(on: start.adding(-1))
+        XCTAssertEqual(preStart.state, .inactive)
+        XCTAssertFalse(preStart.isRestDay)
+
+        // Complete 3 workouts on Dec 1, 2, 3 -> Dec 4 must be rest day!
+        for offset in 0..<3 {
+            let day = start.adding(offset)
+            let tmpl = ScientificProgram.template(at: offset)
+            db.workouts.append(makeWorkout(day: day, template: tmpl, weightHalfKg: 100))
+        }
+        let dec4 = start.adding(3)
+        let engineOnRest = ScheduleEngine(database: db, today: dec4)
+        let restPlan = engineOnRest.dayPlan(on: dec4)
+        XCTAssertEqual(restPlan.state, .rest)
+        XCTAssertTrue(restPlan.isRestDay)
+        XCTAssertFalse(restPlan.isTrainingDay)
+
+        // Dec 5 (after rest) resumes at template #3 (Chest B)
+        let dec5 = start.adding(4)
+        let planAfterRest = ScheduleEngine(database: db, today: dec5).dayPlan(on: dec5)
+        XCTAssertEqual(planAfterRest.state, .ready)
+        XCTAssertEqual(planAfterRest.template?.id, ScientificProgram.template(at: 3).id)
+
+        // If Dec 5 is missed and today becomes Dec 6, Dec 5 is .missed and Dec 6 STILL serves template #3 (no muscle skipped!)
+        let dec6 = start.adding(5)
+        let engineAfterMiss = ScheduleEngine(database: db, today: dec6)
+        XCTAssertEqual(engineAfterMiss.dayPlan(on: dec5).state, .missed)
+        let dec6Plan = engineAfterMiss.dayPlan(on: dec6)
+        XCTAssertEqual(dec6Plan.state, .ready)
+        XCTAssertEqual(dec6Plan.template?.id, ScientificProgram.template(at: 3).id)
+    }
+
+    func testBarbellPlateCalculator() {
+        // 100 kg total with 20 kg barbell -> 40 kg per side = 2x20 kg
+        let b1 = PlateBreakdown.calculate(totalHalfKg: 200, barHalfKg: 40)
+        XCTAssertEqual(b1.platesPerSide, [PlateBreakdown.Plate(kg: 20, countPerSide: 2)])
+        XCTAssertEqual(b1.remainderHalfKg, 0)
+
+        // 62.5 kg total with 20 kg barbell -> 21.25 kg per side = 20 + 1.25 kg
+        let b2 = PlateBreakdown.calculate(totalHalfKg: 125, barHalfKg: 40)
+        XCTAssertEqual(b2.platesPerSide, [
+            PlateBreakdown.Plate(kg: 20, countPerSide: 1),
+            PlateBreakdown.Plate(kg: 1.25, countPerSide: 1),
+        ])
+        XCTAssertEqual(b2.remainderHalfKg, 0)
+
+        // 50 kg pin/smith load with 0 kg bar -> 25 kg per side = 20 + 5 kg
+        let b3 = PlateBreakdown.calculate(totalHalfKg: 100, barHalfKg: 0)
+        XCTAssertEqual(b3.platesPerSide, [
+            PlateBreakdown.Plate(kg: 20, countPerSide: 1),
+            PlateBreakdown.Plate(kg: 5, countPerSide: 1),
+        ])
+        XCTAssertEqual(b3.remainderHalfKg, 0)
+    }
+
+    func testOverloadAdvisorAndAnalytics() {
+        let day1 = Day("2026-12-01")!
+        let day2 = Day("2026-12-02")!
+        let day3 = Day("2026-12-03")!
+        let day4 = Day("2026-12-04")! // rest day
+        let day5 = Day("2026-12-05")!
+
+        var db = GymF1reDatabase(started: day1)
+        let t0 = ScientificProgram.template(at: 0)
+        let t1 = ScientificProgram.template(at: 1)
+        let t2 = ScientificProgram.template(at: 2)
+        db.workouts = [
+            makeWorkout(day: day1, template: t0, weightHalfKg: 100),
+            makeWorkout(day: day2, template: t1, weightHalfKg: 90),
+            makeWorkout(day: day3, template: t2, weightHalfKg: 40),
+        ]
+
+        // Overload advisor recommends +2.5kg (+5 halfKg) for compound hit-all-sets exercise
+        let firstPlanned = t0.exercises[0]
+        let suggestion = OverloadAdvisor.suggest(for: firstPlanned, before: day5, in: db.workouts)
+        XCTAssertNotNil(suggestion)
+        XCTAssertTrue(suggestion?.isUpgrade == true)
+        XCTAssertEqual(suggestion?.suggestedWeightHalfKg, 105)
+
+        // Supplement adherence: only log on the 3 training days (NOT on rest day4) -> must be 100%
+        for d in [day1, day2, day3] {
+            for item in db.supplements where item.isEnabled {
+                db.supplementLogs.append(SupplementLog(day: d, itemID: item.id, itemName: item.name))
+            }
+        }
+        let snap = AnalyticsEngine.snapshot(database: db, today: day4)
+        XCTAssertEqual(snap.currentStreak, 3)
+        XCTAssertEqual(snap.trainingDaySupplementPercent, 100)
+        XCTAssertFalse(snap.personalRecords.isEmpty)
+
+        // New heavier workout triggers PR detection
+        let heavier = makeWorkout(day: day5, template: t0, weightHalfKg: 110)
+        let prs = AnalyticsEngine.detectNewPRs(in: heavier, priorWorkouts: db.workouts)
+        XCTAssertFalse(prs.isEmpty)
+    }
+
+    func testBackupImporterNativeAndLegacyXunJi() throws {
+        let day1 = Day("2026-11-20")!
+        var sourceDB = GymF1reDatabase(started: day1)
+        sourceDB.workouts.append(makeWorkout(day: day1, template: ScientificProgram.template(at: 0), weightHalfKg: 120))
+        sourceDB.supplementLogs.append(SupplementLog(day: day1, itemID: "creatine", itemName: "肌酸"))
+
+        let nativeBytes = try sourceDB.encoded(pretty: true)
+        var targetDB = GymF1reDatabase(started: Day("2026-12-01")!)
+        let nativeSummary = try BackupImporter.merge(bytes: nativeBytes, into: &targetDB)
+        XCTAssertEqual(nativeSummary.importedWorkouts, 1)
+        XCTAssertEqual(nativeSummary.importedSupplements, 1)
+        XCTAssertEqual(targetDB.started, day1)
+
+        // Second import dedupes cleanly
+        let secondSummary = try BackupImporter.merge(bytes: nativeBytes, into: &targetDB)
+        XCTAssertEqual(secondSummary.importedWorkouts, 0)
+        XCTAssertEqual(secondSummary.skippedWorkouts, 1)
+
+        // Legacy 训记 backup JSON import
+        let legacyJSON = """
+        {
+          "format": "xunji-training",
+          "version": 5,
+          "started": "2026-11-10",
+          "records": [
+            {
+              "day": "2026-11-12",
+              "status": "completed",
+              "actual": [
+                {
+                  "exercise": {
+                    "id": "smith-incline-press",
+                    "name": "史密斯上斜卧推",
+                    "muscle": "胸",
+                    "sets": 4,
+                    "reps": 8
+                  },
+                  "halfKg": 110,
+                  "sets": 4,
+                  "reps": 8
+                }
+              ]
+            }
+          ],
+          "supplements": {
+            "items": [
+              { "id": "creatine", "name": "肌酸", "enabled": true, "sortOrder": 0 }
+            ],
+            "entries": [
+              { "day": "2026-11-12", "itemID": "creatine", "itemName": "肌酸", "status": "taken" }
+            ]
+          }
+        }
+        """.data(using: .utf8)!
+
+        let legacySummary = try BackupImporter.merge(bytes: legacyJSON, into: &targetDB)
+        XCTAssertEqual(legacySummary.sourceLabel, "旧版训记备份")
+        XCTAssertEqual(legacySummary.importedWorkouts, 1)
+        XCTAssertEqual(legacySummary.importedSupplements, 1)
+        XCTAssertEqual(targetDB.workouts.count, 2)
+
+        // Invalid payload throws unsupportedBackup
+        XCTAssertThrowsError(try BackupImporter.merge(bytes: Data("{\"foo\":1}".utf8), into: &targetDB))
+    }
+
+    private func makeWorkout(day: Day, template: WorkoutTemplate, weightHalfKg: Int) -> CompletedWorkout {
+        let logs: [ExerciseLog] = template.exercises.map { planned in
+            let def = ScientificProgram.exercise(planned.exerciseID)!
+            let sets = (1...planned.sets).map { idx in
+                SetEntry(index: idx, weightHalfKg: def.isBodyweight ? 0 : weightHalfKg, reps: planned.reps, isWarmup: false, isCompleted: true)
+            }
+            return ExerciseLog(
+                exerciseID: def.id,
+                exerciseName: def.name,
+                muscle: def.muscle,
+                targetSets: planned.sets,
+                targetReps: planned.reps,
+                restSeconds: planned.restSeconds,
+                sets: sets
+            )
+        }
+        let end = Date()
+        return CompletedWorkout(
+            day: day,
+            templateID: template.id,
+            title: template.title,
+            phaseIndex: template.phaseIndex,
+            startedAt: end.addingTimeInterval(-3000),
+            finishedAt: end,
+            exercises: logs,
+            isPartial: false
+        )
+    }
+}

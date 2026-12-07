@@ -1,0 +1,554 @@
+import AVFoundation
+import Observation
+import SwiftUI
+import UserNotifications
+
+enum AppTab: String, CaseIterable, Identifiable {
+    case train, plan, fuel, insights
+    var id: Self { self }
+}
+
+struct WorkoutCelebration: Identifiable {
+    let id = UUID()
+    let workout: CompletedWorkout
+    let newPRs: [String]
+}
+
+@MainActor
+@Observable
+final class RestTimerController {
+    static let notificationID = "gymf1re.rest-timer"
+
+    private(set) var isRunning = false
+    private(set) var remainingSeconds = 0
+    private(set) var totalSeconds = 90
+    private(set) var exerciseName: String?
+    private(set) var completedTick = 0
+
+    @ObservationIgnored private var endDate: Date?
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private let center = UNUserNotificationCenter.current()
+
+    var remainingFraction: Double {
+        guard totalSeconds > 0 else { return 0 }
+        return min(1, max(0, Double(remainingSeconds) / Double(totalSeconds)))
+    }
+
+    var formattedRemaining: String {
+        String(format: "%d:%02d", remainingSeconds / 60, remainingSeconds % 60)
+    }
+
+    func start(seconds: Int, exerciseName: String?) {
+        let clamped = max(15, seconds)
+        totalSeconds = clamped
+        remainingSeconds = clamped
+        self.exerciseName = exerciseName
+        endDate = Date().addingTimeInterval(TimeInterval(clamped))
+        isRunning = true
+        scheduleNotification(after: clamped, exerciseName: exerciseName)
+        startTicker()
+    }
+
+    func adjust(by delta: Int) {
+        guard isRunning, let endDate else { return }
+        let left = max(5, Int(ceil(endDate.timeIntervalSinceNow)) + delta)
+        totalSeconds = max(totalSeconds, left)
+        remainingSeconds = left
+        self.endDate = Date().addingTimeInterval(TimeInterval(left))
+        scheduleNotification(after: left, exerciseName: exerciseName)
+    }
+
+    func stop() {
+        task?.cancel()
+        task = nil
+        endDate = nil
+        isRunning = false
+        remainingSeconds = 0
+        exerciseName = nil
+        center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
+    }
+
+    func syncOnForeground() {
+        guard isRunning, let endDate else { return }
+        let left = Int(ceil(endDate.timeIntervalSinceNow))
+        if left <= 0 {
+            finish()
+        } else {
+            remainingSeconds = left
+        }
+    }
+
+    private func startTicker() {
+        task?.cancel()
+        task = Task { [weak self] in
+            while let self, !Task.isCancelled, let endDate = self.endDate {
+                let left = Int(ceil(endDate.timeIntervalSinceNow))
+                if left <= 0 {
+                    self.finish()
+                    return
+                }
+                self.remainingSeconds = left
+                do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+            }
+        }
+    }
+
+    private func finish() {
+        task?.cancel()
+        task = nil
+        endDate = nil
+        isRunning = false
+        remainingSeconds = 0
+        exerciseName = nil
+        completedTick += 1
+        center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
+    }
+
+    private func scheduleNotification(after seconds: Int, exerciseName: String?) {
+        guard !AppStore.isUITesting else { return }
+        let center = self.center
+        center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
+        Task {
+            let settings = await center.notificationSettings()
+            guard [.authorized, .provisional, .ephemeral].contains(settings.authorizationStatus) else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "组间休息结束"
+            content.body = exerciseName.map { "下一组准备：\($0)" } ?? "回到器械，开启下一组！"
+            content.sound = .default
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(max(1, seconds)), repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: Self.notificationID, content: content, trigger: trigger))
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class AppStore {
+    static var isUITesting: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("--ui-testing")
+        #else
+        false
+        #endif
+    }
+
+    var selectedTab: AppTab = .train
+    var today: Day = Day()
+    var database: GymF1reDatabase
+    var restTimer = RestTimerController()
+    var playingExercise: ExerciseDefinition?
+    var showingSettings = false
+    var celebration: WorkoutCelebration?
+    var toastMessage: String?
+
+    let mediaCatalog = BundledMediaCatalog()
+    private let databaseURL: URL
+
+    var scheduleEngine: ScheduleEngine { ScheduleEngine(database: database, today: today) }
+    var todayPlan: DayPlan { scheduleEngine.dayPlan(on: today) }
+    var analytics: AnalyticsSnapshot { AnalyticsEngine.snapshot(database: database, today: today) }
+
+    var preferredColorScheme: ColorScheme? {
+        switch database.preferences.themeMode {
+        case .system: nil
+        case .dark: .dark
+        case .light: .light
+        }
+    }
+
+    init() {
+        let url = Self.resolveDatabaseURL()
+        self.databaseURL = url
+        if !Self.isUITesting, FileManager.default.fileExists(atPath: url.path),
+           let data = try? Data(contentsOf: url),
+           let loaded = try? GymF1reDatabase.decode(data) {
+            self.database = loaded
+        } else {
+            self.database = GymF1reDatabase(started: Day())
+        }
+        #if DEBUG
+        applyUITestSeedIfNeeded()
+        #endif
+    }
+
+    func refreshDay() {
+        guard !Self.isUITesting else { return }
+        let now = Day()
+        if now != today { today = now }
+        restTimer.syncOnForeground()
+    }
+
+    // MARK: - Live Workout Actions
+
+    func startWorkout(template: WorkoutTemplate, for day: Day? = nil) {
+        let targetDay = day ?? today
+        let logs: [ExerciseLog] = template.exercises.compactMap { planned in
+            guard let def = ScientificProgram.exercise(planned.exerciseID) else { return nil }
+            let prev = OverloadAdvisor.lastLog(for: planned.exerciseID, before: targetDay, in: database.workouts)
+            let suggestion = OverloadAdvisor.suggest(for: planned, before: targetDay, in: database.workouts)
+            let defaultWeight = suggestion?.suggestedWeightHalfKg ?? prev?.maxWeightHalfKg ?? 0
+            let sets: [SetEntry] = (1...planned.sets).map { idx in
+                let prevSetWeight = prev?.completedWorkingSets.dropFirst(idx - 1).first?.weightHalfKg
+                let w = suggestion?.isUpgrade == true ? defaultWeight : (prevSetWeight ?? defaultWeight)
+                return SetEntry(index: idx, weightHalfKg: def.isBodyweight ? 0 : w, reps: planned.reps, isWarmup: false, isCompleted: false)
+            }
+            return ExerciseLog(
+                exerciseID: def.id,
+                exerciseName: def.name,
+                muscle: def.muscle,
+                targetSets: planned.sets,
+                targetReps: planned.reps,
+                restSeconds: planned.restSeconds,
+                sets: sets
+            )
+        }
+
+        database.activeWorkout = ActiveWorkout(
+            day: targetDay,
+            templateID: template.id,
+            title: template.title,
+            subtitle: template.subtitle,
+            phaseIndex: template.phaseIndex,
+            startedAt: Date(),
+            exercises: logs
+        )
+        persist()
+    }
+
+    func toggleSetCompletion(exerciseIndex: Int, setIndex: Int) {
+        guard var active = database.activeWorkout,
+              active.exercises.indices.contains(exerciseIndex),
+              active.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
+
+        let nowCompleted = !active.exercises[exerciseIndex].sets[setIndex].isCompleted
+        active.exercises[exerciseIndex].sets[setIndex].isCompleted = nowCompleted
+        database.activeWorkout = active
+        persist()
+
+        if nowCompleted && database.preferences.autoStartRestTimer {
+            let ex = active.exercises[exerciseIndex]
+            restTimer.start(seconds: ex.restSeconds, exerciseName: ex.exerciseName)
+        }
+    }
+
+    func updateSet(exerciseIndex: Int, setIndex: Int, weightHalfKg: Int, reps: Int, cascadeRemaining: Bool) {
+        guard var active = database.activeWorkout,
+              active.exercises.indices.contains(exerciseIndex),
+              active.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
+
+        active.exercises[exerciseIndex].sets[setIndex].weightHalfKg = max(0, min(1000, weightHalfKg))
+        active.exercises[exerciseIndex].sets[setIndex].reps = max(1, min(100, reps))
+        if cascadeRemaining {
+            for idx in (setIndex + 1)..<active.exercises[exerciseIndex].sets.count {
+                if !active.exercises[exerciseIndex].sets[idx].isCompleted {
+                    active.exercises[exerciseIndex].sets[idx].weightHalfKg = max(0, min(1000, weightHalfKg))
+                }
+            }
+        }
+        database.activeWorkout = active
+        persist()
+    }
+
+    func addSet(exerciseIndex: Int) {
+        guard var active = database.activeWorkout,
+              active.exercises.indices.contains(exerciseIndex) else { return }
+        let last = active.exercises[exerciseIndex].sets.last
+        let nextNum = active.exercises[exerciseIndex].sets.count + 1
+        let newSet = SetEntry(
+            index: nextNum,
+            weightHalfKg: last?.weightHalfKg ?? 0,
+            reps: last?.reps ?? active.exercises[exerciseIndex].targetReps,
+            isWarmup: false,
+            isCompleted: false
+        )
+        active.exercises[exerciseIndex].sets.append(newSet)
+        database.activeWorkout = active
+        persist()
+    }
+
+    func removeSet(exerciseIndex: Int, setIndex: Int) {
+        guard var active = database.activeWorkout,
+              active.exercises.indices.contains(exerciseIndex),
+              active.exercises[exerciseIndex].sets.count > 1,
+              active.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
+        active.exercises[exerciseIndex].sets.remove(at: setIndex)
+        for idx in active.exercises[exerciseIndex].sets.indices {
+            active.exercises[exerciseIndex].sets[idx].index = idx + 1
+        }
+        database.activeWorkout = active
+        persist()
+    }
+
+    func swapExercise(at exerciseIndex: Int, with replacement: ExerciseDefinition) {
+        guard var active = database.activeWorkout,
+              active.exercises.indices.contains(exerciseIndex) else { return }
+        let current = active.exercises[exerciseIndex]
+        let prev = OverloadAdvisor.lastLog(for: replacement.id, before: active.day, in: database.workouts)
+        let defaultW = replacement.isBodyweight ? 0 : (prev?.maxWeightHalfKg ?? 0)
+        let sets = (1...max(1, current.targetSets)).map { idx in
+            SetEntry(index: idx, weightHalfKg: defaultW, reps: current.targetReps, isWarmup: false, isCompleted: false)
+        }
+        active.exercises[exerciseIndex] = ExerciseLog(
+            exerciseID: replacement.id,
+            exerciseName: replacement.name,
+            muscle: replacement.muscle,
+            targetSets: current.targetSets,
+            targetReps: current.targetReps,
+            restSeconds: replacement.defaultRestSeconds,
+            sets: sets
+        )
+        database.activeWorkout = active
+        persist()
+        showToast("已替换为「\(replacement.name)」")
+    }
+
+    func discardActiveWorkout() {
+        database.activeWorkout = nil
+        restTimer.stop()
+        persist()
+    }
+
+    func finishActiveWorkout() {
+        guard let active = database.activeWorkout else { return }
+        let completedSets = active.completedSetsCount
+        guard completedSets > 0 else {
+            discardActiveWorkout()
+            return
+        }
+        let isPartial = completedSets < active.totalTargetSets
+        let finished = CompletedWorkout(
+            day: active.day,
+            templateID: active.templateID,
+            title: active.title,
+            phaseIndex: active.phaseIndex,
+            startedAt: active.startedAt,
+            finishedAt: Date(),
+            exercises: active.exercises,
+            isPartial: isPartial
+        )
+        let prs = AnalyticsEngine.detectNewPRs(in: finished, priorWorkouts: database.workouts)
+        database.workouts.removeAll { $0.day == finished.day }
+        database.workouts.append(finished)
+        database.activeWorkout = nil
+        restTimer.stop()
+        persist()
+        celebration = WorkoutCelebration(workout: finished, newPRs: prs)
+    }
+
+    func updateCompletedWorkout(_ updated: CompletedWorkout) {
+        if let idx = database.workouts.firstIndex(where: { $0.id == updated.id }) {
+            database.workouts[idx] = updated
+            persist()
+            showToast("记录已更新")
+        }
+    }
+
+    func deleteCompletedWorkout(_ id: UUID) {
+        database.workouts.removeAll { $0.id == id }
+        persist()
+    }
+
+    // MARK: - Supplements
+
+    func isSupplementTaken(itemID: String, on day: Day) -> Bool {
+        database.supplementLogs.contains { $0.day == day && $0.itemID == itemID }
+    }
+
+    func toggleSupplement(_ item: SupplementItem, on day: Day) {
+        if let idx = database.supplementLogs.firstIndex(where: { $0.day == day && $0.itemID == item.id }) {
+            database.supplementLogs.remove(at: idx)
+        } else {
+            database.supplementLogs.append(SupplementLog(day: day, itemID: item.id, itemName: item.name))
+        }
+        persist()
+    }
+
+    func checkAllTodaySupplements() {
+        for item in database.supplements where item.isEnabled {
+            if !isSupplementTaken(itemID: item.id, on: today) {
+                database.supplementLogs.append(SupplementLog(day: today, itemID: item.id, itemName: item.name))
+            }
+        }
+        persist()
+        showToast("今日补剂已全部打卡")
+    }
+
+    func saveSupplementItem(_ item: SupplementItem) {
+        if let idx = database.supplements.firstIndex(where: { $0.id == item.id }) {
+            database.supplements[idx] = item
+        } else {
+            database.supplements.append(item)
+        }
+        persist()
+    }
+
+    // MARK: - Preferences & Backup
+
+    func updatePreferences(_ mutate: (inout UserPreferences) -> Void) {
+        mutate(&database.preferences)
+        persist()
+        scheduleDailyReminderIfNeeded()
+    }
+
+    func exportBackupJSON() throws -> Data {
+        try database.encoded(pretty: true)
+    }
+
+    func importBackupJSON(_ bytes: Data) throws -> ImportSummary {
+        let summary = try BackupImporter.merge(bytes: bytes, into: &database)
+        persist()
+        return summary
+    }
+
+    func openVideo(exerciseID: String) {
+        if let def = ScientificProgram.exercise(exerciseID) {
+            playingExercise = def
+        }
+    }
+
+    func showToast(_ message: String) {
+        toastMessage = message
+        Task {
+            try? await Task.sleep(for: .seconds(2.6))
+            if self.toastMessage == message { self.toastMessage = nil }
+        }
+    }
+
+    // MARK: - Daily Training Reminder
+
+    func scheduleDailyReminderIfNeeded() {
+        guard !Self.isUITesting else { return }
+        let center = UNUserNotificationCenter.current()
+        let prefix = "gymf1re.daily."
+        Task {
+            let pending = await center.pendingNotificationRequests()
+            let oldIDs = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
+            center.removePendingNotificationRequests(withIdentifiers: oldIDs)
+            guard database.preferences.reminderEnabled else { return }
+            let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+            guard granted else { return }
+            let upcoming = scheduleEngine.upcomingSchedule(from: today, days: 14)
+            for plan in upcoming where plan.isTrainingDay && plan.state != .completed {
+                var comps = plan.day.dateComponents
+                comps.hour = database.preferences.reminderHour
+                comps.minute = database.preferences.reminderMinute
+                let content = UNMutableNotificationContent()
+                content.title = "GymF1re · 今日开练"
+                content.body = plan.template.map { "\($0.title)（\($0.totalSets) 组）已就绪" } ?? "今天的训练已准备就绪"
+                content.sound = .default
+                let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+                try? await center.add(UNNotificationRequest(identifier: prefix + plan.day.id, content: content, trigger: trigger))
+            }
+        }
+    }
+
+    // MARK: - Persistence & Test Seed
+
+    private func persist() {
+        do {
+            try FileManager.default.createDirectory(at: databaseURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let data = try database.encoded(pretty: false)
+            try data.write(to: databaseURL, options: .atomic)
+        } catch {
+            // Keep UI responsive; non-fatal in simulator
+        }
+    }
+
+    private static func resolveDatabaseURL() -> URL {
+        if isUITesting {
+            return FileManager.default.temporaryDirectory
+                .appendingPathComponent("GymF1re-UITest-\(UUID().uuidString)/database.json")
+        }
+        let support = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                                    appropriateFor: nil, create: true))
+            ?? FileManager.default.temporaryDirectory
+        return support.appendingPathComponent("GymF1re/database.json")
+    }
+
+    #if DEBUG
+    private func applyUITestSeedIfNeeded() {
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("--ui-testing") else { return }
+        let fixedToday = Day("2026-12-07")!
+        self.today = fixedToday
+        if args.contains("--light-mode") {
+            database.preferences.themeMode = .light
+        } else {
+            database.preferences.themeMode = .dark
+        }
+        guard args.contains("--seed-demo") else { return }
+
+        let start = fixedToday.adding(-20)
+        database.started = start
+        var seeded: [CompletedWorkout] = []
+        // Seed 10 realistic workouts in 3-on-1-off rhythm before today so Analytics, PRs & Overload hints shine!
+        let trainOffsets = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18]
+        for (idx, off) in trainOffsets.enumerated() {
+            let d = start.adding(off)
+            let tmpl = ScientificProgram.template(at: idx)
+            let bump = (idx / 6) * 5 // progressive +2.5kg across cycles
+            let logs: [ExerciseLog] = tmpl.exercises.compactMap { planned in
+                guard let def = ScientificProgram.exercise(planned.exerciseID) else { return nil }
+                let baseW: Int = {
+                    if def.isBodyweight { return 0 }
+                    if def.id.contains("smith") { return 100 + bump }
+                    if def.id.contains("pulldown") || def.id.contains("row") { return 90 + bump }
+                    if def.id.contains("press") { return 40 + bump }
+                    if def.id.contains("fly") || def.id.contains("pec-deck") { return 70 + bump }
+                    if def.id.contains("lateral") { return 20 + (bump / 2) }
+                    return 30 + (bump / 2)
+                }()
+                let sets = (1...planned.sets).map { sIdx in
+                    SetEntry(index: sIdx, weightHalfKg: baseW, reps: planned.reps, isWarmup: false, isCompleted: true)
+                }
+                return ExerciseLog(exerciseID: def.id, exerciseName: def.name, muscle: def.muscle,
+                                   targetSets: planned.sets, targetReps: planned.reps,
+                                   restSeconds: planned.restSeconds, sets: sets)
+            }
+            let end = Date().addingTimeInterval(TimeInterval(-86400 * (20 - off)))
+            seeded.append(CompletedWorkout(day: d, templateID: tmpl.id, title: tmpl.title,
+                                           phaseIndex: tmpl.phaseIndex, startedAt: end.addingTimeInterval(-3120),
+                                           finishedAt: end, exercises: logs, isPartial: false))
+            // Seed supplement logs on training days
+            for item in database.supplements where item.isEnabled {
+                database.supplementLogs.append(SupplementLog(day: d, itemID: item.id, itemName: item.name))
+            }
+        }
+        database.workouts = seeded
+        // Mark 2 of 3 supplements taken today
+        for item in database.supplements.prefix(2) {
+            database.supplementLogs.append(SupplementLog(day: fixedToday, itemID: item.id, itemName: item.name))
+        }
+        if args.contains("--active-workout") {
+            let plan = scheduleEngine.dayPlan(on: fixedToday)
+            if let tmpl = plan.template {
+                startWorkout(template: tmpl, for: fixedToday)
+                if var active = database.activeWorkout, !active.exercises.isEmpty {
+                    active.exercises[0].sets[0].isCompleted = true
+                    if active.exercises[0].sets.count > 1 {
+                        active.exercises[0].sets[1].isCompleted = true
+                    }
+                    database.activeWorkout = active
+                    restTimer.start(seconds: 135, exerciseName: active.exercises[0].exerciseName)
+                }
+            }
+        }
+    }
+    #endif
+}
+
+enum AudioSessionHelper {
+    @MainActor
+    static func configure(muted: Bool) {
+        let session = AVAudioSession.sharedInstance()
+        if muted {
+            if session.category != .ambient || !session.categoryOptions.contains(.mixWithOthers) {
+                try? session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+            }
+        } else {
+            if session.category != .playback || session.mode != .moviePlayback {
+                try? session.setCategory(.playback, mode: .moviePlayback)
+            }
+        }
+    }
+}

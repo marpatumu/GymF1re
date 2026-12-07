@@ -159,7 +159,7 @@ extension View {
                         .fill(.ultraThinMaterial)
                         .overlay(Capsule().fill((tint ?? Color.clear).opacity(0.18)))
                 }
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8).allowsHitTesting(false))
         }
     }
 
@@ -187,7 +187,7 @@ extension View {
                         .fill(.ultraThinMaterial)
                         .overlay(shape.fill((tint ?? Color.clear).opacity(0.14)))
                 }
-                .overlay(shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8))
+                .overlay(shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8).allowsHitTesting(false))
         }
     }
 
@@ -214,7 +214,7 @@ extension View {
                         .fill(.ultraThinMaterial)
                         .overlay(Circle().fill((tint ?? Color.clear).opacity(0.16)))
                 }
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8))
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8).allowsHitTesting(false))
         }
     }
 
@@ -249,7 +249,7 @@ struct SurfaceCardModifier: ViewModifier {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(EmberTheme.card(scheme).opacity(scheme == .dark ? 0.86 : 0.94), in: shape)
-            .overlay(shape.strokeBorder(EmberTheme.rimGradient(scheme), lineWidth: 0.75))
+            .overlay(shape.strokeBorder(EmberTheme.rimGradient(scheme), lineWidth: 0.75).allowsHitTesting(false))
             .shadow(color: Color.black.opacity(scheme == .dark ? 0.30 : 0.055), radius: scheme == .dark ? 14 : 12, y: 5)
     }
 }
@@ -354,6 +354,7 @@ struct OfflinePosterView: View {
         .overlay(
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.75)
+                .allowsHitTesting(false)
         )
     }
 }

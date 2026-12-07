@@ -50,7 +50,11 @@ final class GymF1reUITests: XCTestCase {
         firstVideoButton.tap()
 
         let closeVideo = app.descendants(matching: .any)["cinema-close-button"].firstMatch
-        XCTAssertTrue(closeVideo.waitForExistence(timeout: 8), "Cinema video sheet should open")
+        if !closeVideo.waitForExistence(timeout: 8) {
+            print("=== DEBUG HIERARCHY ON VIDEO OPEN FAILURE ===")
+            print(app.debugDescription)
+            XCTFail("Cinema video sheet should open")
+        }
         sleep(1)
         capture("06-Video-Theater")
         closeVideo.tap()

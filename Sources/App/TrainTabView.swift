@@ -167,6 +167,7 @@ struct TrainTabView: View {
                                startPoint: .topLeading, endPoint: .bottomTrailing),
                 lineWidth: 1
             )
+            .allowsHitTesting(false)
         )
         .shadow(color: EmberTheme.ember.opacity(scheme == .dark ? 0.18 : 0.14), radius: 22, y: 10)
     }
@@ -197,6 +198,7 @@ struct TrainTabView: View {
                 )
                 .overlay(
                     Capsule().strokeBorder(isCurrent ? EmberTheme.emberGlow.opacity(0.7) : Color.clear, lineWidth: 1)
+                        .allowsHitTesting(false)
                 )
             }
         }
@@ -591,11 +593,13 @@ private struct ActiveExerciseCard: View {
                 .frame(width: 3.5)
                 .padding(.vertical, 16)
                 .padding(.leading, 5)
+                .allowsHitTesting(false)
         }
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .strokeBorder(allDone ? AnyShapeStyle(EmberTheme.ember.opacity(0.55)) : AnyShapeStyle(EmberTheme.rimGradient(scheme)),
                               lineWidth: allDone ? 1.2 : 0.75)
+                .allowsHitTesting(false)
         )
         .sensoryFeedback(.impact(flexibility: .soft), trigger: exerciseLog.completedWorkingSets.count)
     }

@@ -10,34 +10,37 @@ struct RootTabView: View {
     }
 
     var body: some View {
-        rootTabs
-            .tint(EmberTheme.ember)
-            .preferredColorScheme(store.preferredColorScheme)
-            .sheet(item: $store.activeModal) { modal in
-                switch modal {
-                case .video(let exercise):
-                    CinemaVideoSheet(
-                        exercise: exercise,
-                        catalog: store.mediaCatalog,
-                        defaultMuted: store.database.preferences.videoMutedByDefault
-                    )
-                case .settings:
-                    SettingsSheet(store: store)
-                case .celebration(let result):
-                    WorkoutSummarySheet(celebration: result, store: store)
-                }
+        ZStack {
+            rootTabs
+        }
+        .tint(EmberTheme.ember)
+        .preferredColorScheme(store.preferredColorScheme)
+        .sheet(item: $store.activeModal) { modal in
+            switch modal {
+            case .video(let exercise):
+                CinemaVideoSheet(
+                    exercise: exercise,
+                    catalog: store.mediaCatalog,
+                    defaultMuted: store.database.preferences.videoMutedByDefault
+                )
+            case .settings:
+                SettingsSheet(store: store)
+            case .celebration(let result):
+                WorkoutSummarySheet(celebration: result, store: store)
             }
-            .overlay(alignment: .top) {
-                if let toast = store.toastMessage {
-                    toastPill(toast)
-                        .padding(.top, 8)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
+        }
+        .overlay(alignment: .top) {
+            if let toast = store.toastMessage {
+                toastPill(toast)
+                    .padding(.top, 8)
+                    .allowsHitTesting(false)
+                    .transition(.move(edge: .top).combined(with: .opacity))
             }
-            .animation(.spring(response: 0.35, dampingFraction: 0.85), value: store.toastMessage)
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active { store.refreshDay() }
-            }
+        }
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: store.toastMessage)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { store.refreshDay() }
+        }
     }
 
     @ViewBuilder

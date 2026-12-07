@@ -89,6 +89,7 @@ struct InsightsTabView: View {
                             if cell.day == store.today {
                                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                                     .strokeBorder(EmberTheme.emberGlow, lineWidth: 1.5)
+                                    .allowsHitTesting(false)
                             }
                         }
                 }

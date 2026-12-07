@@ -275,7 +275,7 @@ struct CinemaVideoSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(red: 15/255, green: 17/255, blue: 23/255))
         .overlay(alignment: .top) {
-            Rectangle().fill(Color.white.opacity(0.10)).frame(height: 0.75)
+            Rectangle().fill(Color.white.opacity(0.10)).frame(height: 0.75).allowsHitTesting(false)
         }
     }
 

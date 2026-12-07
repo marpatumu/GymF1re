@@ -121,7 +121,7 @@ jobs:
             --output-path logs/screenshots || true
 
           python3 - <<'PY'
-          import json, shutil
+          import json, shutil, subprocess
           from pathlib import Path
 
           src = Path("logs/screenshots")
@@ -135,9 +135,17 @@ jobs:
                       suggested = att.get("suggestedHumanReadableName", "")
                       if exported and (src / exported).exists() and exported.lower().endswith(".png"):
                           clean = suggested.split("_")[0] if "_" in suggested else Path(suggested).stem
-                          out_name = f"{clean}.png" if clean else exported
-                          shutil.copy2(src / exported, dst / out_name)
-          print("Named screenshots:", sorted(p.name for p in dst.glob("*.png")))
+                          stem = clean if clean else Path(exported).stem
+                          out_jpg = dst / f"{stem}.jpg"
+                          subprocess.run(
+                              ["sips", "-s", "format", "jpeg", "-s", "formatOptions", "88", "-Z", "1600", str(src / exported), "--out", str(out_jpg)],
+                              check=False,
+                              stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL,
+                          )
+                          if not out_jpg.exists():
+                              shutil.copy2(src / exported, dst / f"{stem}.png")
+          print("Named screenshots:", sorted(p.name for p in dst.glob("*")))
           PY
 
       - name: Build Unsigned Release IPA (iOS 26 SDK)
@@ -186,6 +194,6 @@ jobs:
           name: GymF1re-build-logs
           path: |
             logs/*.log
-            logs/named-screenshots/*.png
+            logs/named-screenshots/*
           retention-days: 7
           if-no-files-found: ignore

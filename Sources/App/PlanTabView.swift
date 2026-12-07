@@ -222,11 +222,13 @@ struct PlanTabView: View {
                         .frame(width: 3.5)
                         .padding(.vertical, 12)
                         .padding(.leading, 4)
+                        .allowsHitTesting(false)
                 }
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
                         .strokeBorder(isToday ? AnyShapeStyle(EmberTheme.ember.opacity(0.55)) : AnyShapeStyle(EmberTheme.rimGradient(scheme)),
                                       lineWidth: isToday ? 1.2 : 0.75)
+                        .allowsHitTesting(false)
                 )
             }
         }
@@ -295,7 +297,7 @@ struct PlanTabView: View {
         .padding(.vertical, 7)
         .foregroundStyle(active ? Color.white : Color.primary)
         .background(active ? AnyShapeStyle(EmberTheme.ember) : AnyShapeStyle(EmberTheme.card(scheme)), in: Capsule())
-        .overlay(Capsule().strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75))
+        .overlay(Capsule().strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75).allowsHitTesting(false))
         .buttonStyle(.plain)
     }
 }

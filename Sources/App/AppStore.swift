@@ -13,6 +13,7 @@ struct WorkoutCelebration: Identifiable, Equatable {
     let id = UUID()
     let workout: CompletedWorkout
     let newPRs: [String]
+    let animateCompletion: Bool
 }
 
 struct VideoRequest: Identifiable {
@@ -212,6 +213,7 @@ final class AppStore {
 
     let mediaCatalog = BundledMediaCatalog()
     private let databaseURL: URL
+    @ObservationIgnored private var reminderTask: Task<Void, Never>?
 
     var scheduleEngine: ScheduleEngine { ScheduleEngine(database: database, today: today) }
     var todayPlan: DayPlan { scheduleEngine.dayPlan(on: today) }
@@ -252,9 +254,22 @@ final class AppStore {
 
     // MARK: - Live Workout Actions
 
+    func setTemporaryRest(_ rest: Bool, on day: Day) {
+        refreshDay()
+        guard day == today, database.activeWorkout == nil,
+              (rest ? todayPlan.state == .ready : database.isTemporaryRest(day)) else { return }
+        var updated = database
+        var days = updated.temporaryRestDays ?? []
+        if rest { days.insert(day) } else { days.remove(day) }
+        updated.temporaryRestDays = days.isEmpty ? nil : days
+        guard saveWorkoutChange(updated) else { return }
+        scheduleDailyReminderIfNeeded()
+    }
+
     func startWorkout(template: WorkoutTemplate, for day: Day? = nil) {
         let targetDay = day ?? today
-        guard database.activeWorkout == nil, !database.workouts.contains(where: { $0.day == targetDay }) else { return }
+        guard database.activeWorkout == nil, !database.isTemporaryRest(targetDay),
+              !database.workouts.contains(where: { $0.day == targetDay }) else { return }
         let logs: [ExerciseLog] = template.exercises.compactMap { planned in
             guard let def = ScientificProgram.exercise(planned.exerciseID) else { return nil }
             let prev = OverloadAdvisor.lastLog(for: planned.exerciseID, before: targetDay, in: database.workouts)
@@ -444,7 +459,9 @@ final class AppStore {
         guard saveWorkoutChange(updated) else { return }
         restTimer.stop()
         selectedTab = .train
-        celebrationRequest = WorkoutCelebration(workout: finished, newPRs: prs)
+        celebrationRequest = WorkoutCelebration(workout: finished, newPRs: prs,
+                                                animateCompletion: !isPartial && active.previousCompletion?.isPartial != false)
+        scheduleDailyReminderIfNeeded()
     }
 
     func updateCompletedWorkout(_ updated: CompletedWorkout) {
@@ -509,6 +526,7 @@ final class AppStore {
     func importBackupJSON(_ bytes: Data) throws -> ImportSummary {
         let summary = try BackupImporter.merge(bytes: bytes, into: &database)
         persist()
+        scheduleDailyReminderIfNeeded()
         return summary
     }
 
@@ -532,15 +550,18 @@ final class AppStore {
         guard !Self.isUITesting else { return }
         let center = UNUserNotificationCenter.current()
         let prefix = "gymf1re.daily."
-        Task {
+        reminderTask?.cancel()
+        reminderTask = Task {
             let pending = await center.pendingNotificationRequests()
+            guard !Task.isCancelled else { return }
             let oldIDs = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
             center.removePendingNotificationRequests(withIdentifiers: oldIDs)
             guard database.preferences.reminderEnabled else { return }
             let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
-            guard granted else { return }
+            guard granted, !Task.isCancelled else { return }
             let upcoming = scheduleEngine.upcomingSchedule(from: today, days: 14)
-            for plan in upcoming where plan.isTrainingDay && plan.state != .completed {
+            for plan in upcoming where plan.state == .ready || plan.state == .upcoming {
+                guard !Task.isCancelled else { return }
                 var comps = plan.day.dateComponents
                 comps.hour = database.preferences.reminderHour
                 comps.minute = database.preferences.reminderMinute
@@ -649,6 +670,13 @@ final class AppStore {
                     active.exercises[0].sets[0].isCompleted = true
                     if active.exercises[0].sets.count > 1 {
                         active.exercises[0].sets[1].isCompleted = true
+                    }
+                    if args.contains("--all-sets-done") {
+                        for ex in active.exercises.indices {
+                            for setIndex in active.exercises[ex].sets.indices {
+                                active.exercises[ex].sets[setIndex].isCompleted = true
+                            }
+                        }
                     }
                     database.activeWorkout = active
                     restTimer.start(seconds: 135, exerciseName: active.exercises[0].exerciseName)

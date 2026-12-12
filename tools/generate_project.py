@@ -8,7 +8,7 @@ project_dir = root / "GymF1re.xcodeproj"
 objects = {}
 file_ref_cache: dict[str, str] = {}
 
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 
 
 def oid(name: str) -> str:

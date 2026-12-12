@@ -426,6 +426,7 @@ public struct GymF1reDatabase: Codable, Equatable, Sendable {
     public var started: Day
     public var workouts: [CompletedWorkout]
     public var activeWorkout: ActiveWorkout?
+    public var temporaryRestDays: Set<Day>?
     public var supplements: [SupplementItem]
     public var supplementLogs: [SupplementLog]
     public var preferences: UserPreferences
@@ -441,6 +442,10 @@ public struct GymF1reDatabase: Codable, Equatable, Sendable {
         self.supplements = supplements
         self.supplementLogs = supplementLogs
         self.preferences = preferences
+    }
+
+    public func isTemporaryRest(_ day: Day) -> Bool {
+        temporaryRestDays?.contains(day) == true && activeWorkout?.day != day && !workouts.contains { $0.day == day }
     }
 
     public func encoded(pretty: Bool = false) throws -> Data {

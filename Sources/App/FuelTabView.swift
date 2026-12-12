@@ -9,7 +9,7 @@ struct FuelTabView: View {
 
     var body: some View {
         let enabledItems = store.database.supplements.filter(\.isEnabled).sorted { $0.sortOrder < $1.sortOrder }
-        let isRest = store.scheduleEngine.isRestDay(selectedDay)
+        let isRest = store.scheduleEngine.isRestDay(selectedDay) && !store.database.isTemporaryRest(selectedDay)
         let takenCount = enabledItems.filter { store.isSupplementTaken(itemID: $0.id, on: selectedDay) }.count
         let hasAnyLogsOnDay = takenCount > 0
 
@@ -92,7 +92,7 @@ struct FuelTabView: View {
             HStack(spacing: 4) {
                 ForEach(days) { d in
                     let isSelected = d == selectedDay
-                    let isRest = store.scheduleEngine.isRestDay(d)
+                    let isRest = store.scheduleEngine.isRestDay(d) && !store.database.isTemporaryRest(d)
                     let hasDot = store.database.supplementLogs.contains { $0.day == d }
                     let isFuture = d > store.today
                     Button {

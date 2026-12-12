@@ -110,6 +110,89 @@ final class GymF1reCoreTests: XCTestCase {
         XCTAssertEqual(dec6Plan.template?.id, ScientificProgram.template(at: 3).id)
     }
 
+    func testTemporaryRestPausesRollingScheduleUntilResumedOrUndone() {
+        let start = Day("2026-12-07")!
+        let today = start.adding(2)
+        var db = GymF1reDatabase(started: start)
+        db.workouts = (0..<2).map {
+            makeWorkout(day: start.adding($0), template: ScientificProgram.template(at: $0), weightHalfKg: 60)
+        }
+        let original = ScheduleEngine(database: db, today: today).upcomingSchedule(from: today, days: 4)
+        db.temporaryRestDays = [today]
+        let plans = ScheduleEngine(database: db, today: today).upcomingSchedule(from: today, days: 4)
+        XCTAssertEqual(plans.map(\.state), [.rest, .upcoming, .rest, .upcoming])
+        XCTAssertEqual(plans[0].displayTitle, "临时休息")
+        XCTAssertFalse(plans[0].isTrainingDay)
+        XCTAssertEqual(plans[1].template?.id, original[0].template?.id)
+        XCTAssertEqual(plans[1].stepInBlock, 3)
+        XCTAssertEqual(plans[2].displayTitle, "休息日")
+        XCTAssertEqual(plans[3].template?.id, original[2].template?.id)
+
+        let tomorrow = today.adding(1)
+        let next = ScheduleEngine(database: db, today: tomorrow).dayPlan(on: tomorrow)
+        XCTAssertEqual(next.state, .ready)
+        XCTAssertEqual(next.template?.id, original[0].template?.id)
+        db.temporaryRestDays?.remove(today)
+        XCTAssertEqual(ScheduleEngine(database: db, today: today).upcomingSchedule(from: today, days: 4), original)
+    }
+
+    func testTemporaryRestLeavesFixedWeekUnchangedAfterToday() {
+        let wednesday = Day("2026-12-09")!
+        var db = GymF1reDatabase(started: wednesday)
+        db.preferences.scheduleMode = .weeklySixDay
+        let original = ScheduleEngine(database: db, today: wednesday).upcomingSchedule(from: wednesday, days: 8)
+        db.temporaryRestDays = [wednesday]
+        let plans = ScheduleEngine(database: db, today: wednesday).upcomingSchedule(from: wednesday, days: 8)
+        XCTAssertEqual(plans[0].state, .rest)
+        XCTAssertEqual(plans[0].displayTitle, "临时休息")
+        XCTAssertFalse(plans[0].isTrainingDay)
+        XCTAssertEqual(plans[1].displayTitle, "休息日")
+        XCTAssertEqual(plans.dropFirst(), original.dropFirst())
+    }
+
+    func testTemporaryRestPreservesStreakAndDoesNotRecordTraining() {
+        let start = Day("2026-12-07")!
+        let rest = start.adding(1)
+        var db = GymF1reDatabase(started: start)
+        db.workouts = [makeWorkout(day: start, template: ScientificProgram.template(at: 0), weightHalfKg: 60)]
+        db.temporaryRestDays = [rest]
+        let result = AnalyticsEngine.snapshot(database: db, today: rest.adding(1))
+        XCTAssertEqual(result.heatmap.suffix(3).map(\.state), [.completed, .rest, .ready])
+        XCTAssertEqual(result.heatmap.first { $0.day == rest }?.title, "临时休息")
+        XCTAssertEqual(result.currentStreak, 1)
+        XCTAssertEqual(result.recordedDays, 1)
+        XCTAssertEqual(result.totalWorkouts, 1)
+    }
+
+    func testTemporaryRestBackupAndSavedWorkoutPrecedence() throws {
+        let today = Day("2026-12-07")!
+        var db = GymF1reDatabase(started: today)
+        let oldBackup = try db.encoded()
+        XCTAssertFalse(String(decoding: oldBackup, as: UTF8.self).contains("temporaryRestDays"))
+        XCTAssertFalse(try GymF1reDatabase.decode(oldBackup).isTemporaryRest(today))
+        db.temporaryRestDays = [today]
+        let restored = try GymF1reDatabase.decode(db.encoded())
+        XCTAssertTrue(restored.isTemporaryRest(today))
+        var imported = GymF1reDatabase(started: today)
+        _ = try BackupImporter.merge(bytes: db.encoded(), into: &imported)
+        XCTAssertTrue(imported.isTemporaryRest(today))
+
+        var partial = makeWorkout(day: today, template: ScientificProgram.template(at: 0), weightHalfKg: 60)
+        partial.exercises[0].sets[0].isCompleted = false
+        partial.isPartial = true
+        db.workouts = [partial]
+        _ = try BackupImporter.merge(bytes: db.encoded(), into: &imported)
+        XCTAssertFalse(imported.isTemporaryRest(today))
+        XCTAssertEqual(imported.workouts.first?.id, partial.id)
+        XCTAssertFalse(db.isTemporaryRest(today))
+        for mode in ScheduleMode.allCases {
+            db.preferences.scheduleMode = mode
+            let plan = ScheduleEngine(database: db, today: today).dayPlan(on: today)
+            XCTAssertEqual(plan.state, .partial)
+            XCTAssertEqual(plan.completedWorkout, partial)
+        }
+    }
+
     func testBarbellPlateCalculator() {
         // 100 kg total with 20 kg barbell -> 40 kg per side = 2x20 kg
         let b1 = PlateBreakdown.calculate(totalHalfKg: 200, barHalfKg: 40)

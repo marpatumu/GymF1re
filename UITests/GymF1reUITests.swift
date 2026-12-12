@@ -57,10 +57,72 @@ final class GymF1reUITests: XCTestCase {
             return
         }
         capture("07-Resume-Workout")
+        XCTAssertTrue(app.staticTexts["partial-workout-saved"].exists)
+        XCTAssertFalse(app.staticTexts["workout-congratulations"].exists)
+        app.buttons["open-workout-share"].firstMatch.tap()
+        let image = app.descendants(matching: .any)["share-workout-sheet"].firstMatch
+        XCTAssertTrue(image.waitForExistence(timeout: 6))
+        XCTAssertTrue(image.label.contains("已练 1 个动作，2 组"), image.label)
+        app.buttons["share-style-receipt"].firstMatch.tap()
+        XCTAssertTrue(image.label.contains("训练小票"))
+        capture("12-Partial-Receipt")
+        app.buttons["share-workout-close"].firstMatch.tap()
+        XCTAssertTrue(resume.waitForExistence(timeout: 6))
         resume.tap()
         XCTAssertTrue(app.descendants(matching: .any)["active-workout-header"].firstMatch.waitForExistence(timeout: 6))
         XCTAssertTrue(finish.isEnabled)
         XCTAssertEqual(finish.label, progress)
+    }
+
+    func testTemporaryRestAndUndo() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--seed-demo"]
+        app.launch()
+        let rest = app.buttons["temporary-rest"].firstMatch
+        XCTAssertTrue(rest.waitForExistence(timeout: 10))
+        capture("09-Today")
+        rest.tap()
+        let undo = app.buttons["undo-temporary-rest"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["rest-next-workout"].firstMatch.label.contains("明天 · 练胸日"))
+        XCTAssertFalse(app.buttons["start-workout-button"].exists)
+        capture("10-Today-Rest")
+        undo.tap()
+        XCTAssertTrue(app.buttons["start-workout-button"].firstMatch.waitForExistence(timeout: 6))
+        XCTAssertTrue(rest.exists)
+    }
+
+    func testCompletedWorkoutAndShareImage() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--seed-demo", "--active-workout", "--all-sets-done"]
+        app.launch()
+        let finish = app.buttons["finish-workout-button"].firstMatch
+        XCTAssertTrue(finish.waitForExistence(timeout: 10))
+        finish.tap()
+        XCTAssertTrue(app.staticTexts["workout-congratulations"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.staticTexts["partial-workout-saved"].exists)
+        capture("11-Workout-Congratulations")
+        app.buttons["open-workout-share"].firstMatch.tap()
+        let image = app.descendants(matching: .any)["share-workout-sheet"].firstMatch
+        XCTAssertTrue(image.waitForExistence(timeout: 6))
+        XCTAssertTrue(image.label.contains("已练 5 个动作，18 组"), image.label)
+        capture("13-Share-Poster")
+        app.buttons["share-style-receipt"].firstMatch.tap()
+        XCTAssertTrue(image.label.contains("训练小票"))
+        capture("14-Share-Receipt")
+        app.buttons["share-workout-close"].firstMatch.tap()
+        let home = app.buttons["workout-summary-home"].firstMatch
+        XCTAssertTrue(home.waitForExistence(timeout: 6))
+        home.tap()
+        let reopen = app.buttons["share-today-workout"].firstMatch
+        XCTAssertTrue(reopen.waitForExistence(timeout: 6))
+        reopen.tap()
+        XCTAssertTrue(image.waitForExistence(timeout: 6))
+        let share = app.descendants(matching: .any)["share-workout-image"].firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: 5))
+        share.tap()
+        sleep(1)
+        capture("15-System-Share")
     }
 
     func testLibraryVideoCanCloseAfterHidingControls() {

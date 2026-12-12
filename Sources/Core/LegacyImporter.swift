@@ -37,6 +37,8 @@ public enum BackupImporter {
             }
         }
         db.started = min(db.started, incoming.started)
+        let restDays = (db.temporaryRestDays ?? []).union(incoming.temporaryRestDays ?? []).subtracting(existingDays)
+        db.temporaryRestDays = restDays.isEmpty ? nil : restDays
         let existingSuppIDs = Set(db.supplements.map(\.id))
         for item in incoming.supplements where !existingSuppIDs.contains(item.id) {
             db.supplements.append(item)
@@ -116,6 +118,7 @@ public enum BackupImporter {
                 skippedW += 1
                 continue
             }
+            db.temporaryRestDays?.remove(rec.day)
             let logs: [ExerciseLog] = rec.actual.map { act in
                 let muscle = MuscleGroup.fromChinese(act.exercise.muscle)
                 let setCount = max(1, act.sets ?? act.exercise.sets)

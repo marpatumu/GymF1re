@@ -50,8 +50,8 @@ public struct DayPlan: Identifiable, Equatable, Sendable {
 
     public var isTrainingDay: Bool { template != nil || completedWorkout != nil }
     public var isRestDay: Bool { state == .rest }
-    var missedTitle: String? = nil
-    var displayTitle: String { completedWorkout?.displayTitle ?? template?.title ?? missedTitle ?? state.title }
+    var titleOverride: String? = nil
+    var displayTitle: String { completedWorkout?.displayTitle ?? template?.title ?? titleOverride ?? state.title }
 }
 
 public struct ScheduleEngine {
@@ -87,6 +87,11 @@ public struct ScheduleEngine {
         }
     }
 
+    private func temporaryRestPlan(on day: Day, phaseIndex: Int) -> DayPlan {
+        DayPlan(day: day, state: .rest, template: nil, completedWorkout: nil,
+                stepInBlock: 0, phaseIndex: phaseIndex, titleOverride: "临时休息")
+    }
+
     private func weeklyDayPlan(on day: Day) -> DayPlan {
         if day < database.started {
             return DayPlan(day: day, state: .inactive, template: nil, completedWorkout: nil, stepInBlock: 0, phaseIndex: 0)
@@ -97,6 +102,9 @@ public struct ScheduleEngine {
         if let done = workoutByDay[day] {
             let state: DaySlotState = done.isPartial ? .partial : .completed
             return DayPlan(day: day, state: state, template: nil, completedWorkout: done, stepInBlock: (day.weekday % 3) + 1, phaseIndex: done.phaseIndex)
+        }
+        if database.isTemporaryRest(day) {
+            return temporaryRestPlan(on: day, phaseIndex: phase)
         }
         if day.weekday == 3 {
             return DayPlan(day: day, state: .rest, template: nil, completedWorkout: nil, stepInBlock: 0, phaseIndex: phase)
@@ -118,7 +126,11 @@ public struct ScheduleEngine {
         var cursor = database.started
 
         while cursor <= horizon {
-            if restPending {
+            if database.isTemporaryRest(cursor) {
+                // Keep both the next workout and any scheduled rest pending.
+                let phase = ScientificProgram.template(at: nextTemplateIdx).phaseIndex
+                result[cursor] = temporaryRestPlan(on: cursor, phaseIndex: phase)
+            } else if restPending {
                 if let done = byDay[cursor] {
                     let state: DaySlotState = done.isPartial ? .partial : .completed
                     let tmpl = ScientificProgram.template(at: nextTemplateIdx)
@@ -151,7 +163,7 @@ public struct ScheduleEngine {
                     // Missed day pauses queue on the exact template without skipping a muscle group.
                     result[cursor] = DayPlan(day: cursor, state: .missed, template: nil, completedWorkout: nil,
                                              stepInBlock: completedInBlock + 1, phaseIndex: tmpl.phaseIndex,
-                                             missedTitle: tmpl.title)
+                                             titleOverride: tmpl.title)
                 } else {
                     let state: DaySlotState = cursor == today ? .ready : .upcoming
                     let step = completedInBlock + 1

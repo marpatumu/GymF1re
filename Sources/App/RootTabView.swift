@@ -41,6 +41,9 @@ struct RootTabView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.refreshDay() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            store.refreshDay()
+        }
         .onOpenURL { url in
             if url.scheme == "gymf1re" {
                 store.selectedTab = .train
@@ -199,7 +202,7 @@ private struct LiquidBottomAccessory: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
-            Button("完成") {
+            Button(active.completedSetsCount >= active.totalTargetSets ? "完成" : "保存") {
                 store.finishActiveWorkout()
             }
             .font(.caption.weight(.bold))

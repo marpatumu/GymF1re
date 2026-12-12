@@ -4,11 +4,13 @@ struct TrainTabView: View {
     private enum TrainModal: Identifiable {
         case editSet(SetEditTarget)
         case swapExercise(Int)
+        case share(CompletedWorkout)
 
         var id: String {
             switch self {
             case .editSet(let target): "edit-\(target.id)"
             case .swapExercise(let idx): "swap-\(idx)"
+            case .share(let workout): "share-\(workout.id)"
             }
         }
     }
@@ -17,6 +19,7 @@ struct TrainTabView: View {
     @State private var activeModal: TrainModal? = nil
     @State private var confirmingDiscard = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let plan = store.todayPlan
@@ -26,6 +29,9 @@ struct TrainTabView: View {
                     activeWorkoutHeader(active)
                     activeExercisesList(active)
                     activeFooterActions(active)
+                } else if store.database.isTemporaryRest(plan.day) {
+                    temporaryRestCard(plan.day)
+                        .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 6)))
                 } else {
                     launchpadHero(plan)
                     if let done = plan.completedWorkout {
@@ -57,6 +63,8 @@ struct TrainTabView: View {
         }
         .sheet(item: $activeModal) { modal in
             switch modal {
+            case .share(let workout):
+                WorkoutShareSheet(workout: workout)
             case .editSet(let target):
                 SetWeightPlateSheet(store: store, target: target)
                     .presentationDetents([.medium, .large])
@@ -77,6 +85,49 @@ struct TrainTabView: View {
     }
 
     // MARK: - Launchpad (Pre-Workout)
+
+    private func temporaryRestCard(_ day: Day) -> some View {
+        let rolling = store.database.preferences.scheduleMode == .rollingThreeOnOneOff
+        let next = store.scheduleEngine.upcomingSchedule(from: day.adding(1), days: 7)
+            .first { $0.state == .upcoming && $0.template != nil }
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack {
+                Text("\(day.short) · \(day.weekdayTitle)")
+                    .font(.caption.monospaced().bold())
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Image(systemName: "moon.stars.fill")
+                    .font(.title2)
+                    .foregroundStyle(EmberTheme.accentInk(scheme))
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("今天休息").font(.title.bold())
+                Text(rolling ? "训练顺延一天，连练记录保留。" : "之后按原计划训练，连练记录保留。")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+            if let next {
+                let when = next.day == day.adding(1) ? "明天" : "\(next.day.short) \(next.day.weekdayTitle)"
+                HStack {
+                    Text("下次训练").foregroundStyle(.secondary)
+                    Spacer()
+                    Text("\(when) · \(next.displayTitle)").bold()
+                        .accessibilityIdentifier("rest-next-workout")
+                }
+                .font(.subheadline)
+            }
+            Button {
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.28)) {
+                    store.setTemporaryRest(false, on: day)
+                }
+            } label: {
+                Label("撤销休息，恢复今日计划", systemImage: "arrow.uturn.backward")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .gymGlassButton(prominent: false)
+            .accessibilityIdentifier("undo-temporary-rest")
+        }
+        .surfaceCard(padding: 20, radius: 28)
+    }
 
     private func launchpadHero(_ plan: DayPlan) -> some View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
@@ -121,14 +172,24 @@ struct TrainTabView: View {
             }
 
             if let done = plan.completedWorkout, !done.exercises.isEmpty {
+                if done.totalCompletedSets > 0 {
+                    Button {
+                        activeModal = .share(done)
+                    } label: {
+                        Label("分享打卡图", systemImage: "square.and.arrow.up")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .gymGlassButton(prominent: !done.isPartial)
+                    .accessibilityIdentifier("share-today-workout")
+                }
                 Button {
                     store.resumeTodayWorkout(done.id)
                 } label: {
-                    Label("撤销完成，继续训练", systemImage: "arrow.uturn.backward")
+                    Label(done.isPartial ? "继续训练" : "撤销完成，继续训练", systemImage: "arrow.uturn.backward")
                         .font(.headline.weight(.bold))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .gymGlassButton(prominent: true)
+                .gymGlassButton(prominent: done.isPartial)
                 .accessibilityIdentifier("resume-today-workout")
             } else if let tmpl = plan.template, plan.completedWorkout == nil {
                 Button {
@@ -145,6 +206,22 @@ struct TrainTabView: View {
                 .gymGlassButton(prominent: true)
                 .tint(EmberTheme.ember)
                 .accessibilityIdentifier("start-workout-button")
+                if plan.state == .ready {
+                    Button {
+                        withAnimation(reduceMotion ? nil : .smooth(duration: 0.32)) {
+                            store.setTemporaryRest(true, on: plan.day)
+                        }
+                    } label: {
+                        Label("今天练不了", systemImage: "moon.stars")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(Color.white.opacity(0.8))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("标记今天临时休息，今天内可撤销")
+                    .accessibilityIdentifier("temporary-rest")
+                }
             }
         }
         .padding(20)
@@ -387,7 +464,7 @@ struct TrainTabView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "checkmark.circle.fill")
-                    Text(active.completedSetsCount >= active.totalTargetSets ? "完成本次训练" : "结束并保存训练（\(active.completedSetsCount)/\(active.totalTargetSets) 组）")
+                    Text(active.completedSetsCount >= active.totalTargetSets ? "完成本次训练" : "今天先练到这，保存 \(active.completedSetsCount) 组")
                 }
                 .font(.headline.weight(.bold))
                 .frame(maxWidth: .infinity)
@@ -821,11 +898,46 @@ private struct SwapExerciseSheet: View {
 
 // MARK: - Post-Workout Celebration + 1-Tap Supplement Sync
 
+private struct CompletionMark: View {
+    let animate: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var played = false
+
+    var body: some View {
+        let settled = played || reduceMotion || !animate
+        ZStack {
+            Circle().fill(EmberTheme.ember.opacity(0.10))
+            Circle().trim(from: 0, to: settled ? 1 : 0)
+                .stroke(EmberTheme.emberGradient, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            Image("LaunchMark")
+                .resizable().scaledToFit().frame(height: 52)
+                .shadow(color: EmberTheme.ember.opacity(0.36), radius: 10)
+                .scaleEffect(settled ? 1 : 0.84)
+        }
+        .frame(width: 94, height: 94)
+        .overlay(alignment: .bottomTrailing) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 28, weight: .bold))
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(Color.black, EmberTheme.emberGlow)
+                .scaleEffect(settled ? 1 : 0.72)
+                .opacity(settled ? 1 : 0)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.19).delay(0.48), value: played)
+        }
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !settled else { return }
+            withAnimation(.smooth(duration: 0.56)) { played = true }
+        }
+    }
+}
+
 struct WorkoutSummarySheet: View {
     let celebration: WorkoutCelebration
     let store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
+    @State private var sharing = false
 
     var body: some View {
         let w = celebration.workout
@@ -837,11 +949,20 @@ struct WorkoutSummarySheet: View {
             ScrollView {
                 VStack(spacing: 20) {
                     VStack(spacing: 10) {
-                        Image(systemName: "flame.circle.fill")
-                            .font(.system(size: 56))
-                            .foregroundStyle(EmberTheme.emberGradient)
-                        Text(w.isPartial ? "训练已保存" : "训练完成")
-                            .font(.largeTitle.weight(.black))
+                        if w.isPartial {
+                            Image(systemName: "bookmark.fill")
+                                .font(.largeTitle)
+                                .foregroundStyle(EmberTheme.emberGradient)
+                            Text("已保存 \(w.totalCompletedSets) 组")
+                                .font(.title.bold())
+                                .accessibilityIdentifier("partial-workout-saved")
+                        } else {
+                            CompletionMark(animate: celebration.animateCompletion)
+                            Text(w.day == store.today ? "恭喜，今日训练完成" : "恭喜，本次训练完成")
+                                .font(.title.bold())
+                                .multilineTextAlignment(.center)
+                                .accessibilityIdentifier("workout-congratulations")
+                        }
                         Text(w.displayTitle)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
@@ -854,11 +975,19 @@ struct WorkoutSummarySheet: View {
                         statTile(title: "耗时", value: "\(max(1, w.durationSeconds / 60)) 分")
                     }
 
+                    Button { sharing = true } label: {
+                        Label("分享打卡图", systemImage: "square.and.arrow.up")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .gymGlassButton(prominent: !w.isPartial)
+                    .accessibilityIdentifier("open-workout-share")
+
                     if w.day == store.today {
                         Button {
                             store.resumeTodayWorkout(w.id)
                         } label: {
-                            Label("撤销完成，继续训练", systemImage: "arrow.uturn.backward")
+                            Label(w.isPartial ? "继续训练" : "撤销完成，继续训练", systemImage: "arrow.uturn.backward")
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .gymGlassButton(prominent: w.isPartial)
@@ -899,12 +1028,16 @@ struct WorkoutSummarySheet: View {
                     Button("返回首页") { dismiss() }
                         .font(.headline.weight(.bold))
                         .frame(maxWidth: .infinity)
-                        .gymGlassButton(prominent: !needSupps)
+                        .gymGlassButton(prominent: false)
+                        .accessibilityIdentifier("workout-summary-home")
                 }
                 .padding(20)
             }
             .navigationTitle("训练小结")
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $sharing) {
+                WorkoutShareSheet(workout: w)
+            }
         }
     }
 

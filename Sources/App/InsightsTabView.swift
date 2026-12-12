@@ -404,7 +404,7 @@ private struct TrainingHeatmap: View {
         if let sets = cell.activeSets { return "进行中 · \(sets) 组" }
         if let workout = cell.workout { return "\(cell.state.title) · \(workout.totalCompletedSets) 组" }
         switch cell.state {
-        case .rest: return "按计划休息"
+        case .rest: return "不计入训练"
         case .missed: return "漏练"
         case .inactive: return "暂无记录"
         default: return "待训练"

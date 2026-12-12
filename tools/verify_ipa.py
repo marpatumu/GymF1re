@@ -25,7 +25,7 @@ def verify(ipa_path: Path) -> None:
         info = plistlib.loads(zf.read(info_name))
         assert info.get("CFBundleIdentifier") == "com.gymf1re.app", f"Unexpected bundle ID: {info.get('CFBundleIdentifier')}"
         assert info.get("CFBundleDisplayName") == "GymF1re", f"Unexpected display name: {info.get('CFBundleDisplayName')}"
-        assert info.get("CFBundleShortVersionString") == "1.3.0", f"Unexpected version: {info.get('CFBundleShortVersionString')}"
+        assert info.get("CFBundleShortVersionString") == "1.4.0", f"Unexpected version: {info.get('CFBundleShortVersionString')}"
         assert info.get("UILaunchStoryboardName") == "LaunchScreen", "Missing launch screen reference"
         assert any(name.startswith(prefix + "LaunchScreen.storyboardc/") and name.endswith(".nib") for name in names), "Missing compiled launch screen"
         assert info.get("DTPlatformName") == "iphoneos", f"Unexpected platform: {info.get('DTPlatformName')}"
@@ -56,6 +56,11 @@ def verify(ipa_path: Path) -> None:
         ext_exe_name = expected_ext + ext_info["CFBundleExecutable"]
         assert ext_exe_name in names, f"Missing extension executable {ext_exe_name}"
         assert_arm64(zf.read(ext_exe_name), "GymF1reWidgets")
+
+        for style in ("Iron", "Rush", "Summit", "Tide"):
+            data = zf.read(prefix + f"Share{style}.jpg")
+            assert data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9") and len(data) > 10000, style
+        print("Verified 4 offline share backgrounds.")
 
         catalog = json.loads(zf.read(prefix + "ExerciseVideoCatalog.json").decode("utf-8"))
         videos = catalog["videos"]

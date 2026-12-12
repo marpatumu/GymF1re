@@ -8,7 +8,7 @@ project_dir = root / "GymF1re.xcodeproj"
 objects = {}
 file_ref_cache: dict[str, str] = {}
 
-APP_VERSION = "1.3.0"
+APP_VERSION = "1.4.0"
 
 
 def oid(name: str) -> str:
@@ -204,6 +204,7 @@ resources = (
     + relative_glob("Resources/Media/*.json")
     + relative_glob("Resources/Media/*.mp4")
     + relative_glob("Resources/Media/*.jpg")
+    + relative_glob("Resources/Share/*.jpg")
 )
 
 # 1. Widget Extension target (Live Activity / Dynamic Island)

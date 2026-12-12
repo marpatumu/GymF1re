@@ -60,11 +60,7 @@ final class GymF1reUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["partial-workout-saved"].exists)
         XCTAssertFalse(app.staticTexts["workout-congratulations"].exists)
         app.buttons["open-workout-share"].firstMatch.tap()
-        let image = app.descendants(matching: .any)["share-workout-sheet"].firstMatch
-        XCTAssertTrue(image.waitForExistence(timeout: 6))
-        XCTAssertTrue(image.label.contains("已练 1 个动作，2 组"), image.label)
-        app.buttons["share-style-receipt"].firstMatch.tap()
-        XCTAssertTrue(image.label.contains("训练小票"))
+        verifyShareStyles(app, full: false)
         capture("12-Partial-Receipt")
         app.buttons["share-workout-close"].firstMatch.tap()
         XCTAssertTrue(resume.waitForExistence(timeout: 6))
@@ -103,12 +99,7 @@ final class GymF1reUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["partial-workout-saved"].exists)
         capture("11-Workout-Congratulations")
         app.buttons["open-workout-share"].firstMatch.tap()
-        let image = app.descendants(matching: .any)["share-workout-sheet"].firstMatch
-        XCTAssertTrue(image.waitForExistence(timeout: 6))
-        XCTAssertTrue(image.label.contains("已练 5 个动作，18 组"), image.label)
-        capture("13-Share-Poster")
-        app.buttons["share-style-receipt"].firstMatch.tap()
-        XCTAssertTrue(image.label.contains("训练小票"))
+        verifyShareStyles(app, full: true)
         capture("14-Share-Receipt")
         app.buttons["share-workout-close"].firstMatch.tap()
         let home = app.buttons["workout-summary-home"].firstMatch
@@ -117,7 +108,11 @@ final class GymF1reUITests: XCTestCase {
         let reopen = app.buttons["share-today-workout"].firstMatch
         XCTAssertTrue(reopen.waitForExistence(timeout: 6))
         reopen.tap()
+        let image = app.descendants(matching: .any)["share-workout-sheet"].firstMatch
         XCTAssertTrue(image.waitForExistence(timeout: 6))
+        XCTAssertTrue(image.label.contains("训练小票"), "Reopening the same workout should preserve its selection")
+        app.buttons["share-style-summit"].firstMatch.tap()
+        XCTAssertTrue(image.label.contains("雪线"))
         let share = app.descendants(matching: .any)["share-workout-image"].firstMatch
         XCTAssertTrue(share.waitForExistence(timeout: 5))
         share.tap()
@@ -189,6 +184,29 @@ final class GymF1reUITests: XCTestCase {
         closeVideo.tap()
     }
 
+    private func verifyShareStyles(_ app: XCUIApplication, full: Bool) {
+        let prefix = full ? "Full" : "Partial"
+        let progress = full ? "已练 5 个动作，18 组" : "已练 1 个动作，2 组"
+        let styles = [
+            ("iron", "黑铁"), ("rush", "疾速"), ("summit", "雪线"),
+            ("tide", "深潮"), ("poster", "火焰海报"), ("receipt", "训练小票")
+        ]
+        for (id, name) in styles {
+            let button = app.buttons["share-style-\(id)"].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 6))
+            XCTAssertTrue(button.isHittable, "\(name) should be visible without scrolling")
+            if id != "iron" { button.tap() }
+
+            let expected = NSPredicate(format: "identifier == %@ AND label CONTAINS %@ AND label CONTAINS %@",
+                                       "share-workout-sheet", name, progress)
+            let image = app.descendants(matching: .any).matching(expected).firstMatch
+            XCTAssertTrue(image.waitForExistence(timeout: 6), "Expected \(name) · \(progress)")
+            save(XCTAttachment(screenshot: image.screenshot()), as: "\(prefix)-\(id)")
+            if full && id == "iron" { capture("16-Share-Selector") }
+            if full && id == "poster" { capture("13-Share-Poster") }
+        }
+    }
+
     private func tapTab(_ app: XCUIApplication, title: String) {
         let tabBarButton = app.tabBars.buttons[title].firstMatch
         if tabBarButton.waitForExistence(timeout: 3) {
@@ -201,7 +219,10 @@ final class GymF1reUITests: XCTestCase {
     }
 
     private func capture(_ name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        save(XCTAttachment(screenshot: XCUIScreen.main.screenshot()), as: name)
+    }
+
+    private func save(_ attachment: XCTAttachment, as name: String) {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)

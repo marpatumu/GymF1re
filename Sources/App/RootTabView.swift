@@ -15,6 +15,9 @@ struct RootTabView: View {
         }
         .tint(EmberTheme.ember)
         .preferredColorScheme(store.preferredColorScheme)
+        .sheet(item: $store.celebrationRequest) { result in
+            WorkoutSummarySheet(celebration: result, store: store)
+        }
         .fullScreenCover(item: $store.videoRequest) { request in
             CinemaVideoSheet(
                 exercise: request.exercise,

@@ -46,13 +46,21 @@ final class GymF1reUITests: XCTestCase {
         app.launch()
         let finish = app.buttons["finish-workout-button"].firstMatch
         XCTAssertTrue(finish.waitForExistence(timeout: 10))
+        let progress = finish.label
+        XCTAssertTrue(finish.isEnabled)
         finish.tap()
         let resume = app.buttons["resume-finished-workout"].firstMatch
-        XCTAssertTrue(resume.waitForExistence(timeout: 8))
+        guard resume.waitForExistence(timeout: 8) else {
+            capture("07-Summary-Failure")
+            print(app.debugDescription)
+            XCTFail("Saved workout should have a resume button in the summary")
+            return
+        }
         capture("07-Resume-Workout")
         resume.tap()
         XCTAssertTrue(app.descendants(matching: .any)["active-workout-header"].firstMatch.waitForExistence(timeout: 6))
         XCTAssertTrue(finish.isEnabled)
+        XCTAssertEqual(finish.label, progress)
     }
 
     func testLibraryVideoCanCloseAfterHidingControls() {

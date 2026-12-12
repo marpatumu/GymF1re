@@ -4,13 +4,11 @@ struct TrainTabView: View {
     private enum TrainModal: Identifiable {
         case editSet(SetEditTarget)
         case swapExercise(Int)
-        case celebration(WorkoutCelebration)
 
         var id: String {
             switch self {
             case .editSet(let target): "edit-\(target.id)"
             case .swapExercise(let idx): "swap-\(idx)"
-            case .celebration(let c): "celebration-\(c.id.uuidString)"
             }
         }
     }
@@ -57,11 +55,6 @@ struct TrainTabView: View {
                 .accessibilityIdentifier("open-settings")
             }
         }
-        .onChange(of: store.celebrationRequest, initial: true) { _, result in
-            guard let result else { return }
-            activeModal = .celebration(result)
-            store.celebrationRequest = nil
-        }
         .sheet(item: $activeModal) { modal in
             switch modal {
             case .editSet(let target):
@@ -79,8 +72,6 @@ struct TrainTabView: View {
                     }
                     .presentationDetents([.medium, .large])
                 }
-            case .celebration(let result):
-                WorkoutSummarySheet(celebration: result, store: store)
             }
         }
     }
@@ -865,7 +856,7 @@ struct WorkoutSummarySheet: View {
 
                     if w.day == store.today {
                         Button {
-                            if store.resumeTodayWorkout(w.id) { dismiss() }
+                            store.resumeTodayWorkout(w.id)
                         } label: {
                             Label("撤销完成，继续训练", systemImage: "arrow.uturn.backward")
                                 .frame(maxWidth: .infinity, minHeight: 44)

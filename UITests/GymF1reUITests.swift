@@ -116,8 +116,15 @@ final class GymF1reUITests: XCTestCase {
         let share = app.descendants(matching: .any)["share-workout-image"].firstMatch
         XCTAssertTrue(share.waitForExistence(timeout: 5))
         share.tap()
-        sleep(1)
+        let systemAction = NSPredicate(format: "label IN %@ OR label CONTAINS %@",
+                                       ["拷贝", "复制", "打印", "Copy", "Print", "Assign to Contact"] as NSArray, "GymF1re · 练胸日")
+        let menu = app.descendants(matching: .any).matching(systemAction).firstMatch
+        let appeared = menu.waitForExistence(timeout: 12)
         capture("15-System-Share")
+        if !appeared {
+            print(app.debugDescription)
+            XCTFail("The system share menu did not appear for the selected card")
+        }
     }
 
     func testLibraryVideoCanCloseAfterHidingControls() {

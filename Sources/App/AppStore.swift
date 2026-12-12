@@ -1,6 +1,7 @@
 import AVFoundation
 import Observation
 import SwiftUI
+import UIKit
 import UserNotifications
 
 enum AppTab: String, CaseIterable, Identifiable {
@@ -14,7 +15,7 @@ struct WorkoutCelebration: Identifiable, Equatable {
     let newPRs: [String]
 }
 
-struct VideoRequest: Equatable {
+struct VideoRequest: Identifiable {
     let id = UUID()
     let exercise: ExerciseDefinition
 }
@@ -22,7 +23,7 @@ struct VideoRequest: Equatable {
 @MainActor
 @Observable
 final class RestTimerController {
-    static let notificationID = "gymf1re.rest-timer"
+    nonisolated static let notificationID = "gymf1re.rest-timer"
 
     private(set) var isRunning = false
     private(set) var remainingSeconds = 0
@@ -36,6 +37,7 @@ final class RestTimerController {
     @ObservationIgnored private var workoutTitle: String = "GymF1re"
     @ObservationIgnored private var setProgress: String = "组间休息"
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var notificationTask: Task<Void, Never>?
     @ObservationIgnored private let center = UNUserNotificationCenter.current()
 
     var remainingFraction: Double {
@@ -64,7 +66,7 @@ final class RestTimerController {
         self.startDate = now
         self.endDate = end
         isRunning = true
-        scheduleNotification(after: clamped, exerciseName: exerciseName)
+        scheduleNotification(at: end, exerciseName: exerciseName)
         liveActivity.startOrUpdate(
             workoutTitle: workoutTitle,
             exerciseName: exerciseName ?? "组间休息",
@@ -81,12 +83,12 @@ final class RestTimerController {
         let now = Date()
         let left = max(5, Int(ceil(endDate.timeIntervalSince(now))) + delta)
         let newEnd = now.addingTimeInterval(TimeInterval(left))
-        totalSeconds = max(totalSeconds, left)
-        remainingSeconds = left
         let effectiveStart = min(startDate ?? now, now)
+        totalSeconds = Int(ceil(newEnd.timeIntervalSince(effectiveStart)))
+        remainingSeconds = left
         self.startDate = effectiveStart
         self.endDate = newEnd
-        scheduleNotification(after: left, exerciseName: exerciseName)
+        scheduleNotification(at: newEnd, exerciseName: exerciseName)
         liveActivity.startOrUpdate(
             workoutTitle: workoutTitle,
             exerciseName: exerciseName ?? "组间休息",
@@ -98,6 +100,7 @@ final class RestTimerController {
     }
 
     func stop() {
+        notificationTask?.cancel()
         task?.cancel()
         task = nil
         startDate = nil
@@ -135,6 +138,8 @@ final class RestTimerController {
     }
 
     private func finish() {
+        guard isRunning, let deadline = endDate else { return }
+        let isRecent = deadline.timeIntervalSinceNow >= -2
         let finishedName = exerciseName ?? "组间休息"
         let finishedProgress = setProgress
         let finishedTotal = totalSeconds
@@ -145,23 +150,42 @@ final class RestTimerController {
         isRunning = false
         remainingSeconds = 0
         exerciseName = nil
-        completedTick += 1
-        center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
+        notificationTask?.cancel()
+        if UIApplication.shared.applicationState == .active {
+            center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
+            if isRecent {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.7)
+                completedTick += 1
+            }
+        }
+        guard isRecent else {
+            liveActivity.stopImmediately()
+            return
+        }
         liveActivity.finish(exerciseName: finishedName, setProgress: finishedProgress, totalSeconds: finishedTotal)
     }
 
-    private func scheduleNotification(after seconds: Int, exerciseName: String?) {
+    private func scheduleNotification(at deadline: Date, exerciseName: String?) {
         guard !AppStore.isUITesting else { return }
+        notificationTask?.cancel()
         let center = self.center
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
-        Task {
-            let settings = await center.notificationSettings()
-            guard [.authorized, .provisional, .ephemeral].contains(settings.authorizationStatus) else { return }
+        center.removeDeliveredNotifications(withIdentifiers: [Self.notificationID])
+        notificationTask = Task { [weak self] in
+            let status = await center.notificationSettings().authorizationStatus
+            guard !Task.isCancelled else { return }
+            if status == .notDetermined {
+                guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
+            } else if status == .denied {
+                return
+            }
+            let delay = deadline.timeIntervalSinceNow
+            guard !Task.isCancelled, self?.endDate == deadline, delay > 0 else { return }
             let content = UNMutableNotificationContent()
-            content.title = "组间休息结束"
-            content.body = exerciseName.map { "下一组准备：\($0)" } ?? "回到器械，开启下一组！"
+            content.title = "休息结束，继续训练"
+            content.body = exerciseName ?? "准备好就开始下一组"
             content.sound = .default
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(max(1, seconds)), repeats: false)
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: Self.notificationID, content: content, trigger: trigger))
         }
     }
@@ -230,6 +254,7 @@ final class AppStore {
 
     func startWorkout(template: WorkoutTemplate, for day: Day? = nil) {
         let targetDay = day ?? today
+        guard database.activeWorkout == nil, !database.workouts.contains(where: { $0.day == targetDay }) else { return }
         let logs: [ExerciseLog] = template.exercises.compactMap { planned in
             guard let def = ScientificProgram.exercise(planned.exerciseID) else { return nil }
             let prev = OverloadAdvisor.lastLog(for: planned.exerciseID, before: targetDay, in: database.workouts)
@@ -280,7 +305,7 @@ final class AppStore {
             restTimer.start(
                 seconds: ex.restSeconds,
                 exerciseName: ex.exerciseName,
-                workoutTitle: active.title,
+                workoutTitle: active.displayTitle,
                 setProgress: "第 \(doneSets)/\(totalSets) 组"
             )
         }
@@ -357,24 +382,54 @@ final class AppStore {
         showToast("已替换为「\(replacement.name)」")
     }
 
+    @discardableResult
+    func resumeTodayWorkout(_ id: UUID) -> Bool {
+        guard database.activeWorkout == nil,
+              let index = database.workouts.firstIndex(where: { $0.id == id && $0.day == today }),
+              !database.workouts[index].exercises.isEmpty else { return false }
+
+        var updated = database
+        let saved = updated.workouts.remove(at: index)
+        let template = ScientificProgram.mesocycleTemplates.first { $0.id == saved.templateID }
+        var active = ActiveWorkout(
+            id: saved.id,
+            day: saved.day,
+            templateID: saved.templateID,
+            title: saved.displayTitle,
+            subtitle: template?.subtitle ?? "",
+            phaseIndex: saved.phaseIndex,
+            startedAt: saved.startedAt,
+            exercises: saved.exercises
+        )
+        active.previousCompletion = saved
+        updated.activeWorkout = active
+        guard saveWorkoutChange(updated) else { return false }
+        celebrationRequest = nil
+        selectedTab = .train
+        return true
+    }
+
     func discardActiveWorkout() {
-        database.activeWorkout = nil
+        guard let active = database.activeWorkout else { return }
+        var updated = database
+        if let saved = active.previousCompletion {
+            updated.workouts.append(saved)
+        }
+        updated.activeWorkout = nil
+        guard saveWorkoutChange(updated) else { return }
         restTimer.stop()
-        persist()
     }
 
     func finishActiveWorkout() {
         guard let active = database.activeWorkout else { return }
         let completedSets = active.completedSetsCount
-        guard completedSets > 0 else {
-            discardActiveWorkout()
-            return
-        }
+        guard completedSets > 0 else { return }
         let isPartial = completedSets < active.totalTargetSets
         let finished = CompletedWorkout(
+            id: active.id,
             day: active.day,
             templateID: active.templateID,
-            title: active.title,
+            title: active.displayTitle,
             phaseIndex: active.phaseIndex,
             startedAt: active.startedAt,
             finishedAt: Date(),
@@ -382,11 +437,12 @@ final class AppStore {
             isPartial: isPartial
         )
         let prs = AnalyticsEngine.detectNewPRs(in: finished, priorWorkouts: database.workouts)
-        database.workouts.removeAll { $0.day == finished.day }
-        database.workouts.append(finished)
-        database.activeWorkout = nil
+        var updated = database
+        updated.workouts.removeAll { $0.day == finished.day }
+        updated.workouts.append(finished)
+        updated.activeWorkout = nil
+        guard saveWorkoutChange(updated) else { return }
         restTimer.stop()
-        persist()
         selectedTab = .train
         celebrationRequest = WorkoutCelebration(workout: finished, newPRs: prs)
     }
@@ -500,14 +556,24 @@ final class AppStore {
 
     // MARK: - Persistence & Test Seed
 
-    private func persist() {
+    private func saveWorkoutChange(_ updated: GymF1reDatabase) -> Bool {
         do {
-            try FileManager.default.createDirectory(at: databaseURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            let data = try database.encoded(pretty: false)
-            try data.write(to: databaseURL, options: .atomic)
+            try writeDatabase(updated)
+            database = updated
+            return true
         } catch {
-            // Keep UI responsive; non-fatal in simulator
+            showToast("保存失败，已保留原进度，请重试")
+            return false
         }
+    }
+
+    private func persist() {
+        try? writeDatabase(database)
+    }
+
+    private func writeDatabase(_ snapshot: GymF1reDatabase) throws {
+        try FileManager.default.createDirectory(at: databaseURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try snapshot.encoded().write(to: databaseURL, options: .atomic)
     }
 
     private static func resolveDatabaseURL() -> URL {

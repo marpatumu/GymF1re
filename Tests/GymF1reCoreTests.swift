@@ -174,6 +174,26 @@ final class GymF1reCoreTests: XCTestCase {
         XCTAssertFalse(prs.isEmpty)
     }
 
+    func testHeatmapShowsSavedDaysAndPreservesMissedTrainingTitle() throws {
+        let today = Day("2026-12-12")!
+        let start = today.adding(-6)
+        var database = GymF1reDatabase(started: start)
+        database.workouts = (0..<3).map { offset in
+            makeWorkout(day: start.adding(offset), template: ScientificProgram.template(at: offset), weightHalfKg: 40)
+        }
+        database.workouts[1].isPartial = true
+        database.workouts[1].exercises[0].sets[0].isCompleted = false
+        let result = AnalyticsEngine.snapshot(database: database, today: today)
+        XCTAssertEqual(result.heatmap.map(\.day), (-27...0).map { today.adding($0) })
+        XCTAssertEqual(result.recordedDays, 3)
+        XCTAssertEqual(result.heatmap.first?.state, .inactive)
+        XCTAssertEqual(result.heatmap.suffix(7).map(\.state), [.completed, .partial, .completed, .rest, .missed, .missed, .ready])
+        let partial = try XCTUnwrap(result.heatmap.first { $0.state == .partial })
+        XCTAssertEqual(partial.workout?.totalCompletedSets, ScientificProgram.template(at: 1).totalSets - 1)
+        XCTAssertEqual(result.heatmap.first { $0.state == .missed }?.title, "练胸日")
+        XCTAssertEqual(result.heatmap.last?.title, "练胸日")
+    }
+
     func testBackupImporterNativeAndLegacyXunJi() throws {
         let day1 = Day("2026-11-20")!
         var sourceDB = GymF1reDatabase(started: day1)

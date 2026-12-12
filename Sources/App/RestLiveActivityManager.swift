@@ -8,6 +8,7 @@ import ActivityKit
 @Observable
 final class RestLiveActivityManager {
     private(set) var lastStatusNote: String = ""
+    @ObservationIgnored private var operation: Task<Void, Never>?
 
     var isSupportedAndEnabled: Bool {
         #if canImport(ActivityKit) && os(iOS)
@@ -50,22 +51,22 @@ final class RestLiveActivityManager {
         )
         let content = ActivityContent(state: state, staleDate: endDate)
 
-        let existing = Activity<GymF1reRestAttributes>.activities
-        if let primary = existing.first(where: { $0.activityState == .active }) {
-            let extras = existing.filter { $0.id != primary.id }
-            Task {
-                for extra in extras {
-                    await extra.end(nil, dismissalPolicy: .immediate)
-                }
-                await primary.update(content)
+        operation?.cancel()
+        operation = Task {
+            guard !Task.isCancelled else { return }
+            let existing = Activity<GymF1reRestAttributes>.activities
+            let primary = existing.first {
+                $0.attributes.workoutTitle == workoutTitle && ($0.activityState == .active || $0.activityState == .stale)
             }
-            lastStatusNote = "灵动岛倒计时同步中"
-            return
-        }
-
-        Task {
-            for stale in existing {
-                await stale.end(nil, dismissalPolicy: .immediate)
+            for extra in existing where extra.id != primary?.id {
+                guard !Task.isCancelled else { return }
+                await extra.end(nil, dismissalPolicy: .immediate)
+            }
+            guard !Task.isCancelled, endDate > Date() else { return }
+            if let primary {
+                await primary.update(content)
+                if !Task.isCancelled { lastStatusNote = "灵动岛倒计时同步中" }
+                return
             }
             do {
                 _ = try Activity.request(
@@ -84,6 +85,7 @@ final class RestLiveActivityManager {
     func finish(exerciseName: String, setProgress: String, totalSeconds: Int) {
         #if canImport(ActivityKit) && os(iOS)
         guard !AppStore.isUITesting else { return }
+        operation?.cancel()
         let activities = Activity<GymF1reRestAttributes>.activities
         guard !activities.isEmpty else { return }
         let now = Date()
@@ -95,10 +97,16 @@ final class RestLiveActivityManager {
             totalSeconds: totalSeconds,
             isFinished: true
         )
-        let finalContent = ActivityContent(state: finalState, staleDate: now.addingTimeInterval(4))
-        Task {
+        let finalContent = ActivityContent(state: finalState, staleDate: nil)
+        operation = Task {
             for activity in activities {
-                await activity.end(finalContent, dismissalPolicy: .after(now.addingTimeInterval(4)))
+                guard !Task.isCancelled else { return }
+                await activity.update(finalContent)
+            }
+            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            for activity in activities {
+                guard !Task.isCancelled else { return }
+                await activity.end(finalContent, dismissalPolicy: .immediate)
             }
         }
         lastStatusNote = "休息已结束"
@@ -108,10 +116,11 @@ final class RestLiveActivityManager {
     func stopImmediately() {
         #if canImport(ActivityKit) && os(iOS)
         guard !AppStore.isUITesting else { return }
+        operation?.cancel()
         let activities = Activity<GymF1reRestAttributes>.activities
-        guard !activities.isEmpty else { return }
-        Task {
+        operation = Task {
             for activity in activities {
+                guard !Task.isCancelled else { return }
                 await activity.end(nil, dismissalPolicy: .immediate)
             }
         }
@@ -124,8 +133,9 @@ final class RestLiveActivityManager {
         guard !AppStore.isUITesting else { return }
         let now = Date()
         let activities = Activity<GymF1reRestAttributes>.activities
-        Task {
+        operation = Task {
             for activity in activities where activity.content.state.endDate <= now || activity.content.state.isFinished {
+                guard !Task.isCancelled else { return }
                 await activity.end(nil, dismissalPolicy: .immediate)
             }
         }

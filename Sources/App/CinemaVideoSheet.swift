@@ -5,9 +5,7 @@ import UIKit
 struct CinemaVideoSheet: View {
     let exercise: ExerciseDefinition
     let catalog: BundledMediaCatalog
-    let defaultMuted: Bool
-
-    @Environment(\.dismiss) private var dismiss
+    let onClose: () -> Void
     @State private var player: AVPlayer?
     @State private var isPlaying = true
     @State private var isMuted: Bool
@@ -21,27 +19,40 @@ struct CinemaVideoSheet: View {
     @State private var timeObserver: Any?
     @State private var endObserver: NSObjectProtocol?
 
-    init(exercise: ExerciseDefinition, catalog: BundledMediaCatalog, defaultMuted: Bool) {
+    init(exercise: ExerciseDefinition, catalog: BundledMediaCatalog, defaultMuted: Bool, onClose: @escaping () -> Void) {
         self.exercise = exercise
         self.catalog = catalog
-        self.defaultMuted = defaultMuted
+        self.onClose = onClose
         _isMuted = State(initialValue: defaultMuted)
     }
 
     var body: some View {
-        ZStack {
-            Color(red: 7/255, green: 8/255, blue: 12/255).ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                videoStage
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                techniquePanel
+        VStack(spacing: 0) {
+            topBar
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+            GeometryReader { area in
+                VStack(spacing: 0) {
+                    videoStage
+                    ViewThatFits(in: .vertical) {
+                        techniquePanel.fixedSize(horizontal: false, vertical: true)
+                        ScrollView { techniquePanel }
+                    }
+                    .frame(maxHeight: area.size.height * 0.4, alignment: .bottom)
+                }
             }
         }
+        .background(Color(red: 7/255, green: 8/255, blue: 12/255).ignoresSafeArea())
+        .accessibilityAction(.escape, close)
         .preferredColorScheme(.dark)
         .onAppear(perform: setupPlayer)
         .onDisappear(perform: teardownPlayer)
+    }
+
+    private func close() {
+        isPlaying = false
+        player?.pause()
+        onClose()
     }
 
     private var videoStage: some View {
@@ -49,7 +60,7 @@ struct CinemaVideoSheet: View {
             ZStack {
                 if let player {
                     CinemaPlayerLayerView(player: player)
-                        .ignoresSafeArea(edges: .top)
+                        .allowsHitTesting(false)
                 } else {
                     offlineFallbackView
                 }
@@ -65,6 +76,13 @@ struct CinemaVideoSheet: View {
                         .onTapGesture(count: 2) { seek(by: 5) }
                         .onTapGesture(count: 1) { toggleHUD() }
                 }
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 20).onEnded { drag in
+                        if drag.translation.height > 80 && drag.translation.height > abs(drag.translation.width) * 1.5 {
+                            close()
+                        }
+                    }
+                )
 
                 if let flash = seekFlashText {
                     Text(flash)
@@ -73,12 +91,12 @@ struct CinemaVideoSheet: View {
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
                         .liquidGlassCapsule(tint: EmberTheme.ember, interactive: false)
+                        .allowsHitTesting(false)
                         .transition(.scale.combined(with: .opacity))
                 }
 
                 if showHUD {
                     VStack {
-                        topBar
                         Spacer()
                         bottomControlHUD
                     }
@@ -127,18 +145,18 @@ struct CinemaVideoSheet: View {
 
             Spacer(minLength: 8)
 
-            Button {
-                dismiss()
-            } label: {
+            Button(action: close) {
                 Image(systemName: "xmark")
-                    .font(.subheadline.weight(.bold))
+                    .font(.headline.weight(.bold))
                     .foregroundStyle(Color.white)
-                    .frame(width: 38, height: 38)
+                    .frame(width: 46, height: 46)
+                    .background(Color.white.opacity(0.14), in: Circle())
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .layoutPriority(1)
             .accessibilityLabel("关闭视频")
             .accessibilityIdentifier("cinema-close-button")
-            .liquidGlassCircle()
         }
     }
 
@@ -239,7 +257,6 @@ struct CinemaVideoSheet: View {
     private var techniquePanel: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                EmberBadge(text: exercise.role, foreground: EmberTheme.emberGlow, background: EmberTheme.ember.opacity(0.18))
                 EmberBadge(text: "休 \(WeightFormatter.restLabel(exercise.defaultRestSeconds))", foreground: Color.white.opacity(0.85), background: Color.white.opacity(0.10))
                 EmberBadge(text: "离线高清", icon: "checkmark.seal.fill", foreground: Color(red: 52/255, green: 211/255, blue: 153/255), background: Color(red: 52/255, green: 211/255, blue: 153/255).opacity(0.16))
                 Spacer()
@@ -264,7 +281,7 @@ struct CinemaVideoSheet: View {
                 Image(systemName: "scalemass.fill")
                     .font(.caption2)
                     .foregroundStyle(Color.white.opacity(0.6))
-                Text("记重口径：\(exercise.recordingRule)")
+                Text(exercise.recordingRule)
                     .font(.caption)
                     .foregroundStyle(Color.white.opacity(0.72))
             }
@@ -310,6 +327,7 @@ struct CinemaVideoSheet: View {
             queue: .main
         ) { _ in
             Task { @MainActor in
+                guard player === avPlayer, isPlaying else { return }
                 if isLooping {
                     avPlayer.seek(to: .zero)
                     avPlayer.playImmediately(atRate: playbackRate)

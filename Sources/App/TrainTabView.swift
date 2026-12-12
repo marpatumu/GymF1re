@@ -57,8 +57,10 @@ struct TrainTabView: View {
                 .accessibilityIdentifier("open-settings")
             }
         }
-        .onChange(of: store.celebrationRequest) { _, result in
-            if let result { activeModal = .celebration(result) }
+        .onChange(of: store.celebrationRequest, initial: true) { _, result in
+            guard let result else { return }
+            activeModal = .celebration(result)
+            store.celebrationRequest = nil
         }
         .sheet(item: $activeModal) { modal in
             switch modal {
@@ -86,7 +88,6 @@ struct TrainTabView: View {
     // MARK: - Launchpad (Pre-Workout)
 
     private func launchpadHero(_ plan: DayPlan) -> some View {
-        let phase = MesocyclePhase(index: plan.phaseIndex)
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
 
         return VStack(alignment: .leading, spacing: 16) {
@@ -94,11 +95,6 @@ struct TrainTabView: View {
                 Text("\(store.today.short) · \(store.today.weekdayTitle)")
                     .font(.caption.monospaced().weight(.bold))
                     .foregroundStyle(Color.white.opacity(0.65))
-                EmberBadge(
-                    text: "\(phase.code) \(phase.title) · \(phase.rirTarget)",
-                    foreground: phase.isDeload ? Color(red: 56/255, green: 189/255, blue: 248/255) : EmberTheme.emberGlow,
-                    background: Color.white.opacity(0.10)
-                )
                 Spacer(minLength: 4)
                 EmberBadge(
                     text: plan.state.title,
@@ -108,22 +104,22 @@ struct TrainTabView: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(plan.template?.title ?? (plan.completedWorkout?.title ?? "休息恢复日"))
+                Text(plan.displayTitle)
                     .font(.system(size: 28, weight: .black))
                     .foregroundStyle(Color.white)
                     .lineLimit(2)
                     .minimumScaleFactor(0.82)
 
-                if let tmpl = plan.template {
-                    Text("\(tmpl.subtitle) · \(tmpl.exercises.count) 动作 · \(tmpl.totalSets) 组 · 约 \(tmpl.estimatedMinutes) 分钟")
+                if let done = plan.completedWorkout {
+                    Text("今日已练 \(done.totalCompletedSets) 组 · 共 \(WeightFormatter.tonnageString(fromHalfKg: done.totalTonnageHalfKg))")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(EmberTheme.emberGlow)
-                } else if let done = plan.completedWorkout {
-                    Text("今日已完成 \(done.totalCompletedSets) 组 · 总容量 \(WeightFormatter.tonnageString(fromHalfKg: done.totalTonnageHalfKg))")
+                } else if let tmpl = plan.template {
+                    Text("\(tmpl.exercises.count) 个动作 · \(tmpl.totalSets) 组 · 约 \(tmpl.estimatedMinutes) 分钟")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(EmberTheme.emberGlow)
                 } else {
-                    Text("三练一休 · 肌群合成修复中 · 补剂同步暂停")
+                    Text("今天没有安排训练")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.white.opacity(0.75))
                 }
@@ -133,7 +129,17 @@ struct TrainTabView: View {
                 rollingOrbit(step: plan.stepInBlock, isRest: plan.isRestDay, completed: plan.state == .completed)
             }
 
-            if let tmpl = plan.template, plan.completedWorkout == nil {
+            if let done = plan.completedWorkout, !done.exercises.isEmpty {
+                Button {
+                    store.resumeTodayWorkout(done.id)
+                } label: {
+                    Label("撤销完成，继续训练", systemImage: "arrow.uturn.backward")
+                        .font(.headline.weight(.bold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .gymGlassButton(prominent: true)
+                .accessibilityIdentifier("resume-today-workout")
+            } else if let tmpl = plan.template, plan.completedWorkout == nil {
                 Button {
                     store.startWorkout(template: tmpl)
                 } label: {
@@ -148,7 +154,6 @@ struct TrainTabView: View {
                 .gymGlassButton(prominent: true)
                 .tint(EmberTheme.ember)
                 .accessibilityIdentifier("start-workout-button")
-                .accessibilityValue(store.videoRequest?.exercise.id ?? "none")
             }
         }
         .padding(20)
@@ -211,7 +216,7 @@ struct TrainTabView: View {
     private func templatePreviewList(_ template: WorkoutTemplate) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("今日动作编排")
+                Text("今日动作")
                     .font(.title3.weight(.heavy))
                 Spacer()
                 Text("点击动作即播示范")
@@ -278,9 +283,9 @@ struct TrainTabView: View {
                     .frame(width: 46, height: 46)
                     .background(EmberTheme.ember.opacity(0.15), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("肌肉生长发生在休息日")
+                    Text("今日休息")
                         .font(.headline.weight(.bold))
-                    Text("已完成本轮胸→背→肩三练。补剂已自动同步暂停，保持优质睡眠与蛋白质摄入。")
+                    Text("今天暂停训练提醒和补剂打卡。")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -295,7 +300,7 @@ struct TrainTabView: View {
                             .foregroundStyle(EmberTheme.accentInk(scheme))
                         Text(nextTemplate.title)
                             .font(.subheadline.weight(.bold))
-                        Text("\(nextTemplate.exercises.count) 动作 · \(nextTemplate.totalSets) 正式组")
+                        Text("\(nextTemplate.exercises.count) 个动作 · \(nextTemplate.totalSets) 组")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -314,7 +319,7 @@ struct TrainTabView: View {
     private func completedTodaySummary(_ workout: CompletedWorkout) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("今日打卡已达成", systemImage: "checkmark.seal.fill")
+                Label("今日训练记录", systemImage: "checkmark.seal.fill")
                     .font(.headline.weight(.bold))
                     .foregroundStyle(EmberTheme.accentInk(scheme))
                 Spacer()
@@ -338,7 +343,6 @@ struct TrainTabView: View {
     // MARK: - Live Set-by-Set Workout Mode (The 100× Experience!)
 
     private func activeWorkoutHeader(_ active: ActiveWorkout) -> some View {
-        let phase = MesocyclePhase(index: active.phaseIndex)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
                 EmberProgressRing(
@@ -354,17 +358,12 @@ struct TrainTabView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
-                        EmberBadge(text: "\(phase.code) · \(phase.rirTarget)",
-                                   foreground: EmberTheme.accentInk(scheme),
-                                   background: EmberTheme.ember.opacity(0.16))
-                        Text("进行中")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
-                    }
-                    Text(active.title)
+                    Text("进行中")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    Text(active.displayTitle)
                         .font(.title3.weight(.black))
-                    Text("已累计容量 \(WeightFormatter.tonnageString(fromHalfKg: active.totalTonnageHalfKg))")
+                    Text("累计举起 \(WeightFormatter.tonnageString(fromHalfKg: active.totalTonnageHalfKg))")
                         .font(.caption.monospacedDigit().weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
@@ -408,13 +407,13 @@ struct TrainTabView: View {
             .disabled(active.completedSetsCount == 0)
             .accessibilityIdentifier("finish-workout-button")
 
-            Button("放弃本次训练", role: .destructive) {
+            Button(active.previousCompletion == nil ? "放弃本次训练" : "放弃本次修改", role: .destructive) {
                 confirmingDiscard = true
             }
             .font(.footnote.weight(.semibold))
             .padding(.vertical, 4)
-            .confirmationDialog("放弃本次进行中的训练？", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-                Button("放弃并清空进度", role: .destructive) { store.discardActiveWorkout() }
+            .confirmationDialog(active.previousCompletion == nil ? "放弃本次训练？" : "放弃修改并恢复上次保存的记录？", isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                Button(active.previousCompletion == nil ? "放弃并清空进度" : "恢复上次记录", role: .destructive) { store.discardActiveWorkout() }
                 Button("继续训练", role: .cancel) {}
             }
         }
@@ -482,7 +481,11 @@ private struct ActiveExerciseCard: View {
                         }
                     }
                     Button {
-                        store.restTimer.start(seconds: exerciseLog.restSeconds, exerciseName: exerciseLog.exerciseName)
+                        store.restTimer.start(
+                            seconds: exerciseLog.restSeconds,
+                            exerciseName: exerciseLog.exerciseName,
+                            workoutTitle: store.database.activeWorkout?.displayTitle ?? "GymF1re"
+                        )
                     } label: {
                         Label("手动开启组间计时", systemImage: "timer")
                     }
@@ -804,7 +807,7 @@ private struct SwapExerciseSheet: View {
                                 OfflinePosterView(exerciseID: option.id, catalog: catalog, width: 56, height: 42, cornerRadius: 10)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(option.name).font(.headline).foregroundStyle(Color.primary)
-                                    Text("\(option.role) · 休 \(WeightFormatter.restLabel(option.defaultRestSeconds))")
+                                    Text("休息 \(WeightFormatter.restLabel(option.defaultRestSeconds))")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
@@ -846,9 +849,9 @@ struct WorkoutSummarySheet: View {
                         Image(systemName: "flame.circle.fill")
                             .font(.system(size: 56))
                             .foregroundStyle(EmberTheme.emberGradient)
-                        Text("训练完成！")
+                        Text(w.isPartial ? "训练已保存" : "训练完成")
                             .font(.largeTitle.weight(.black))
-                        Text(w.title)
+                        Text(w.displayTitle)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
@@ -858,6 +861,17 @@ struct WorkoutSummarySheet: View {
                         statTile(title: "总容量", value: WeightFormatter.tonnageString(fromHalfKg: w.totalTonnageHalfKg))
                         statTile(title: "完成组数", value: "\(w.totalCompletedSets) 组")
                         statTile(title: "耗时", value: "\(max(1, w.durationSeconds / 60)) 分")
+                    }
+
+                    if w.day == store.today {
+                        Button {
+                            if store.resumeTodayWorkout(w.id) { dismiss() }
+                        } label: {
+                            Label("撤销完成，继续训练", systemImage: "arrow.uturn.backward")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .gymGlassButton(prominent: w.isPartial)
+                        .accessibilityIdentifier("resume-finished-workout")
                     }
 
                     if !celebration.newPRs.isEmpty {
@@ -898,7 +912,7 @@ struct WorkoutSummarySheet: View {
                 }
                 .padding(20)
             }
-            .navigationTitle("本次战果")
+            .navigationTitle("训练小结")
             .navigationBarTitleDisplayMode(.inline)
         }
     }

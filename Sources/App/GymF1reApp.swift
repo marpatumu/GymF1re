@@ -9,7 +9,8 @@ final class GymF1reNotificationDelegate: NSObject, UIApplicationDelegate, UNUser
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        if notification.request.identifier == RestTimerController.notificationID { return [] }
+        return [.banner, .sound]
     }
 }
 

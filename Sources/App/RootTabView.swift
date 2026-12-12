@@ -15,6 +15,14 @@ struct RootTabView: View {
         }
         .tint(EmberTheme.ember)
         .preferredColorScheme(store.preferredColorScheme)
+        .fullScreenCover(item: $store.videoRequest) { request in
+            CinemaVideoSheet(
+                exercise: request.exercise,
+                catalog: store.mediaCatalog,
+                defaultMuted: store.database.preferences.videoMutedByDefault,
+                onClose: { store.videoRequest = nil }
+            )
+        }
         .overlay(alignment: .top) {
             if let toast = store.toastMessage {
                 toastPill(toast)
@@ -24,6 +32,9 @@ struct RootTabView: View {
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: store.toastMessage)
+        .onChange(of: store.restTimer.completedTick) { _, _ in
+            store.showToast("休息结束，继续训练")
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.refreshDay() }
         }
@@ -41,25 +52,21 @@ struct RootTabView: View {
                 NavigationStack {
                     TrainTabView(store: store)
                 }
-                .modifier(TabModalHost(store: store, tab: .train))
             }
             Tab("计划", systemImage: "calendar.badge.clock", value: AppTab.plan) {
                 NavigationStack {
                     PlanTabView(store: store)
                 }
-                .modifier(TabModalHost(store: store, tab: .plan))
             }
             Tab("补剂", systemImage: "capsule.lefthalf.filled", value: AppTab.fuel) {
                 NavigationStack {
                     FuelTabView(store: store)
                 }
-                .modifier(TabModalHost(store: store, tab: .fuel))
             }
             Tab("数据", systemImage: "chart.xyaxis.line", value: AppTab.insights) {
                 NavigationStack {
                     InsightsTabView(store: store)
                 }
-                .modifier(TabModalHost(store: store, tab: .insights))
             }
         }
 
@@ -93,27 +100,6 @@ struct RootTabView: View {
             .padding(.vertical, 10)
             .liquidGlassCapsule(tint: EmberTheme.ember, interactive: false)
             .accessibilityIdentifier("gym-toast")
-    }
-}
-
-private struct TabModalHost: ViewModifier {
-    let store: AppStore
-    let tab: AppTab
-    @State private var presentedVideo: ExerciseDefinition? = nil
-
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: store.videoRequest) { _, req in
-                guard store.selectedTab == tab, let req else { return }
-                presentedVideo = req.exercise
-            }
-            .fullScreenCover(item: $presentedVideo) { exercise in
-                CinemaVideoSheet(
-                    exercise: exercise,
-                    catalog: store.mediaCatalog,
-                    defaultMuted: store.database.preferences.videoMutedByDefault
-                )
-            }
     }
 }
 
@@ -189,7 +175,6 @@ private struct LiquidBottomAccessory: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
-        .sensoryFeedback(.success, trigger: timer.completedTick)
         .accessibilityIdentifier("liquid-rest-accessory")
     }
 
@@ -203,7 +188,7 @@ private struct LiquidBottomAccessory: View {
                 accent: EmberTheme.ember
             )
             VStack(alignment: .leading, spacing: 1) {
-                Text(active.title)
+                Text(active.displayTitle)
                     .font(.caption.weight(.bold))
                     .lineLimit(1)
                 Text("\(active.completedSetsCount)/\(active.totalTargetSets) 组 · \(WeightFormatter.tonnageString(fromHalfKg: active.totalTonnageHalfKg))")

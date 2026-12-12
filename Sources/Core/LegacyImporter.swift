@@ -22,11 +22,14 @@ public enum BackupImporter {
     }
 
     private static func mergeNative(_ incoming: GymF1reDatabase, into db: inout GymF1reDatabase) -> ImportSummary {
-        let existingDays = Set(db.workouts.map(\.day))
+        var existingDays = Set(db.workouts.map(\.day))
+        if let active = db.activeWorkout { existingDays.insert(active.day) }
         var addedW = 0
         var skippedW = 0
-        for w in incoming.workouts {
-            if existingDays.contains(w.day) {
+        var savedWorkouts = incoming.workouts
+        if let original = incoming.activeWorkout?.previousCompletion { savedWorkouts.append(original) }
+        for w in savedWorkouts {
+            if !existingDays.insert(w.day).inserted {
                 skippedW += 1
             } else {
                 db.workouts.append(w)
@@ -103,12 +106,13 @@ public enum BackupImporter {
     }
 
     private static func mergeLegacy(_ legacy: LegacyFile, into db: inout GymF1reDatabase) -> ImportSummary {
-        let existingDays = Set(db.workouts.map(\.day))
+        var existingDays = Set(db.workouts.map(\.day))
+        if let active = db.activeWorkout { existingDays.insert(active.day) }
         var addedW = 0
         var skippedW = 0
 
         for rec in legacy.records where rec.status != "missed" {
-            if existingDays.contains(rec.day) {
+            if !existingDays.insert(rec.day).inserted {
                 skippedW += 1
                 continue
             }

@@ -307,6 +307,9 @@ public struct ActiveWorkout: Codable, Identifiable, Equatable, Sendable {
     public var phaseIndex: Int
     public var startedAt: Date
     public var exercises: [ExerciseLog]
+    var previousCompletion: CompletedWorkout?
+
+    var displayTitle: String { ScientificProgram.dayTitle(templateID: templateID, fallback: title) }
 
     public init(id: UUID = UUID(), day: Day, templateID: String, title: String, subtitle: String,
                 phaseIndex: Int, startedAt: Date = Date(), exercises: [ExerciseLog]) {
@@ -339,6 +342,8 @@ public struct CompletedWorkout: Codable, Identifiable, Equatable, Sendable {
     public var finishedAt: Date
     public var exercises: [ExerciseLog]
     public var isPartial: Bool
+
+    var displayTitle: String { ScientificProgram.dayTitle(templateID: templateID, fallback: title) }
 
     public init(id: UUID = UUID(), day: Day, templateID: String, title: String, phaseIndex: Int,
                 startedAt: Date, finishedAt: Date, exercises: [ExerciseLog], isPartial: Bool) {

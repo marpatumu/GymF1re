@@ -25,7 +25,9 @@ def verify(ipa_path: Path) -> None:
         info = plistlib.loads(zf.read(info_name))
         assert info.get("CFBundleIdentifier") == "com.gymf1re.app", f"Unexpected bundle ID: {info.get('CFBundleIdentifier')}"
         assert info.get("CFBundleDisplayName") == "GymF1re", f"Unexpected display name: {info.get('CFBundleDisplayName')}"
-        assert info.get("CFBundleShortVersionString") == "1.1.0", f"Unexpected version: {info.get('CFBundleShortVersionString')}"
+        assert info.get("CFBundleShortVersionString") == "1.2.0", f"Unexpected version: {info.get('CFBundleShortVersionString')}"
+        assert info.get("UILaunchStoryboardName") == "LaunchScreen", "Missing launch screen reference"
+        assert any(name.startswith(prefix + "LaunchScreen.storyboardc/") and name.endswith(".nib") for name in names), "Missing compiled launch screen"
         assert info.get("DTPlatformName") == "iphoneos", f"Unexpected platform: {info.get('DTPlatformName')}"
         assert info.get("NSSupportsLiveActivities") is True, "Missing NSSupportsLiveActivities=true in main Info.plist"
 
@@ -44,7 +46,7 @@ def verify(ipa_path: Path) -> None:
         assert ext_info.get("CFBundleIdentifier") == "com.gymf1re.app.widgets", (
             f"Unexpected extension bundle ID: {ext_info.get('CFBundleIdentifier')}"
         )
-        assert ext_info.get("CFBundleShortVersionString") == "1.1.0", (
+        assert ext_info.get("CFBundleShortVersionString") == info["CFBundleShortVersionString"], (
             f"Extension version mismatch: {ext_info.get('CFBundleShortVersionString')}"
         )
         assert ext_info.get("NSSupportsLiveActivities") is True, "Missing NSSupportsLiveActivities=true in extension Info.plist"

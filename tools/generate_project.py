@@ -8,7 +8,7 @@ project_dir = root / "GymF1re.xcodeproj"
 objects = {}
 file_ref_cache: dict[str, str] = {}
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 
 
 def oid(name: str) -> str:
@@ -57,6 +57,7 @@ def ensure_file_ref(path: str) -> str:
     kind_map = {
         ".swift": "sourcecode.swift",
         ".xcassets": "folder.assetcatalog",
+        ".storyboard": "file.storyboard",
         ".json": "text.json",
         ".mp4": "video.mpeg-4",
         ".jpg": "image.jpeg",
@@ -157,7 +158,6 @@ def target(
         base.update(
             INFOPLIST_FILE="Resources/Info.plist",
             INFOPLIST_KEY_CFBundleDisplayName="GymF1re",
-            INFOPLIST_KEY_UILaunchScreen_Generation="YES",
             INFOPLIST_KEY_LSApplicationCategoryType="public.app-category.healthcare-fitness",
             ASSETCATALOG_COMPILER_APPICON_NAME="AppIcon",
             ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME="AccentColor",
@@ -200,7 +200,7 @@ app_sources = relative_glob("Sources/App/*.swift") + relative_glob("Sources/Core
 uitest_sources = relative_glob("UITests/*.swift")
 
 resources = (
-    ["Resources/Assets.xcassets"]
+    ["Resources/Assets.xcassets", "Resources/LaunchScreen.storyboard"]
     + relative_glob("Resources/Media/*.json")
     + relative_glob("Resources/Media/*.mp4")
     + relative_glob("Resources/Media/*.jpg")

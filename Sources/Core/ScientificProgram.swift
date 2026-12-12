@@ -290,6 +290,10 @@ public enum ScientificProgram {
         return exercises.filter { $0.muscle == current.muscle && $0.id != exerciseID }
     }
 
+    static func dayTitle(templateID: String, fallback: String) -> String {
+        mesocycleTemplates.first { $0.id == templateID }?.title ?? fallback
+    }
+
     /// 24 structured workout templates = 4 mesocycle phases × 6 distinct A/B workouts (32-day rolling 3-on-1-off mesocycle).
     public static let mesocycleTemplates: [WorkoutTemplate] = {
         let rirNotes = ["RIR 3 · 蓄力基线", "RIR 2 · 稳步进阶", "RIR 1 · 峰值张力", "RIR 3–4 · 主动减载"]
@@ -300,7 +304,7 @@ public enum ScientificProgram {
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-chest-a",
-                title: "胸推 A · 重载张力",
+                title: "练胸日",
                 subtitle: "胸 · 三头 · 上腹",
                 track: "A 轨",
                 phaseIndex: p,
@@ -316,7 +320,7 @@ public enum ScientificProgram {
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-back-a",
-                title: "背拉 A · 宽度垂直",
+                title: "练背日",
                 subtitle: "背 · 二头 · 腹斜",
                 track: "A 轨",
                 phaseIndex: p,
@@ -332,7 +336,7 @@ public enum ScientificProgram {
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-shoulder-a",
-                title: "肩塑 A · 复合三维",
+                title: "练肩日",
                 subtitle: "肩 · 核心",
                 track: "A 轨",
                 phaseIndex: p,
@@ -347,7 +351,7 @@ public enum ScientificProgram {
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-chest-b",
-                title: "胸推 B · 上胸深拉",
+                title: "练胸日",
                 subtitle: "胸 · 三头长头 · 下腹",
                 track: "B 轨",
                 phaseIndex: p,
@@ -363,7 +367,7 @@ public enum ScientificProgram {
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-back-b",
-                title: "背拉 B · 上背厚度",
+                title: "练背日",
                 subtitle: "背 · 后束 · 肱肌 · 腹斜",
                 track: "B 轨",
                 phaseIndex: p,
@@ -379,7 +383,7 @@ public enum ScientificProgram {
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-shoulder-b",
-                title: "肩臂 B · 中束双轨",
+                title: "练肩日",
                 subtitle: "中束长短位 · 肩袖 · 二三头",
                 track: "B 轨",
                 phaseIndex: p,

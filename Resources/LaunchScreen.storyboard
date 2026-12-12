@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23094" targetRuntime="iOS.CocoaTouch" useAutolayout="YES" launchScreen="YES" useSafeAreas="YES" initialViewController="LaunchVC">
+    <device id="retina6_7" orientation="portrait" appearance="dark"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23084"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="LaunchScene">
+            <objects>
+                <viewController id="LaunchVC" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="LaunchView">
+                        <rect key="frame" x="0.0" y="0.0" width="430" height="932"/>
+                        <subviews>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchMark" translatesAutoresizingMaskIntoConstraints="NO" id="LaunchLogo">
+                                <rect key="frame" x="173" y="392" width="84" height="112"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="84" id="MarkWidth"/>
+                                    <constraint firstAttribute="height" constant="112" id="MarkHeight"/>
+                                </constraints>
+                            </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="FORGED BY DISCIPLINE." textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="LaunchSlogan">
+                                <rect key="frame" x="65" y="528" width="300" height="24"/>
+                                <fontDescription key="fontDescription" name="HelveticaNeue-BoldItalic" family="Helvetica Neue" pointSize="14"/>
+                                <color key="textColor" red="1" green="0.572549" blue="0.250980" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="300" id="SloganWidth"/>
+                                    <constraint firstAttribute="height" constant="24" id="SloganHeight"/>
+                                </constraints>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="LaunchSafe"/>
+                        <color key="backgroundColor" red="0.062745" green="0.066667" blue="0.074510" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="LaunchLogo" firstAttribute="centerX" secondItem="LaunchView" secondAttribute="centerX" id="MarkX"/>
+                            <constraint firstItem="LaunchLogo" firstAttribute="centerY" secondItem="LaunchView" secondAttribute="centerY" constant="-18" id="MarkY"/>
+                            <constraint firstItem="LaunchSlogan" firstAttribute="top" secondItem="LaunchLogo" secondAttribute="bottom" constant="24" id="SloganTop"/>
+                            <constraint firstItem="LaunchSlogan" firstAttribute="centerX" secondItem="LaunchView" secondAttribute="centerX" id="SloganX"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="LaunchResponder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="LaunchMark" width="100" height="134"/>
+    </resources>
+</document>

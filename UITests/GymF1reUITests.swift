@@ -18,10 +18,9 @@ final class GymF1reUITests: XCTestCase {
         XCTAssertTrue(restAccessory.waitForExistence(timeout: 6), "Liquid Glass rest timer accessory should appear")
         capture("01-Train-Active-Dark")
 
-        // Tab 2: Plan Science
         tapTab(app, title: "计划")
-        XCTAssertTrue(app.descendants(matching: .any)["plan-mesocycle-card"].firstMatch.waitForExistence(timeout: 8))
-        capture("03-Plan-Science")
+        XCTAssertTrue(app.staticTexts["plan-schedule-heading"].firstMatch.waitForExistence(timeout: 8))
+        capture("03-Plan-Schedule")
 
         // Tab 3: Fuel Supplements
         tapTab(app, title: "补剂")
@@ -32,6 +31,50 @@ final class GymF1reUITests: XCTestCase {
         tapTab(app, title: "数据")
         XCTAssertTrue(app.descendants(matching: .any)["insights-kpi-grid"].firstMatch.waitForExistence(timeout: 8))
         capture("05-Insights-Analytics")
+        let trainingDay = app.buttons["heatmap-day-2026-12-05"].firstMatch
+        XCTAssertTrue(trainingDay.waitForExistence(timeout: 6))
+        trainingDay.tap()
+        let detail = app.buttons["heatmap-workout-detail"].firstMatch
+        XCTAssertTrue(detail.waitForExistence(timeout: 5))
+        detail.tap()
+        XCTAssertTrue(app.navigationBars["训练明细"].waitForExistence(timeout: 5))
+    }
+
+    func testResumeAfterSavingPartialWorkout() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--seed-demo", "--active-workout"]
+        app.launch()
+        let finish = app.buttons["finish-workout-button"].firstMatch
+        XCTAssertTrue(finish.waitForExistence(timeout: 10))
+        finish.tap()
+        let resume = app.buttons["resume-finished-workout"].firstMatch
+        XCTAssertTrue(resume.waitForExistence(timeout: 8))
+        capture("07-Resume-Workout")
+        resume.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["active-workout-header"].firstMatch.waitForExistence(timeout: 6))
+        XCTAssertTrue(finish.isEnabled)
+    }
+
+    func testLibraryVideoCanCloseAfterHidingControls() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--seed-demo"]
+        app.launch()
+        tapTab(app, title: "计划")
+        let library = app.buttons["动作视频库"].firstMatch
+        XCTAssertTrue(library.waitForExistence(timeout: 6))
+        library.tap()
+        let video = app.buttons["library-video-chest-smith-flat-press"].firstMatch
+        XCTAssertTrue(video.waitForExistence(timeout: 6))
+        capture("08-Video-Library")
+        video.tap()
+        let close = app.buttons["cinema-close-button"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 6))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.35)).tap()
+        XCTAssertTrue(app.buttons["cinema-play-pause"].firstMatch.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(close.isHittable)
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(video.waitForExistence(timeout: 5))
     }
 
     func testLaunchpadLightModeVideoAndSettings() {

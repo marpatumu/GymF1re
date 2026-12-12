@@ -101,7 +101,7 @@ struct SettingsSheet: View {
                 } header: {
                     Text("训练体验")
                 } footer: {
-                    Text("休息日会自动跳过训练提醒，并同步暂停补剂打卡。退出 App 或锁屏时，灵动岛将同步显示组间休息倒计时。")
+                    Text("休息结束时会轻震一次。锁屏或切到其他 App 后，声音和振动跟随系统通知设置。")
                 }
 
                 Section {
@@ -127,7 +127,6 @@ struct SettingsSheet: View {
                 Section {
                     LabeledContent("版本", value: "GymF1re 1.1.0")
                     LabeledContent("离线视频库", value: "\(store.mediaCatalog.assetsByExerciseID.count)/\(ScientificProgram.exercises.count) 支高清示范")
-                    LabeledContent("科学周期引擎", value: "RP MAV · Pelland 分数计组")
                     LabeledContent("数据存储", value: "纯本地离线 · 零追踪")
                 } header: {
                     Text("关于 GymF1re")

@@ -50,6 +50,8 @@ public struct DayPlan: Identifiable, Equatable, Sendable {
 
     public var isTrainingDay: Bool { template != nil || completedWorkout != nil }
     public var isRestDay: Bool { state == .rest }
+    var missedTitle: String? = nil
+    var displayTitle: String { completedWorkout?.displayTitle ?? template?.title ?? missedTitle ?? state.title }
 }
 
 public struct ScheduleEngine {
@@ -148,7 +150,8 @@ public struct ScheduleEngine {
                 } else if cursor < today {
                     // Missed day pauses queue on the exact template without skipping a muscle group.
                     result[cursor] = DayPlan(day: cursor, state: .missed, template: nil, completedWorkout: nil,
-                                             stepInBlock: completedInBlock + 1, phaseIndex: tmpl.phaseIndex)
+                                             stepInBlock: completedInBlock + 1, phaseIndex: tmpl.phaseIndex,
+                                             missedTitle: tmpl.title)
                 } else {
                     let state: DaySlotState = cursor == today ? .ready : .upcoming
                     let step = completedInBlock + 1
@@ -377,6 +380,9 @@ public struct PersonalRecord: Identifiable, Equatable, Sendable {
 public struct HeatmapCell: Identifiable, Equatable, Sendable {
     public let day: Day
     public let state: DaySlotState
+    public let title: String
+    public let workout: CompletedWorkout?
+    public let activeSets: Int?
     public var id: Day { day }
 }
 
@@ -386,6 +392,7 @@ public struct AnalyticsSnapshot: Equatable, Sendable {
     public let thirtyDayTonnageHalfKg: Int
     public let trainingDaySupplementPercent: Int?
     public let heatmap: [HeatmapCell]
+    public var recordedDays: Int { heatmap.filter { $0.workout != nil }.count }
     public let personalRecords: [PersonalRecord]
     public let weeklyCompletedSets: [(label: String, sets: Int)]
 
@@ -428,7 +435,12 @@ public enum AnalyticsEngine {
         // Training-day-only supplement adherence (last 28 days)
         let heatStart = today.adding(-27)
         let plans28 = engine.upcomingSchedule(from: heatStart, days: 28)
-        let heatmap = plans28.map { HeatmapCell(day: $0.day, state: $0.state) }
+        let heatmap = plans28.map { plan in
+            let active = database.activeWorkout?.day == plan.day ? database.activeWorkout : nil
+            return HeatmapCell(day: plan.day, state: active == nil ? plan.state : .ready,
+                               title: active?.displayTitle ?? plan.displayTitle,
+                               workout: plan.completedWorkout, activeSets: active?.completedSetsCount)
+        }
 
         let activeSupps = database.supplements.filter(\.isEnabled)
         let trainingDays28 = plans28.filter { $0.day >= database.started && $0.day <= today && $0.isTrainingDay }.map(\.day)
@@ -475,9 +487,9 @@ public enum AnalyticsEngine {
         let thisMonday = today.monday
         let weekly = (0..<4).map { offset -> (String, Int) in
             let mon = thisMonday.adding((offset - 3) * 7)
-            let sun = mon.adding(6)
+            let sun = min(mon.adding(6), today)
             let sets = sorted.filter { $0.day >= mon && $0.day <= sun }.reduce(0) { $0 + $1.totalCompletedSets }
-            return ("第\(offset + 1)周", sets)
+            return (["三周前", "两周前", "上周", "本周"][offset], sets)
         }
 
         return AnalyticsSnapshot(

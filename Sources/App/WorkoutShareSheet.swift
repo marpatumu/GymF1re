@@ -51,7 +51,7 @@ struct WorkoutShareSheet: View {
 
                     stylePicker
 
-                    ShareLink(item: image, preview: SharePreview("GymF1re · \(workout.displayTitle)", image: image)) {
+                    ShareLink(item: image, preview: SharePreview("\(AppBrand.name) · \(workout.displayTitle)", image: image)) {
                         Label("分享打卡图", systemImage: "square.and.arrow.up")
                             .font(.headline)
                             .frame(maxWidth: .infinity, minHeight: 44)
@@ -167,8 +167,7 @@ struct WorkoutShareSheet: View {
     private var classicCard: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Image("LaunchMark").resizable().scaledToFit().frame(width: 20, height: 27)
-                Text("GymF1re").font(.system(size: 21, weight: .black)).italic()
+                wordmark
                 Spacer()
                 Text(workout.day.id.replacingOccurrences(of: "-", with: "."))
                     .font(.system(size: 13, weight: .bold, design: .monospaced))
@@ -283,8 +282,9 @@ private extension WorkoutShareSheet {
 
     var wordmark: some View {
         HStack(spacing: 6) {
-            Image("LaunchMark").resizable().scaledToFit().frame(width: 16, height: 22)
-            Text("GymF1re").font(.system(size: 18, weight: .black)).italic()
+            Image("LaunchMark").renderingMode(.template)
+                .resizable().scaledToFit().frame(width: 25, height: 21)
+            Text(AppBrand.name).font(.system(size: 18, weight: .black)).italic()
         }
     }
 

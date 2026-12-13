@@ -1,10 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100" height="134" viewBox="25 16 50 67">
-  <defs>
-    <linearGradient id="ember" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffb244"/>
-      <stop offset="0.5" stop-color="#ff5a1f"/>
-      <stop offset="1" stop-color="#d6220c"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#ember)" fill-rule="evenodd" d="M50 16 L67 36 75 54 71 72 58 83 42 83 29 72 25 54 35 35 42 43 46 27 Z M55 37 L41 56 50 56 45 74 60 53 51 53 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="22" viewBox="0 0 245 206">
+  <path fill="#D6FB49" fill-rule="evenodd" d="M60,43 L118,42 L67,152 L7,152 Z M152,8 L209,8 L131,197 L70,197 Z M192,92 L238,92 L213,151 L168,151 Z"/>
 </svg>

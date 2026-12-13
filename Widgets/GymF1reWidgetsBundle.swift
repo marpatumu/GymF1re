@@ -169,7 +169,7 @@ struct RestTimerLiveActivity: Widget {
             HStack(spacing: 10) {
                 statusIcon(finished)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("GymF1re · \(state.setProgress)")
+                    Text("\(AppBrand.name) · \(state.setProgress)")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.white.opacity(0.72))
                     Text(state.exerciseName)

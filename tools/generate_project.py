@@ -8,7 +8,8 @@ project_dir = root / "GymF1re.xcodeproj"
 objects = {}
 file_ref_cache: dict[str, str] = {}
 
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.4.1"
+APP_NAME = "训记FIRE"
 
 
 def oid(name: str) -> str:
@@ -144,7 +145,7 @@ def target(
         ensure_file_ref("Widgets/Info.plist")
         base.update(
             INFOPLIST_FILE="Widgets/Info.plist",
-            INFOPLIST_KEY_CFBundleDisplayName="GymF1re 灵动岛",
+            INFOPLIST_KEY_CFBundleDisplayName=f"{APP_NAME} 灵动岛",
             APPLICATION_EXTENSION_API_ONLY="YES",
             SKIP_INSTALL="YES",
             LD_RUNPATH_SEARCH_PATHS=[
@@ -157,7 +158,7 @@ def target(
         ensure_file_ref("Resources/Info.plist")
         base.update(
             INFOPLIST_FILE="Resources/Info.plist",
-            INFOPLIST_KEY_CFBundleDisplayName="GymF1re",
+            INFOPLIST_KEY_CFBundleDisplayName=APP_NAME,
             INFOPLIST_KEY_LSApplicationCategoryType="public.app-category.healthcare-fitness",
             ASSETCATALOG_COMPILER_APPICON_NAME="AppIcon",
             ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME="AccentColor",
@@ -195,7 +196,7 @@ def target(
 
 
 shared_sources = relative_glob("Sources/Shared/*.swift")
-widget_sources = relative_glob("Widgets/*.swift") + shared_sources
+widget_sources = relative_glob("Widgets/*.swift") + shared_sources + ["Sources/Core/AppBrand.swift"]
 app_sources = relative_glob("Sources/App/*.swift") + relative_glob("Sources/Core/*.swift") + shared_sources
 uitest_sources = relative_glob("UITests/*.swift")
 

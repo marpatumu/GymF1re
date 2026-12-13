@@ -35,7 +35,7 @@ final class RestTimerController {
 
     @ObservationIgnored private var startDate: Date?
     @ObservationIgnored private var endDate: Date?
-    @ObservationIgnored private var workoutTitle: String = "GymF1re"
+    @ObservationIgnored private var workoutTitle: String = AppBrand.name
     @ObservationIgnored private var setProgress: String = "组间休息"
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var notificationTask: Task<Void, Never>?
@@ -53,7 +53,7 @@ final class RestTimerController {
     func start(
         seconds: Int,
         exerciseName: String?,
-        workoutTitle: String = "GymF1re",
+        workoutTitle: String = AppBrand.name,
         setProgress: String = "组间休息"
     ) {
         let clamped = max(15, seconds)
@@ -566,7 +566,7 @@ final class AppStore {
                 comps.hour = database.preferences.reminderHour
                 comps.minute = database.preferences.reminderMinute
                 let content = UNMutableNotificationContent()
-                content.title = "GymF1re · 今日开练"
+                content.title = "\(AppBrand.name) · 今日开练"
                 content.body = plan.template.map { "\($0.title)（\($0.totalSets) 组）已就绪" } ?? "今天的训练已准备就绪"
                 content.sound = .default
                 let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)

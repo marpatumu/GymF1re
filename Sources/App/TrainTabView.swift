@@ -48,7 +48,7 @@ struct TrainTabView: View {
             .padding(.bottom, 36)
         }
         .background { AtmosphericBackdrop() }
-        .navigationTitle("GymF1re")
+        .navigationTitle(AppBrand.name)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -196,7 +196,9 @@ struct TrainTabView: View {
                     store.startWorkout(template: tmpl)
                 } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: "flame.fill")
+                        Image("LaunchMark").renderingMode(.template)
+                            .resizable().scaledToFit().frame(width: 22, height: 19)
+                            .accessibilityHidden(true)
                         Text("开始今日训练")
                     }
                     .font(.headline.weight(.bold))
@@ -552,7 +554,7 @@ private struct ActiveExerciseCard: View {
                         store.restTimer.start(
                             seconds: exerciseLog.restSeconds,
                             exerciseName: exerciseLog.exerciseName,
-                            workoutTitle: store.database.activeWorkout?.displayTitle ?? "GymF1re"
+                            workoutTitle: store.database.activeWorkout?.displayTitle ?? AppBrand.name
                         )
                     } label: {
                         Label("手动开启组间计时", systemImage: "timer")
@@ -910,8 +912,9 @@ private struct CompletionMark: View {
             Circle().trim(from: 0, to: settled ? 1 : 0)
                 .stroke(EmberTheme.emberGradient, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Image("LaunchMark")
-                .resizable().scaledToFit().frame(height: 52)
+            Image("LaunchMark").renderingMode(.template)
+                .resizable().scaledToFit().frame(width: 56, height: 47)
+                .foregroundStyle(.primary)
                 .shadow(color: EmberTheme.ember.opacity(0.36), radius: 10)
                 .scaleEffect(settled ? 1 : 0.84)
         }

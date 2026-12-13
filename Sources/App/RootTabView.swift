@@ -54,9 +54,15 @@ struct RootTabView: View {
     @ViewBuilder
     private var rootTabs: some View {
         let base = TabView(selection: $store.selectedTab) {
-            Tab("训练", systemImage: "flame.fill", value: AppTab.train) {
+            Tab(value: AppTab.train) {
                 NavigationStack {
                     TrainTabView(store: store)
+                }
+            } label: {
+                Label {
+                    Text("训练")
+                } icon: {
+                    Image("LaunchMark").renderingMode(.template)
                 }
             }
             Tab("计划", systemImage: "calendar.badge.clock", value: AppTab.plan) {

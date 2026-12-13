@@ -16,6 +16,7 @@ final class GymF1reUITests: XCTestCase {
 
         let restAccessory = app.descendants(matching: .any)["liquid-rest-accessory"].firstMatch
         XCTAssertTrue(restAccessory.waitForExistence(timeout: 6), "Liquid Glass rest timer accessory should appear")
+        XCTAssertTrue(app.navigationBars["训记FIRE"].firstMatch.waitForExistence(timeout: 5))
         capture("01-Train-Active-Dark")
 
         tapTab(app, title: "计划")
@@ -117,7 +118,7 @@ final class GymF1reUITests: XCTestCase {
         XCTAssertTrue(share.waitForExistence(timeout: 5))
         share.tap()
         let systemAction = NSPredicate(format: "label IN %@ OR label CONTAINS %@",
-                                       ["拷贝", "复制", "打印", "Copy", "Print", "Assign to Contact"] as NSArray, "GymF1re · 练胸日")
+                                       ["拷贝", "复制", "打印", "Copy", "Print", "Assign to Contact"] as NSArray, "训记FIRE · 练胸日")
         let menu = app.descendants(matching: .any).matching(systemAction).firstMatch
         let appeared = menu.waitForExistence(timeout: 12)
         capture("15-System-Share")

@@ -1,7 +1,7 @@
 import Foundation
 
 public enum ScientificProgram {
-    public static let programTitle = "GymF1re · 科学周期 A/B"
+    public static let programTitle = "\(AppBrand.name) · 科学周期 A/B"
 
     public static let exercises: [ExerciseDefinition] = [
         // Chest (6)

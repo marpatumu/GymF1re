@@ -49,7 +49,7 @@ public enum BackupImporter {
             db.supplementLogs.append(log)
             addedS += 1
         }
-        return ImportSummary(sourceLabel: "GymF1re 备份", importedWorkouts: addedW, skippedWorkouts: skippedW, importedSupplements: addedS)
+        return ImportSummary(sourceLabel: "\(AppBrand.name) 备份", importedWorkouts: addedW, skippedWorkouts: skippedW, importedSupplements: addedS)
     }
 
     // MARK: - Legacy 训记 (xunji-training v1-v5) Support

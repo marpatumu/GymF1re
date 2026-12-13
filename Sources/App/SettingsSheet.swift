@@ -90,7 +90,7 @@ struct SettingsSheet: View {
                         store.restTimer.start(
                             seconds: 25,
                             exerciseName: "灵动岛倒计时测试",
-                            workoutTitle: "GymF1re",
+                            workoutTitle: AppBrand.name,
                             setProgress: "退回桌面或锁屏查看"
                         )
                         store.showToast("已启动 25 秒计时，退回桌面查看灵动岛")
@@ -125,11 +125,11 @@ struct SettingsSheet: View {
                 }
 
                 Section {
-                    LabeledContent("版本", value: "GymF1re 1.1.0")
+                    LabeledContent("版本", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")
                     LabeledContent("离线视频库", value: "\(store.mediaCatalog.assetsByExerciseID.count)/\(ScientificProgram.exercises.count) 支高清示范")
                     LabeledContent("数据存储", value: "纯本地离线 · 零追踪")
                 } header: {
-                    Text("关于 GymF1re")
+                    Text("关于 \(AppBrand.name)")
                 }
             }
         .navigationTitle("设置")
@@ -138,7 +138,7 @@ struct SettingsSheet: View {
             isPresented: $showingExporter,
             document: exportDocument,
             contentType: .json,
-            defaultFilename: "GymF1re-Backup-\(store.today.id)"
+            defaultFilename: "\(AppBrand.name)-Backup-\(store.today.id)"
         ) { result in
             switch result {
             case .success:

@@ -24,8 +24,11 @@ def verify(ipa_path: Path) -> None:
         assert info_name in names, f"Missing {info_name}"
         info = plistlib.loads(zf.read(info_name))
         assert info.get("CFBundleIdentifier") == "com.gymf1re.app", f"Unexpected bundle ID: {info.get('CFBundleIdentifier')}"
-        assert info.get("CFBundleDisplayName") == "GymF1re", f"Unexpected display name: {info.get('CFBundleDisplayName')}"
-        assert info.get("CFBundleShortVersionString") == "1.4.0", f"Unexpected version: {info.get('CFBundleShortVersionString')}"
+        assert info.get("CFBundleDisplayName") == "训记FIRE", f"Unexpected display name: {info.get('CFBundleDisplayName')}"
+        assert info.get("CFBundleShortVersionString") == "1.4.1", f"Unexpected version: {info.get('CFBundleShortVersionString')}"
+        icon = info.get("CFBundleIcons", {}).get("CFBundlePrimaryIcon", {})
+        assert icon.get("CFBundleIconName") == "AppIcon", "Missing primary AppIcon"
+        assert prefix + "Assets.car" in names, "Missing compiled assets"
         assert info.get("UILaunchStoryboardName") == "LaunchScreen", "Missing launch screen reference"
         assert any(name.startswith(prefix + "LaunchScreen.storyboardc/") and name.endswith(".nib") for name in names), "Missing compiled launch screen"
         assert info.get("DTPlatformName") == "iphoneos", f"Unexpected platform: {info.get('DTPlatformName')}"
@@ -43,6 +46,7 @@ def verify(ipa_path: Path) -> None:
         ext_info_name = expected_ext + "Info.plist"
         assert ext_info_name in names, f"Missing {ext_info_name}"
         ext_info = plistlib.loads(zf.read(ext_info_name))
+        assert ext_info.get("CFBundleDisplayName") == "训记FIRE 灵动岛", "Unexpected Live Activity name"
         assert ext_info.get("CFBundleIdentifier") == "com.gymf1re.app.widgets", (
             f"Unexpected extension bundle ID: {ext_info.get('CFBundleIdentifier')}"
         )

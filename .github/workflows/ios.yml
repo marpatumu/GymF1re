@@ -169,11 +169,6 @@ jobs:
           GYMF1RE_IPA_PASSPHRASE: ${{ secrets.GYMF1RE_IPA_PASSPHRASE }}
         run: |
           set -euo pipefail
-          XCCONFIG_ARGS=()
-          cleanup_secrets() {
-            rm -f build/ci-secrets.xcconfig
-          }
-          trap cleanup_secrets EXIT
 
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
             if [ -z "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
@@ -186,20 +181,13 @@ jobs:
             fi
           fi
 
-          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
-            mkdir -p build
-            umask 077
-            printf 'GYMF1RE_MEDIA_ACCESS_KEY = %s\n' "${GYMF1RE_MEDIA_ACCESS_KEY}" > "$PWD/build/ci-secrets.xcconfig"
-            XCCONFIG_ARGS=(-xcconfig "$PWD/build/ci-secrets.xcconfig")
-          fi
-
+          # Never pass secrets into xcodebuild/xcconfig (xcodebuild dumps build settings to stdout).
           xcodebuild build \
             -project GymF1re.xcodeproj \
             -scheme GymF1re \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build/DerivedData \
-            ${XCCONFIG_ARGS[@]+"${XCCONFIG_ARGS[@]}"} \
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -207,10 +195,9 @@ jobs:
             DEVELOPMENT_TEAM="" \
             2>&1 | tee logs/release-build.log
 
-          cleanup_secrets
-
           if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
             if grep -Fq "${GYMF1RE_MEDIA_ACCESS_KEY}" logs/*.log; then
+              rm -f logs/*.log
               echo "ERROR: Media access key appeared in build logs!" >&2
               exit 1
             fi
@@ -226,6 +213,19 @@ jobs:
           rm -rf build/Payload
           mkdir -p build/Payload
           ditto "$APP_PATH" build/Payload/GymF1re.app
+
+          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
+            python3 - <<'PY'
+          import os, plistlib
+          from pathlib import Path
+
+          plist_path = Path("build/Payload/GymF1re.app/Info.plist")
+          data = plistlib.loads(plist_path.read_bytes())
+          data["GymF1reMediaAccessKey"] = os.environ["GYMF1RE_MEDIA_ACCESS_KEY"].strip()
+          plist_path.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_BINARY))
+          PY
+          fi
+
           (cd build && zip -qry "../artifacts/${IPA_NAME}" Payload)
           (cd artifacts && shasum -a 256 "${IPA_NAME}" > SHA256SUMS.txt)
           cat artifacts/SHA256SUMS.txt
@@ -244,6 +244,7 @@ jobs:
             rm -f "artifacts/${IPA_NAME}"
           fi
 
+          mkdir -p logs/named-screenshots
           (cd logs && zip -qry "../artifacts/GymF1re-build-logs.zip" *.log named-screenshots)
           echo "RELEASE_TAG=v${APP_VERSION}-b${GITHUB_RUN_NUMBER}-${SHORT_SHA}" >> "$GITHUB_ENV"
           echo "IPA_NAME=${IPA_NAME}" >> "$GITHUB_ENV"

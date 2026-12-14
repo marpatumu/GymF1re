@@ -9,7 +9,7 @@
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>GymF1reMediaAccessKey</key>
-	<string>$(GYMF1RE_MEDIA_ACCESS_KEY)</string>
+	<string></string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

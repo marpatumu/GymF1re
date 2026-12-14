@@ -16,6 +16,9 @@ concurrency:
   group: gymf1re-ios-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build-ios:
     runs-on: macos-15
@@ -88,8 +91,12 @@ jobs:
               fh.write(f"SIM_NAME={name}\n")
           PY
 
-      - name: Verify Bundled Offline Media (26 Videos & 26 Posters)
-        run: python3 tools/verify_media.py
+      - name: Verify Project Consistency & Slim Media Setup
+        run: |
+          set -euo pipefail
+          python3 tools/verify_media.py --mode client
+          python3 tools/generate_project.py
+          git diff --exit-code GymF1re.xcodeproj/project.pbxproj
 
       - name: Run GymF1reCore Unit Tests (SwiftPM)
         run: |
@@ -149,14 +156,42 @@ jobs:
           PY
 
       - name: Build Unsigned Release IPA (iOS 26 SDK)
+        env:
+          GYMF1RE_MEDIA_ACCESS_KEY: ${{ secrets.GYMF1RE_MEDIA_ACCESS_KEY }}
+          GYMF1RE_IPA_PASSPHRASE: ${{ secrets.GYMF1RE_IPA_PASSPHRASE }}
         run: |
           set -euo pipefail
+          XCCONFIG_ARGS=()
+          cleanup_secrets() {
+            rm -f build/ci-secrets.xcconfig
+          }
+          trap cleanup_secrets EXIT
+
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            if [ -z "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
+              echo "ERROR: GYMF1RE_MEDIA_ACCESS_KEY secret is required on main." >&2
+              exit 1
+            fi
+            if [ -z "${GYMF1RE_IPA_PASSPHRASE}" ]; then
+              echo "ERROR: GYMF1RE_IPA_PASSPHRASE secret is required on main." >&2
+              exit 1
+            fi
+          fi
+
+          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
+            mkdir -p build
+            umask 077
+            printf 'GYMF1RE_MEDIA_ACCESS_KEY = %s\n' "${GYMF1RE_MEDIA_ACCESS_KEY}" > "$PWD/build/ci-secrets.xcconfig"
+            XCCONFIG_ARGS=(-xcconfig "$PWD/build/ci-secrets.xcconfig")
+          fi
+
           xcodebuild build \
             -project GymF1re.xcodeproj \
             -scheme GymF1re \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build/DerivedData \
+            ${XCCONFIG_ARGS[@]+"${XCCONFIG_ARGS[@]}"} \
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -164,11 +199,21 @@ jobs:
             DEVELOPMENT_TEAM="" \
             2>&1 | tee logs/release-build.log
 
+          cleanup_secrets
+
+          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
+            if grep -Fq "${GYMF1RE_MEDIA_ACCESS_KEY}" logs/*.log; then
+              echo "ERROR: Media access key appeared in build logs!" >&2
+              exit 1
+            fi
+          fi
+
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/GymF1re.app"
           test -d "$APP_PATH"
           APP_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist")
           SHORT_SHA=$(git rev-parse --short=7 HEAD)
           IPA_NAME="GymF1re-${APP_VERSION}-${GITHUB_RUN_NUMBER}-${SHORT_SHA}-unsigned.ipa"
+          IPA_ENC_NAME="${IPA_NAME}.enc"
 
           rm -rf build/Payload
           mkdir -p build/Payload
@@ -176,25 +221,59 @@ jobs:
           (cd build && zip -qry "../artifacts/${IPA_NAME}" Payload)
           (cd artifacts && shasum -a 256 "${IPA_NAME}" > SHA256SUMS.txt)
           cat artifacts/SHA256SUMS.txt
-          python3 tools/verify_ipa.py "artifacts/${IPA_NAME}"
 
-      - name: Upload Unsigned IPA Artifact
+          VERIFY_ARGS=()
+          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
+            VERIFY_ARGS+=(--require-media-key)
+          fi
+          python3 tools/verify_ipa.py ${VERIFY_ARGS[@]+"${VERIFY_ARGS[@]}"} "artifacts/${IPA_NAME}"
+
+          if [ -n "${GYMF1RE_IPA_PASSPHRASE}" ]; then
+            node tools/ipa_crypt.mjs encrypt "artifacts/${IPA_NAME}" "artifacts/${IPA_ENC_NAME}"
+            rm -f "artifacts/${IPA_NAME}"
+            echo "IPA_ASSET=${IPA_ENC_NAME}" >> "$GITHUB_ENV"
+          else
+            rm -f "artifacts/${IPA_NAME}"
+          fi
+
+          (cd logs && zip -qry "../artifacts/GymF1re-build-logs.zip" *.log named-screenshots)
+          echo "RELEASE_TAG=v${APP_VERSION}-b${GITHUB_RUN_NUMBER}-${SHORT_SHA}" >> "$GITHUB_ENV"
+          echo "IPA_NAME=${IPA_NAME}" >> "$GITHUB_ENV"
+
+      - name: Publish Encrypted Slim IPA & Screenshots to GitHub Release
+        if: ${{ github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" \
+            "artifacts/${IPA_ASSET}" \
+            "artifacts/SHA256SUMS.txt" \
+            "artifacts/GymF1re-build-logs.zip" \
+            --title "训记FIRE ${RELEASE_TAG}" \
+            --notes "Automated slim iOS 26 unsigned build (0 bundled MP4s, AES-256-GCM encrypted IPA). Commit: ${GITHUB_SHA}." \
+            --prerelease
+
+      - name: Upload Encrypted IPA Artifact
+        if: ${{ github.ref == 'refs/heads/main' }}
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: GymF1re-unsigned-IPA
+          name: GymF1re-unsigned-IPA-encrypted
           path: |
-            artifacts/*.ipa
+            artifacts/*.ipa.enc
             artifacts/SHA256SUMS.txt
-          retention-days: 7
+          retention-days: 1
           if-no-files-found: error
 
       - name: Upload Build Logs & Screenshots
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: GymF1re-build-logs
           path: |
             logs/*.log
             logs/named-screenshots/*
-          retention-days: 7
+          retention-days: 1
           if-no-files-found: ignore

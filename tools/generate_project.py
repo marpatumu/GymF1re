@@ -8,7 +8,7 @@ project_dir = root / "GymF1re.xcodeproj"
 objects = {}
 file_ref_cache: dict[str, str] = {}
 
-APP_VERSION = "1.4.1"
+APP_VERSION = "1.6.0"
 APP_NAME = "训记FIRE"
 
 
@@ -202,9 +202,9 @@ uitest_sources = relative_glob("UITests/*.swift")
 
 resources = (
     ["Resources/Assets.xcassets", "Resources/LaunchScreen.storyboard"]
-    + relative_glob("Resources/Media/*.json")
-    + relative_glob("Resources/Media/*.mp4")
-    + relative_glob("Resources/Media/*.jpg")
+    + ["Sources/Core/Resources/ExerciseCatalog.json"]
+    + ["Resources/Media/MediaManifest.json"]
+    + relative_glob("Resources/Media/Posters/*.jpg")
     + relative_glob("Resources/Share/*.jpg")
 )
 
@@ -291,7 +291,7 @@ project_dir.mkdir(exist_ok=True)
 body = ["// !$*UTF8*$!", "{", "  archiveVersion = 1;", "  classes = {};", "  objectVersion = 56;", "  objects = {"]
 body.extend(f"    {key} = {serialize(fields)};" for key, fields in objects.items())
 body.extend(["  };", f"  rootObject = {serialize(project)};", "}", ""])
-(project_dir / "project.pbxproj").write_text("\n".join(body), encoding="utf-8")
+(project_dir / "project.pbxproj").write_text("\n".join(body), encoding="utf-8", newline="\n")
 
 schemes = project_dir / "xcshareddata/xcschemes"
 schemes.mkdir(parents=True, exist_ok=True)
@@ -323,6 +323,7 @@ test_ref = build_ref("GymF1reUITests", "GymF1reUITests.xctest")
 </Scheme>
 """,
     encoding="utf-8",
+    newline="\n",
 )
 print(
     f"Generated GymF1re.xcodeproj v{APP_VERSION}: {len(app_sources)} app sources, "

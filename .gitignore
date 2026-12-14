@@ -8,3 +8,6 @@ artifacts/
 logs/
 *.xcresult
 *.ipa
+*.mp4
+GymF1re-Media*/
+media-release*/

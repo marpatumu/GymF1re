@@ -226,11 +226,11 @@ public struct FractionalVolumeAudit: Equatable, Sendable {
     public let totalBlockSets: Int
     public let metrics: [MuscleVolumeMetric]
 
-    public init(phaseIndex: Int, scheduleMode: ScheduleMode) {
+    public init(phaseIndex: Int, scheduleMode: ScheduleMode, catalog: ExerciseCatalog = .bundled) {
         let clamped = min(3, max(0, phaseIndex))
         self.phaseIndex = clamped
         let templates = ScientificProgram.templates(forPhase: clamped)
-        let allPlanned = templates.flatMap(\.exercises)
+        let allPlanned = templates.flatMap(\.exercises).filter { catalog.exercise($0.exerciseID)?.isWarmup != true }
         self.totalBlockSets = allPlanned.reduce(0) { $0 + $1.sets }
 
         let scale = scheduleMode == .rollingThreeOnOneOff ? (7.0 / 8.0) : 1.0
@@ -238,39 +238,14 @@ public struct FractionalVolumeAudit: Equatable, Sendable {
         var indirect: [String: Double] = [:]
 
         for planned in allPlanned {
-            guard let def = ScientificProgram.exercise(planned.exerciseID) else { continue }
+            guard let def = catalog.exercise(planned.exerciseID) else { continue }
             let s = Double(planned.sets) * scale
-            let lower = def.id.lowercased()
-            switch def.muscle {
-            case .chest:
-                direct["胸", default: 0] += s
-                if lower.contains("press") {
-                    indirect["三头", default: 0] += s * 0.5
-                    indirect["肩前束", default: 0] += s * 0.5
-                }
-            case .back:
-                direct["背", default: 0] += s
-                if !lower.contains("straight-arm") {
-                    indirect["二头", default: 0] += s * 0.5
-                    indirect["肩后束", default: 0] += s * 0.5
-                }
-            case .shoulders:
-                if lower.contains("lateral") {
-                    direct["肩中束", default: 0] += s
-                } else if lower.contains("reverse-pec-deck") || lower.contains("face-pull") {
-                    direct["肩后束", default: 0] += s
-                    if lower.contains("face-pull") { indirect["背", default: 0] += s * 0.5 }
+            for contrib in def.volumeContributions {
+                if contrib.isDirect {
+                    direct[contrib.bucket, default: 0] += s * contrib.weight
                 } else {
-                    direct["肩前束", default: 0] += s
-                    indirect["肩中束", default: 0] += s * 0.5
-                    indirect["三头", default: 0] += s * 0.5
+                    indirect[contrib.bucket, default: 0] += s * contrib.weight
                 }
-            case .triceps:
-                direct["三头", default: 0] += s
-            case .biceps:
-                direct["二头", default: 0] += s
-            case .abs:
-                direct["腹", default: 0] += s
             }
         }
 
@@ -310,8 +285,8 @@ public enum OverloadAdvisor {
             .first
     }
 
-    public static func suggest(for planned: PlannedExercise, before day: Day, in workouts: [CompletedWorkout]) -> OverloadSuggestion? {
-        guard let def = ScientificProgram.exercise(planned.exerciseID),
+    public static func suggest(for planned: PlannedExercise, before day: Day, in workouts: [CompletedWorkout], catalog: ExerciseCatalog = .bundled) -> OverloadSuggestion? {
+        guard let def = catalog.exercise(planned.exerciseID),
               let prev = lastLog(for: planned.exerciseID, before: day, in: workouts) else { return nil }
         let completed = prev.completedWorkingSets
         guard !completed.isEmpty else { return nil }

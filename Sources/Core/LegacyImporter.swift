@@ -125,7 +125,7 @@ public enum BackupImporter {
                 let repCount = max(1, act.reps ?? act.exercise.reps)
                 let weight = act.halfKg ?? 0
                 let entries = (1...setCount).map { idx in
-                    SetEntry(index: idx, weightHalfKg: weight, reps: repCount, isWarmup: false, isCompleted: true)
+                    SetEntry(index: idx, weightHalfKg: weight, reps: repCount, isWarmup: muscle == .warmup, isCompleted: true)
                 }
                 let def = ScientificProgram.exercise(act.exercise.id)
                 return ExerciseLog(

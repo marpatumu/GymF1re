@@ -1,0 +1,5710 @@
+{
+  "format": "gymf1re-exercise-catalog",
+  "schemaVersion": 2,
+  "contentVersion": 2,
+  "minAppVersion": "1.6.0",
+  "exercises": [
+    {
+      "id": "chest-smith-flat-press",
+      "name": "史密斯平板卧推",
+      "muscle": "胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "史密斯机",
+        "平板凳"
+      ],
+      "role": "复合主项",
+      "movementPattern": "horizontal-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 150,
+      "technique": "设好凳位与安全限位，沉肩稳定，离心 2 秒可控下放至胸骨中段，爆发推起。",
+      "recordingRule": "记录两侧外加杠铃片合计（不含杆重）",
+      "alternativeIDs": [
+        "chest-dumbbell-flat-press",
+        "chest-machine-incline-press",
+        "chest-barbell-flat-press",
+        "chest-hammer-flat-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7667176928184454436",
+      "status": "active",
+      "subRegion": "中胸",
+      "aliases": [
+        "史密斯卧推",
+        "固定轨卧推",
+        "Smith Flat Bench Press"
+      ],
+      "setupSteps": [
+        "将平板凳居中对齐史密斯杠铃，躺下时杠铃落点位于乳头连线附近",
+        "挂好两侧安全限位至胸口下方 2–3 cm 处，双脚稳踩地面",
+        "双肩下沉后缩贴实凳面，握距约为肩宽 1.5 倍"
+      ],
+      "commonMistakes": [
+        "大臂完全打开成 90° T 字型，极易造成肩前侧撞击疼痛",
+        "推起顶点耸肩或肩胛骨前引脱离凳面，导致三角肌前束过度代偿"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定轨迹",
+        "复合主项",
+        "热门"
+      ]
+    },
+    {
+      "id": "chest-dumbbell-incline-press",
+      "name": "上斜哑铃卧推",
+      "muscle": "胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "哑铃",
+        "上斜凳"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "incline-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "30° 上斜凳，肩胛微收贴凳，肘部内收 30°–45°，充分感受上胸深拉后平稳推起。",
+      "recordingRule": "哑铃记录单只重量",
+      "alternativeIDs": [
+        "chest-machine-incline-press",
+        "chest-dumbbell-flat-press",
+        "chest-smith-incline-press",
+        "chest-hammer-incline-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7667176928184454436",
+      "status": "active",
+      "subRegion": "上胸",
+      "aliases": [
+        "上斜哑铃推胸",
+        "锁骨胸卧推",
+        "Incline Dumbbell Press"
+      ],
+      "setupSteps": [
+        "将可调凳调至 30°（不高于 45°，避免前束抢功）",
+        "借助大腿将哑铃顶至肩上，沉肩收紧核心，双脚踩实地面",
+        "大臂相对躯干呈 30°–45° 夹角，小臂始终垂直地面"
+      ],
+      "commonMistakes": [
+        "凳角调太陡（45°–60°），动作变成推肩而非练上胸",
+        "底部为了上重量折腕或猛砸胸口借反弹"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "上胸核心",
+        "热门"
+      ]
+    },
+    {
+      "id": "chest-pec-deck-fly",
+      "name": "蝴蝶机夹胸",
+      "muscle": "胸",
+      "secondaryMuscles": [],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "horizontal-adduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 90,
+      "technique": "调好座高使握把对准胸中段，微屈肘以大臂带动向中线夹合，顶峰停顿 1 秒慢放。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "chest-high-cable-fly",
+        "chest-low-cable-fly",
+        "chest-dumbbell-incline-fly"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7640892819325930761",
+      "status": "active",
+      "subRegion": "中缝与内侧",
+      "aliases": [
+        "坐姿夹胸",
+        "蝴蝶机飞鸟",
+        "Pec Deck Fly"
+      ],
+      "setupSteps": [
+        "调整座椅高度使握把与胸骨中段平齐，手肘略低于肩",
+        "胸背挺起贴紧靠垫，肩胛骨保持稳定下沉不前探",
+        "手肘微屈固定在约 110°–120°，想象用大臂内侧而非手掌去夹拢"
+      ],
+      "commonMistakes": [
+        "手臂完全打直夹胸，肘关节和肱二头肌肌腱承压过大",
+        "回放时手臂向后张开过度超过肩面，导致肩前囊过度拉扯",
+        "夹拢时含胸耸肩，把张力全转移到前束与斜方肌"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定器械",
+        "中缝孤立",
+        "小红书热门"
+      ]
+    },
+    {
+      "id": "chest-machine-incline-press",
+      "name": "器械坐姿上斜推胸",
+      "muscle": "胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "复合主项",
+      "movementPattern": "incline-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "调好座高对齐上胸发力轨迹，背部紧贴靠垫，稳态轨道专注上胸收缩。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "chest-dumbbell-incline-press",
+        "chest-smith-flat-press",
+        "chest-hammer-incline-press",
+        "chest-smith-incline-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7640892819325930761",
+      "status": "active",
+      "subRegion": "上胸",
+      "aliases": [
+        "坐姿上斜推胸机",
+        "插片上斜推胸",
+        "Machine Incline Chest Press"
+      ],
+      "setupSteps": [
+        "调节座高让握把位于锁骨下方约两指位置",
+        "腰背贴稳靠垫，挺胸沉肩，双脚全脚掌踩地发力稳定",
+        "沿着器械固有弧线推至肘部微屈，离心 2 秒慢放至充分拉伸"
+      ],
+      "commonMistakes": [
+        "推到顶峰直接肘关节锁死并把肩膀顶离靠垫",
+        "手腕向后翻折，导致掌根承压酸痛"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定器械",
+        "新手友好",
+        "上胸"
+      ]
+    },
+    {
+      "id": "chest-dumbbell-flat-press",
+      "name": "哑铃平板卧推",
+      "muscle": "胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "哑铃",
+        "平板凳"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "horizontal-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "核心收紧脚踩实，下放至胸肌充分拉长，保持手腕中立对齐前臂，控制节奏推起。",
+      "recordingRule": "哑铃记录单只重量",
+      "alternativeIDs": [
+        "chest-smith-flat-press",
+        "chest-dumbbell-incline-press",
+        "chest-barbell-flat-press",
+        "chest-hammer-flat-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7640892819325930761",
+      "status": "active",
+      "subRegion": "中胸",
+      "aliases": [
+        "平板哑铃推胸",
+        "哑铃卧推",
+        "Flat Dumbbell Press"
+      ],
+      "setupSteps": [
+        "平躺于卧推凳，双脚稳踩地面，肩胛骨微收贴实凳面",
+        "双手持铃于胸外侧上方，手腕保持中立与前臂成一条直线",
+        "大臂内收约 45°，下放至胸肌深拉位后平稳推向中线微聚"
+      ],
+      "commonMistakes": [
+        "顶部刻意让两只哑铃猛烈撞击，卸掉胸肌持续张力",
+        "重量过大导致肩关节前移、手腕后折代偿"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "中胸核心"
+      ]
+    },
+    {
+      "id": "chest-high-cable-fly",
+      "name": "高位绳索向下夹胸",
+      "muscle": "胸",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "decline-adduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "高位滑轮前跨半步稳定躯干，沿斜下弧线向腹前夹合，全程保持绳索恒定张力。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "chest-pec-deck-fly",
+        "chest-parallel-bar-dip",
+        "chest-low-cable-fly"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7646413042896724473",
+      "status": "active",
+      "subRegion": "下胸",
+      "aliases": [
+        "龙门架高位夹胸",
+        "下胸夹胸",
+        "High-to-Low Cable Fly"
+      ],
+      "setupSteps": [
+        "将龙门架双侧滑轮调至略高于头顶，换装 D 型单柄",
+        "前跨半步呈弓步稳定躯干，上身微前倾约 15°–20°",
+        "肘部保持微屈锁死角度，沿斜下弧线向小腹前中线夹合"
+      ],
+      "commonMistakes": [
+        "拉动时大幅弯肘伸肘，把孤立夹胸做成斜向下推举",
+        "重量过重导致身体前后晃动借惯性猛拽"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "下胸雕琢",
+        "恒定张力"
+      ]
+    },
+    {
+      "id": "back-pronated-wide-lat-pulldown",
+      "name": "宽距正握高位下拉",
+      "muscle": "背",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "高位下拉机"
+      ],
+      "role": "复合主项",
+      "movementPattern": "vertical-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 150,
+      "technique": "正握略宽于肩，先下沉肩胛再以手肘向下带动拉至上胸，顶峰微停避免后仰借力。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "back-neutral-close-lat-pulldown",
+        "back-pronated-cable-row",
+        "back-wide-pullup",
+        "back-hammer-lat-pulldown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
+      "status": "active",
+      "subRegion": "背阔肌宽度",
+      "aliases": [
+        "宽握高位下拉",
+        "宽距下拉",
+        "Wide-Grip Lat Pulldown"
+      ],
+      "setupSteps": [
+        "调低腿垫卡紧大腿上方，防止被配重拉起",
+        "正握长杆略宽于肩（约 1.3–1.5 倍肩宽），可采用半握减少前臂代偿",
+        "启动前先主动下沉肩胛骨，胸口微挺迎向横杆，以手肘向两侧下方牵引"
+      ],
+      "commonMistakes": [
+        "拉到胸前时大幅后仰借体重硬拽，下背代偿严重",
+        "耸肩拉杆，导致斜方肌上束和二头肌先酸而背阔无感"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "倒三角",
+        "垂直拉主项",
+        "热门"
+      ]
+    },
+    {
+      "id": "back-neutral-close-cable-row",
+      "name": "窄距对握坐姿绳索划船",
+      "muscle": "背",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "horizontal-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "双脚踩稳脊柱中立，手肘贴身沿低位拉向肚脐，感受下背阔与中背挤压，离心慢放。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "back-pronated-cable-row",
+        "back-neutral-close-lat-pulldown",
+        "back-hammer-dy-row",
+        "back-single-arm-dumbbell-row"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
+      "status": "active",
+      "subRegion": "背阔肌下段",
+      "aliases": [
+        "窄握坐姿划船",
+        "V把划船",
+        "Seated Close-Grip Cable Row"
+      ],
+      "setupSteps": [
+        "选用 V 型对握把，双脚踩稳踏板，膝盖微屈保持脊柱中立",
+        "沉肩挺胸，拉动时手肘贴近体侧沿低位向肚脐与下腹方向后拉",
+        "回放时可控前送至背阔充分拉长，但避免圆背塌腰"
+      ],
+      "commonMistakes": [
+        "躯干像划龙舟一样大幅前后摇晃借惯性甩重量",
+        "手肘拉得太高且耸肩，刺激跑偏到上斜方与手臂"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "水平拉",
+        "背阔厚度"
+      ]
+    },
+    {
+      "id": "back-straight-arm-pulldown",
+      "name": "直臂绳索下压",
+      "muscle": "背",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "shoulder-extension",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "俯身微屈髋，肘部微屈锁定角度，以背阔肌带动横杆压向大腿前侧，减少二头代偿。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "back-neutral-close-lat-pulldown",
+        "back-single-arm-cable-pulldown",
+        "back-dumbbell-pullover"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
+      "status": "active",
+      "subRegion": "背阔肌孤立",
+      "aliases": [
+        "直臂下拉",
+        "直臂下压",
+        "Straight-Arm Cable Pulldown"
+      ],
+      "setupSteps": [
+        "高位滑轮配直杆或绳索，退后两步微屈髋俯身约 30°–45°",
+        "手肘微屈固定角度，沉肩绷紧核心避免腰椎晃动",
+        "想象用腋下与背阔肌将横杆沿弧线压向大腿前侧，顶峰停顿 1 秒"
+      ],
+      "commonMistakes": [
+        "下压时主动伸肘变成三头下压，背阔肌毫无收缩感",
+        "俯身不够且重量过重，只能靠弯腰压重物完成动作"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "孤立找感觉",
+        "零二头代偿"
+      ]
+    },
+    {
+      "id": "back-neutral-close-lat-pulldown",
+      "name": "窄距对握高位下拉",
+      "muscle": "背",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "高位下拉机"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "vertical-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "对握窄把，肘部沿身前垂直向下拉至胸骨下缘，充分拉伸与收缩背阔肌下段。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "back-pronated-wide-lat-pulldown",
+        "back-neutral-close-cable-row",
+        "back-supinated-lat-pulldown",
+        "back-single-arm-cable-pulldown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
+      "status": "active",
+      "subRegion": "背阔肌下段",
+      "aliases": [
+        "V把高位下拉",
+        "对握下拉",
+        "Neutral Close-Grip Pulldown"
+      ],
+      "setupSteps": [
+        "更换 V 型窄距对握把或平行中距把，腿垫稳固压紧大腿",
+        "胸椎微伸展但不要过度后躺，沉肩启动后让手肘沿身前垂直向下走",
+        "拉至胸骨下缘停顿挤压背阔下段，离心 2 秒充分伸展至顶"
+      ],
+      "commonMistakes": [
+        "拉到底部时含胸内扣，导致肩关节前旋挤压",
+        "手臂弯曲过猛，把下拉做成垂直弯举"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "背阔下段",
+        "垂直拉",
+        "关节友好"
+      ]
+    },
+    {
+      "id": "back-pronated-cable-row",
+      "name": "正握坐姿绳索划船",
+      "muscle": "背",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "复合主项",
+      "movementPattern": "horizontal-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "正握把略高于肘拉向上腹与下胸之间，主动后缩肩胛主攻上背菱形肌与中斜方。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "back-neutral-close-cable-row",
+        "back-pronated-wide-lat-pulldown",
+        "back-wide-elbow-cable-row",
+        "back-chest-supported-seal-row"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7600619216958695537",
+      "status": "active",
+      "subRegion": "上背厚度",
+      "aliases": [
+        "正握坐姿划船",
+        "上背绳索划船",
+        "Pronated Seated Cable Row"
+      ],
+      "setupSteps": [
+        "安装宽直杆或长绳把，正握略宽于肩，坐稳踩实踏板",
+        "肘部外展约 45°–60°，将握把拉向上腹与下胸之间",
+        "末端主动向脊柱中线夹紧肩胛骨，专注菱形肌与中斜方挤压"
+      ],
+      "commonMistakes": [
+        "仰身借力甩杆，核心松散腰椎反弓",
+        "只动小臂没做肩胛后缩，中上背刺激极弱"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "上背厚度",
+        "体态矫正",
+        "水平拉"
+      ]
+    },
+    {
+      "id": "shoulder-seated-dumbbell-press",
+      "name": "坐姿哑铃推肩",
+      "muscle": "肩",
+      "secondaryMuscles": [
+        "三头"
+      ],
+      "equipment": [
+        "哑铃",
+        "上斜凳"
+      ],
+      "role": "复合主项",
+      "movementPattern": "vertical-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 150,
+      "technique": "高靠背坐稳核心收紧，大臂置于肩胛平面（略前倾约 30°），下放至耳侧垂直推起。",
+      "recordingRule": "哑铃记录单只重量",
+      "alternativeIDs": [
+        "shoulder-dumbbell-lateral-raise",
+        "shoulder-machine-press",
+        "shoulder-arnold-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩前束",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "肩中束",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7640800197064572005",
+      "status": "active",
+      "subRegion": "前束与整体",
+      "aliases": [
+        "哑铃推肩",
+        "坐姿哑铃推举",
+        "Seated Dumbbell Overhead Press"
+      ],
+      "setupSteps": [
+        "将可调凳调至 75°–80° 高靠背（略微后倾比绝对 90° 更护肩）",
+        "核心收紧下背轻贴靠垫，大臂置于肩胛平面（略向前收约 30°）",
+        "下放至哑铃略低过耳侧，垂直向上推起至肘部微屈"
+      ],
+      "commonMistakes": [
+        "大臂完全向外展开成 180° 平面推举，容易引发肩峰撞击",
+        "推起时大幅顶腰塌背，把推肩做成了上斜卧推并伤腰"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "练肩主项",
+        "3D肩"
+      ]
+    },
+    {
+      "id": "shoulder-dumbbell-lateral-raise",
+      "name": "哑铃侧平举",
+      "muscle": "肩",
+      "secondaryMuscles": [],
+      "equipment": [
+        "哑铃"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "lateral-abduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "躯干微前倾稳定，手肘引导向两侧斜前方抬至与肩同高，强化中束顶峰短缩位。",
+      "recordingRule": "哑铃记录单只重量",
+      "alternativeIDs": [
+        "shoulder-single-cable-lateral-raise",
+        "shoulder-cable-y-raise",
+        "shoulder-machine-lateral-raise"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩中束",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7573393996026842431",
+      "status": "active",
+      "subRegion": "中束",
+      "aliases": [
+        "哑铃侧平举",
+        "站姿侧平举",
+        "Dumbbell Lateral Raise"
+      ],
+      "setupSteps": [
+        "站姿核心收紧，躯干微前倾约 10°，双臂自然垂于体侧偏前",
+        "大臂沿肩胛平面（斜前方约 20°–30°）以手肘带动向两侧平抬",
+        "抬至大臂接近与地面平行时停顿，离心慢放不完全泄力"
+      ],
+      "commonMistakes": [
+        "刻意做「倒水式」内旋（大拇指朝下小指朝天），极易造成肩峰撞击",
+        "重量过大导致耸肩、屈髋晃身甩哑铃，全练到了上斜方肌"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "南瓜肩",
+        "中束王牌",
+        "小红书热门"
+      ]
+    },
+    {
+      "id": "shoulder-single-cable-lateral-raise",
+      "name": "单侧绳索侧平举",
+      "muscle": "肩",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "lateral-abduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "绳轮调至手腕高度，另一手扶架稳定，单侧平稳拉起并在底部保持中束拉长位张力。",
+      "recordingRule": "记录单侧标示负重（每侧完成目标次数）",
+      "alternativeIDs": [
+        "shoulder-dumbbell-lateral-raise",
+        "shoulder-cable-y-raise",
+        "shoulder-machine-lateral-raise"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩中束",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7573393996026842431",
+      "status": "active",
+      "subRegion": "中束",
+      "aliases": [
+        "单臂绳索侧平举",
+        "龙门架侧平举",
+        "Single-Arm Cable Lateral Raise"
+      ],
+      "setupSteps": [
+        "将滑轮调至手腕或胯部高度（对齐发力力线可最大化中束拉长位张力）",
+        "侧对龙门架，内侧手扶住立柱稳定躯干，外侧手持 D 型把手",
+        "沉肩微屈肘沿肩胛平面向外侧弧形抬起至与肩平齐，底部不松张力"
+      ],
+      "commonMistakes": [
+        "身体过度向外歪斜借体重拽拉，失去中束孤立",
+        "抬手高于手肘，导致外旋肌群与前束接管发力"
+      ],
+      "unilateral": true,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "拉长位张力",
+        "单侧孤立"
+      ]
+    },
+    {
+      "id": "shoulder-reverse-pec-deck",
+      "name": "蝴蝶机反向飞鸟",
+      "muscle": "肩",
+      "secondaryMuscles": [],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "horizontal-abduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "胸贴靠垫沉肩不耸肩，大臂向两侧弧形展开孤立后束，避免肩胛过度夹背代偿。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "shoulder-standing-rope-face-pull",
+        "shoulder-cable-cross-rear-fly",
+        "shoulder-bent-over-dumbbell-rear-fly"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩后束",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7573393996026842431",
+      "status": "active",
+      "subRegion": "后束",
+      "aliases": [
+        "反向蝴蝶机",
+        "蝴蝶机后束飞鸟",
+        "Reverse Pec Deck Fly"
+      ],
+      "setupSteps": [
+        "将蝴蝶机臂调至最内侧起始位，面向靠垫坐稳并调好座高使握把齐肩",
+        "采用对握或中立轻握，沉肩不耸肩，胸口紧贴靠垫固定躯干",
+        "以大臂带动向两侧弧形展开至与躯干平齐，避免过度夹紧肩胛骨"
+      ],
+      "commonMistakes": [
+        "展开过头猛夹肩胛骨，把后束孤立变成了中背菱形肌划船",
+        "耸肩借力导致上斜方肌极度酸胀"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定器械",
+        "后束王牌",
+        "体态改善"
+      ]
+    },
+    {
+      "id": "shoulder-standing-rope-face-pull",
+      "name": "站姿绳索面拉",
+      "muscle": "肩",
+      "secondaryMuscles": [
+        "背"
+      ],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "external-rotation-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "滑轮略高于胸，双手拉向额头两侧同时顺势外旋肩关节，强化后束与肩袖稳定。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "shoulder-reverse-pec-deck",
+        "shoulder-cable-cross-rear-fly"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩后束",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "背",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7640800197064572005",
+      "status": "active",
+      "subRegion": "后束与肩袖",
+      "aliases": [
+        "面拉",
+        "龙门架面拉",
+        "Rope Face Pull"
+      ],
+      "setupSteps": [
+        "龙门架滑轮调至略高于额头或眉心，装双头长绳把",
+        "大拇指朝后握住绳端（方便肩外旋），后退两步弓步站稳",
+        "向眉心与双耳两侧拉动，末端手肘张开外旋呈「双臂投降」姿态停顿 1 秒"
+      ],
+      "commonMistakes": [
+        "拉向脖子或胸口位置太低，变成普通高位划船，无法刺激肩袖外旋",
+        "重量太大整个人向后仰倒借体重硬拽"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "肩袖保护",
+        "拯救圆肩",
+        "小红书热门"
+      ]
+    },
+    {
+      "id": "triceps-rope-pushdown",
+      "name": "三头绳索下压",
+      "muscle": "三头",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-extension",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "大臂贴身固定不动，纯粹伸肘向下并略向两侧分开绳头，顶峰收紧离心慢放。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "triceps-single-cable-kickback",
+        "triceps-straight-bar-pushdown",
+        "triceps-overhead-rope-extension"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "三头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7637824322236662715",
+      "status": "active",
+      "subRegion": "外侧头与内侧头",
+      "aliases": [
+        "龙门架绳索下压",
+        "绳索臂屈伸",
+        "Triceps Rope Pushdown"
+      ],
+      "setupSteps": [
+        "龙门架调至最高位装双头绳，面对器械站稳，躯干微前倾约 10°",
+        "大臂贴紧体侧锁死不动，双手握绳于胸前高度开始",
+        "纯伸肘向下压并顺势向两侧微展绳头，顶峰挤压三头肌 1 秒后慢放"
+      ],
+      "commonMistakes": [
+        "重量过大导致身体压着绳子往下怼，肩关节和背阔肌大量借力",
+        "大臂跟着前后大幅晃动，肘部位置不固定"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "三头必练",
+        "热门"
+      ]
+    },
+    {
+      "id": "triceps-single-cable-kickback",
+      "name": "单臂绳索肩伸位臂屈伸",
+      "muscle": "三头",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-extension",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "俯身撑架使大臂稳固于身侧后方，伸肘至三头长头顶峰短缩并控制回放。",
+      "recordingRule": "记录单侧标示负重（每侧完成目标组次）",
+      "alternativeIDs": [
+        "triceps-rope-pushdown",
+        "triceps-overhead-rope-extension",
+        "triceps-reverse-grip-pushdown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "三头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7516507151537753344",
+      "status": "active",
+      "subRegion": "长头短缩",
+      "aliases": [
+        "单臂绳索后踢",
+        "肩伸位三头臂屈伸",
+        "Single-Arm Cable Triceps Kickback"
+      ],
+      "setupSteps": [
+        "滑轮调至腰腹高度，拆掉把手直接握住绳头橡胶球（或轻型 D 把）",
+        "微俯身另一手扶架稳定，将工作侧大臂后伸贴稳躯干侧后方",
+        "锁死大臂角度仅伸直肘关节，感受三头长头顶峰强烈收缩"
+      ],
+      "commonMistakes": [
+        "回放时大臂向前荡起，变成肩伸划船而非三头孤立",
+        "重量选得太重导致根本无法完全伸直肘关节"
+      ],
+      "unilateral": true,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "长头短缩",
+        "单侧精雕"
+      ]
+    },
+    {
+      "id": "biceps-seated-dumbbell-curl",
+      "name": "坐姿哑铃弯举",
+      "muscle": "二头",
+      "secondaryMuscles": [],
+      "equipment": [
+        "哑铃",
+        "上斜凳"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "坐稳沉肩固定上臂，旋后掌心向上平稳弯举并慢放 2 秒，禁止躯干前后借力。",
+      "recordingRule": "哑铃记录单只重量",
+      "alternativeIDs": [
+        "biceps-standing-rope-hammer-curl",
+        "biceps-incline-dumbbell-curl",
+        "biceps-ez-bar-curl"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "二头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7516507151537753344",
+      "status": "active",
+      "subRegion": "长头与短头",
+      "aliases": [
+        "坐姿哑铃交替弯举",
+        "哑铃弯举",
+        "Seated Dumbbell Curl"
+      ],
+      "setupSteps": [
+        "坐于直立凳面，核心收紧双脚踩稳，沉肩让大臂垂直贴近体侧",
+        "握铃从对握自然旋后至掌心朝上，沿肘关节轨迹平稳弯举",
+        "顶峰挤压二头肌 1 秒，离心 2 秒可控慢放至接近伸直"
+      ],
+      "commonMistakes": [
+        "上举时手肘大幅向前顶起，三角肌前束大量借力",
+        "借躯干前后摇晃甩起哑铃，离心阶段直接自由落体"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "二头基础",
+        "热门"
+      ]
+    },
+    {
+      "id": "biceps-standing-rope-hammer-curl",
+      "name": "站姿绳索锤式弯举",
+      "muscle": "二头",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "对握绳把保持拳眼朝上，上臂贴近体侧稳定弯举，强化肱肌与肱桡肌厚度。",
+      "recordingRule": "按同一器械标示记录",
+      "alternativeIDs": [
+        "biceps-seated-dumbbell-curl",
+        "biceps-dumbbell-hammer-curl",
+        "biceps-cable-straight-bar-curl"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "二头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7641931461406248238",
+      "status": "active",
+      "subRegion": "肱肌与肱桡肌",
+      "aliases": [
+        "绳索锤式弯举",
+        "对握绳索弯举",
+        "Cable Rope Hammer Curl"
+      ],
+      "setupSteps": [
+        "龙门架调至最低位装双头绳，退后半步保持起始位绳索绷直",
+        "双手对握绳把保持大拇指朝上（中立位），大臂贴稳体侧",
+        "稳定弯举至前臂接近触及大臂，缓慢下放全程维持绳索张力"
+      ],
+      "commonMistakes": [
+        "弯举时耸肩后仰借腰力拉绳",
+        "手腕向内勾折，导致前臂屈肌过早力竭"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "手臂立体度",
+        "肱肌"
+      ]
+    },
+    {
+      "id": "abs-knee-reach-crunch",
+      "name": "摸膝卷腹",
+      "muscle": "腹",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "核心控制",
+      "movementPattern": "trunk-flexion",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 60,
+      "technique": "仰卧屈膝下腰贴地，吐气卷起胸椎使指尖滑向膝盖，顶端停顿 1 秒慢落。",
+      "recordingRule": "徒手动作外加重量记 0 kg",
+      "alternativeIDs": [
+        "abs-hammer-crunch",
+        "abs-seated-v-crunch",
+        "abs-kneeling-cable-crunch"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
+      "status": "active",
+      "subRegion": "上腹",
+      "aliases": [
+        "卷腹摸膝",
+        "徒手卷腹",
+        "Knee-Reach Crunch"
+      ],
+      "setupSteps": [
+        "仰卧垫上双膝弯曲脚踩实，下背部轻贴垫面不悬空",
+        "双手平放于大腿前侧，下巴微收留出一拳空间避免前伸",
+        "吐气时卷起胸椎使肩胛离地，指尖沿大腿滑向膝盖顶端停顿 1 秒"
+      ],
+      "commonMistakes": [
+        "用脖子硬往前伸发力，练完颈椎酸痛而腹部没感觉",
+        "整个人猛地坐起来做成仰卧起坐，髂腰肌过度代偿"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "徒手",
+        "上腹基础",
+        "居家可练"
+      ]
+    },
+    {
+      "id": "abs-hammer-crunch",
+      "name": "锤式卷腹",
+      "muscle": "腹",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "核心控制",
+      "movementPattern": "trunk-flexion",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 60,
+      "technique": "双手合握随上背卷起向前上方延伸，专注腹直肌上段收缩而非甩臂起坐。",
+      "recordingRule": "徒手动作外加重量记 0 kg",
+      "alternativeIDs": [
+        "abs-knee-reach-crunch",
+        "abs-seated-v-crunch",
+        "abs-kneeling-cable-crunch"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
+      "status": "active",
+      "subRegion": "上腹",
+      "aliases": [
+        "直臂上推卷腹",
+        "锤式卷腹",
+        "Reach-Through Crunch"
+      ],
+      "setupSteps": [
+        "仰卧屈膝，双手合握放于胸前或双膝之间上方",
+        "收紧核心稳定骨盆，下腰始终贴紧地面",
+        "呼气将胸腔向上卷起带动双手朝前上方延伸，顶峰停顿后慢落"
+      ],
+      "commonMistakes": [
+        "甩动双臂借惯性把上身带起来",
+        "憋气卷腹导致腹压失控、核心发力分散"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "徒手",
+        "上腹强化"
+      ]
+    },
+    {
+      "id": "abs-alternating-heel-touch",
+      "name": "交替触踝",
+      "muscle": "腹",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "核心控制",
+      "movementPattern": "lateral-flexion",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 60,
+      "technique": "微卷上背离地，躯干侧屈交替轻触同侧脚踝，左右合计 20 次保持腹斜肌张力。",
+      "recordingRule": "徒手动作外加重量记 0 kg（每侧 10 次）",
+      "alternativeIDs": [
+        "abs-bicycle-crunch",
+        "abs-cable-woodchopper",
+        "abs-side-plank"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
+      "status": "active",
+      "subRegion": "侧腹",
+      "aliases": [
+        "仰卧摸脚踝",
+        "左右摸脚跟",
+        "Alternating Heel Touches"
+      ],
+      "setupSteps": [
+        "仰卧屈膝，双脚脚跟距离臀部约一脚掌远并微宽于髋",
+        "微微卷起肩胛骨离地并保持张力，双臂伸直置于体侧",
+        "躯干沿水平面左右侧屈，交替用指尖轻触同侧脚踝外侧"
+      ],
+      "commonMistakes": [
+        "只左右歪头耸肩而胸腰段几乎没有侧屈",
+        "下背部反复离开地面导致腰部发酸"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "徒手",
+        "腹斜肌",
+        "人鱼线"
+      ]
+    },
+    {
+      "id": "abs-seated-v-crunch",
+      "name": "坐姿 V 字卷腹",
+      "muscle": "腹",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "核心控制",
+      "movementPattern": "trunk-flexion",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 60,
+      "technique": "坐姿微后倾双手在后轻撑，吐气同步收膝卷胸形成 V 字挤压全腹，慢速伸展。",
+      "recordingRule": "徒手动作外加重量记 0 kg",
+      "alternativeIDs": [
+        "abs-knee-reach-crunch",
+        "abs-supine-leg-raise",
+        "abs-hanging-leg-raise",
+        "abs-kneeling-cable-crunch"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
+      "status": "active",
+      "subRegion": "全腹",
+      "aliases": [
+        "坐姿收腹",
+        "V字两头起",
+        "Seated V-Crunch"
+      ],
+      "setupSteps": [
+        "坐于瑜伽垫上，双手在臀部后方轻撑保持平衡，躯干微后倾约 45°",
+        "双腿并拢微离地，核心收紧避免塌腰",
+        "吐气同步屈膝收腿并卷曲上身成 V 字挤压全腹，慢速伸展还原"
+      ],
+      "commonMistakes": [
+        "双手死死撑地代替核心承重，或含胸圆背压迫尾骨",
+        "伸腿时速度太快腰部瞬间反弓悬空"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "徒手",
+        "全腹刺激"
+      ]
+    },
+    {
+      "id": "abs-supine-leg-raise",
+      "name": "仰卧举腿",
+      "muscle": "腹",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "核心控制",
+      "movementPattern": "reverse-flexion",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 60,
+      "technique": "仰卧下背压实垫面，控制骨盆后倾卷起下腹抬腿，离心 2 秒缓降避免腰部反弓。",
+      "recordingRule": "徒手动作外加重量记 0 kg",
+      "alternativeIDs": [
+        "abs-seated-v-crunch",
+        "abs-hanging-leg-raise",
+        "abs-ab-wheel-rollout"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
+      "status": "active",
+      "subRegion": "下腹",
+      "aliases": [
+        "平躺举腿",
+        "仰卧直腿抬高",
+        "Supine Leg Raise"
+      ],
+      "setupSteps": [
+        "仰卧垫面，双手放于体侧或轻垫臀下辅助稳定骨盆",
+        "主动做骨盆后倾把下背死死压实垫面，全程不得拱腰",
+        "双腿并拢控制抬起至垂直地面并微卷尾骨，离心 2 秒缓降至腰部不离开垫面的最低点"
+      ],
+      "commonMistakes": [
+        "腿放得太低导致下背拱起悬空，腰椎承受巨大剪切力",
+        "完全用大腿根甩腿起落，下腹几乎不参与卷骨盆"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "徒手",
+        "下腹强化"
+      ]
+    },
+    {
+      "id": "abs-bicycle-crunch",
+      "name": "仰卧蹬车",
+      "muscle": "腹",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "核心控制",
+      "movementPattern": "trunk-rotation",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 60,
+      "technique": "上身旋转配合对侧肘膝靠近，左右合计 20 次，慢速控制不拉拽颈部。",
+      "recordingRule": "徒手动作外加重量记 0 kg（每侧 10 次）",
+      "alternativeIDs": [
+        "abs-alternating-heel-touch",
+        "abs-cable-woodchopper",
+        "abs-side-plank"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
+      "status": "active",
+      "subRegion": "侧腹",
+      "aliases": [
+        "空中自行车",
+        "单车卷腹",
+        "Bicycle Crunch"
+      ],
+      "setupSteps": [
+        "仰卧屈膝抬离地面，指尖轻放耳后（绝不抱头拉扯）",
+        "下腰压实垫面，吐气旋转胸椎让一侧肩膀迎向对侧膝盖，同时另一腿伸展",
+        "放慢节奏保持全程控制，感受腹斜肌持续扭转挤压"
+      ],
+      "commonMistakes": [
+        "双手使劲掰脖子向前拉，导致颈部拉伤",
+        "为了追求速度疯狂甩肘踢腿，变成无效抖动"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "徒手",
+        "腹斜肌",
+        "旋转核心"
+      ]
+    },
+    {
+      "id": "chest-barbell-flat-press",
+      "name": "杠铃平板卧推",
+      "muscle": "胸",
+      "subRegion": "中胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "杠铃",
+        "平板凳"
+      ],
+      "role": "复合主项",
+      "movementPattern": "horizontal-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 180,
+      "technique": "建立五点支撑与自然胸椎起桥，杠铃沿微斜 J 型轨迹可控下放至胸骨下段轻触后爆发推起。",
+      "recordingRule": "记录杠铃总重（含 20 kg 标杆）或统一记单侧/双侧配重",
+      "aliases": [
+        "卧推",
+        "平板杠铃卧推",
+        "三大项卧推",
+        "Barbell Bench Press"
+      ],
+      "setupSteps": [
+        "仰卧于平板凳使双眼位于杠铃正下方，双脚全脚掌稳踩地面产生腿驱",
+        "肩胛骨下沉后缩压进凳面，握距约为肩宽 1.5 倍，杠铃落于掌根对齐前臂",
+        "出杠后先在肩上方稳停 1 秒，再屈肘内收约 45° 可控下放"
+      ],
+      "commonMistakes": [
+        "手肘外展成 90° T 字下落，极易造成肩关节前侧撞击",
+        "臀部离开凳面过度借力，或杠铃砸胸借反弹推起",
+        "手腕后折导致杠铃重力线偏离小臂，易引发腕关节疼痛"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "三大项",
+        "力量基石",
+        "热门"
+      ],
+      "alternativeIDs": [
+        "chest-smith-flat-press",
+        "chest-dumbbell-flat-press",
+        "chest-hammer-flat-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1ra411d7y4",
+      "status": "active"
+    },
+    {
+      "id": "chest-barbell-incline-press",
+      "name": "上斜杠铃卧推",
+      "muscle": "胸",
+      "subRegion": "上胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "杠铃",
+        "上斜凳"
+      ],
+      "role": "复合主项",
+      "movementPattern": "incline-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 150,
+      "technique": "30° 上斜凳固定肩胛，杠铃垂直下放至锁骨下方两指处，专注胸大肌锁骨部发力推起。",
+      "recordingRule": "记录杠铃总重（含标杆）并保持每次一致",
+      "aliases": [
+        "上斜卧推",
+        "锁骨杠铃卧推",
+        "Incline Barbell Bench Press"
+      ],
+      "setupSteps": [
+        "选择 30° 上斜卧推架，坐垫调高防止发力时臀部下滑",
+        "采用略窄于平板卧推的握距，沉肩挺胸将上背压稳",
+        "下放轨迹对准上胸锁骨下方，手肘微内收保持小臂垂直地面"
+      ],
+      "commonMistakes": [
+        "上斜角度过大（≥45°），三角肌前束主导发力上胸无感",
+        "杠铃落点偏低滑到中下胸，失去上斜角度优势"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "上胸主项"
+      ],
+      "alternativeIDs": [
+        "chest-smith-incline-press",
+        "chest-dumbbell-incline-press",
+        "chest-hammer-incline-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1di42197hF",
+      "status": "active"
+    },
+    {
+      "id": "chest-smith-incline-press",
+      "name": "史密斯上斜卧推",
+      "muscle": "胸",
+      "subRegion": "上胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "史密斯机",
+        "上斜凳"
+      ],
+      "role": "复合主项",
+      "movementPattern": "incline-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 150,
+      "technique": "30° 上斜凳配合史密斯稳定轨道，下放至锁骨下方深拉上胸，安全可控地冲击渐进负重。",
+      "recordingRule": "记录两侧外加杠铃片合计（不含杆重）",
+      "aliases": [
+        "上斜史密斯",
+        "史密斯上胸卧推",
+        "Smith Incline Press"
+      ],
+      "setupSteps": [
+        "将可调凳设 30° 置于史密斯机正中，先空杆试落点确保对准锁骨下方两指",
+        "挂好安全限位，沉肩挺胸双脚稳踩地面",
+        "下放 2 秒至上胸充分拉长，保持肘部位于杠铃正下方推起"
+      ],
+      "commonMistakes": [
+        "凳子摆放过前或过后，导致下放时手腕被迫拧转或落点压脖子",
+        "推到顶峰猛锁死肘关节并耸肩"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定轨迹",
+        "上胸王牌",
+        "小红书热门"
+      ],
+      "alternativeIDs": [
+        "chest-dumbbell-incline-press",
+        "chest-hammer-incline-press",
+        "chest-barbell-incline-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1ip4y1N7tG",
+      "status": "active"
+    },
+    {
+      "id": "chest-hammer-flat-press",
+      "name": "悍马机挂片平推胸",
+      "muscle": "胸",
+      "subRegion": "中胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "复合主项",
+      "movementPattern": "horizontal-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "双臂独立向内汇聚轨迹，沉肩靠稳椅背，顶峰向中线挤压中胸，非常适合冲大重量或做递减组。",
+      "recordingRule": "记录两侧外加挂片合计重量",
+      "aliases": [
+        "悍马推胸",
+        "挂片推胸",
+        "分动式平推胸",
+        "Hammer Strength Chest Press"
+      ],
+      "setupSteps": [
+        "调节座椅高度，使握把中段对齐胸线（乳头水平）",
+        "肩胛下沉后缩紧贴靠垫，腰背保持自然微拱不塌陷",
+        "手腕中立握实手柄，推至肘微屈挤压胸肌，离心 2 秒慢放"
+      ],
+      "commonMistakes": [
+        "座椅太低导致握把高过肩膀，推起时疯狂耸肩练前束",
+        "单侧力量不均导致躯干跟着歪斜脱离靠垫"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "悍马机",
+        "分动汇聚",
+        "小红书热门"
+      ],
+      "alternativeIDs": [
+        "chest-seated-machine-press",
+        "chest-smith-flat-press",
+        "chest-dumbbell-flat-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1AUiRYxEPp",
+      "status": "active"
+    },
+    {
+      "id": "chest-hammer-incline-press",
+      "name": "悍马机挂片上斜推胸",
+      "muscle": "胸",
+      "subRegion": "上胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "复合主项",
+      "movementPattern": "incline-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "挂片式上斜汇聚弧线精准贴合锁骨部肌纤维走向，背靠稳垫专注上胸顶峰收缩。",
+      "recordingRule": "记录两侧外加挂片合计重量",
+      "aliases": [
+        "上斜悍马",
+        "悍马上斜推胸",
+        "锁骨胸悍马机",
+        "Hammer Strength Incline Press"
+      ],
+      "setupSteps": [
+        "调好座高让手柄起始位对准上胸锁骨下方，双脚稳踩踏板或地面",
+        "胸口挺起肩胛下沉贴垫，掌根发力对齐推臂方向",
+        "沿器械向上向内汇聚轨迹推起，顶峰停顿 0.5 秒后慢放深拉"
+      ],
+      "commonMistakes": [
+        "追求大重量猛耸肩借力，斜方肌与肩前束抢走刺激",
+        "下放到底部直接砸停器械卸掉胸肌张力"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "悍马机",
+        "上胸必练",
+        "分动汇聚"
+      ],
+      "alternativeIDs": [
+        "chest-machine-incline-press",
+        "chest-smith-incline-press",
+        "chest-dumbbell-incline-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV14q4PeEE5F",
+      "status": "active"
+    },
+    {
+      "id": "chest-seated-machine-press",
+      "name": "坐姿推胸器",
+      "muscle": "胸",
+      "subRegion": "中胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "horizontal-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 105,
+      "technique": "插片式坐姿推胸，稳定性极高，适合新手建立胸肌发力感或老手训练后半段冲力竭。",
+      "recordingRule": "按同一器械插片标示记录",
+      "aliases": [
+        "固定器械推胸",
+        "插片推胸器",
+        "Seated Chest Press Machine"
+      ],
+      "setupSteps": [
+        "先踩下脚踏辅助杆让手柄前移，避免肩关节在过度拉伸位冷启动",
+        "调节座高让握把位于胸中段，沉肩收紧上背贴紧靠垫",
+        "向前平稳推起至肘部微屈，松脚踏后以 2 秒离心控制回放"
+      ],
+      "commonMistakes": [
+        "不踩辅助脚踏直接向后硬掰起重量，极易拉伤肩前囊",
+        "座位调得过高或过低，导致手肘高度偏离胸线"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定器械",
+        "新手必学",
+        "力竭友好"
+      ],
+      "alternativeIDs": [
+        "chest-hammer-flat-press",
+        "chest-smith-flat-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Zf4y1T7QA",
+      "status": "active"
+    },
+    {
+      "id": "chest-parallel-bar-dip",
+      "name": "双杠臂屈伸（前倾练胸）",
+      "muscle": "胸",
+      "subRegion": "下胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩"
+      ],
+      "equipment": [
+        "双杠",
+        "徒手"
+      ],
+      "role": "复合主项",
+      "movementPattern": "decline-press",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "躯干前倾约 25°–30°、双腿微后收，手肘适度外展，沉肩缓慢下放至大臂平行地面后发力撑起。",
+      "recordingRule": "徒手记 0 kg；负重腰带挂片记外加重量",
+      "aliases": [
+        "胸肌臂屈伸",
+        "双杠下胸",
+        "负重双杠",
+        "Chest Dips"
+      ],
+      "setupSteps": [
+        "双手撑住略宽于肩的双杠，先做主动沉肩压低肩胛骨（切忌缩脖子）",
+        "身体自然前倾 25°–30°，双膝微屈交叉在身后稳定重心",
+        "可控下放至胸口有明显拉伸感（大臂略低于水平即可），推起时不完全锁肘"
+      ],
+      "commonMistakes": [
+        "肩膀耸到耳朵边下放，极易造成锁骨与肩前侧刺痛",
+        "上身完全竖直夹肘做，变成以三头肌为主而非下胸",
+        "底部下放过深超出身肩关节活动度，产生胸骨撕裂感"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自重王牌",
+        "下胸雕琢",
+        "闭链复合"
+      ],
+      "alternativeIDs": [
+        "chest-high-cable-fly",
+        "chest-standard-pushup"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Nu4m1A7yJ",
+      "status": "active"
+    },
+    {
+      "id": "chest-low-cable-fly",
+      "name": "低位绳索向上夹胸",
+      "muscle": "胸",
+      "subRegion": "上胸",
+      "secondaryMuscles": [
+        "肩"
+      ],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "incline-adduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "低位滑轮沿斜上弧线向胸口与下巴前方夹合，在短缩位强烈挤压锁骨部上胸与中缝。",
+      "recordingRule": "记录单侧插片标示重量",
+      "aliases": [
+        "低位夹胸",
+        "上胸绳索飞鸟",
+        "龙门架上拉夹胸",
+        "Low-to-High Cable Fly"
+      ],
+      "setupSteps": [
+        "将龙门架双侧滑轮调至最低位，握住 D 型手柄前跨半步呈稳定弓步",
+        "挺胸沉肩，双臂微屈手掌微朝前上方，起始位即感受上胸张力",
+        "沿斜上弧线向上向内夹拢至双手接近眉心/锁骨高度，顶峰停顿 1 秒"
+      ],
+      "commonMistakes": [
+        "像做二头弯举一样大幅屈肘拉绳，张力全跑进手臂",
+        "重量过重导致身体后仰借惯性猛甩"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "上胸孤立",
+        "恒定张力"
+      ],
+      "alternativeIDs": [
+        "chest-dumbbell-incline-fly",
+        "chest-pec-deck-fly"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Ws4y1B78V",
+      "status": "active"
+    },
+    {
+      "id": "chest-dumbbell-incline-fly",
+      "name": "上斜哑铃飞鸟",
+      "muscle": "胸",
+      "subRegion": "上胸",
+      "secondaryMuscles": [],
+      "equipment": [
+        "哑铃",
+        "上斜凳"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "incline-adduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "30° 上斜凳抱树式弧线展开，重点打磨上胸拉长位深层拉伸，轻重量高控制。",
+      "recordingRule": "哑铃记录单只重量",
+      "aliases": [
+        "哑铃夹胸",
+        "上斜飞鸟",
+        "Incline Dumbbell Fly"
+      ],
+      "setupSteps": [
+        "将可调凳调至 30° 上斜，双脚踩实，肩胛稳定贴稳靠垫",
+        "双手对握哑铃举于上胸正上方，手肘保持约 130° 微屈锁死",
+        "慢速向两侧打开成弧线至大臂略低于肩平面，感受上胸深拉后再沿原弧线夹合"
+      ],
+      "commonMistakes": [
+        "使用过重哑铃强撑，下放时肘部越弯越深变成哑铃卧推",
+        "打开过低超出身肩关节柔韧性，拉伤肩前关节囊"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "拉长位拉伸",
+        "上胸孤立"
+      ],
+      "alternativeIDs": [
+        "chest-low-cable-fly",
+        "chest-pec-deck-fly"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV19a4y1q7dg",
+      "status": "active"
+    },
+    {
+      "id": "chest-standard-pushup",
+      "name": "标准俯卧撑",
+      "muscle": "胸",
+      "subRegion": "中胸",
+      "secondaryMuscles": [
+        "三头",
+        "肩",
+        "腹"
+      ],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "horizontal-press",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 75,
+      "technique": "全身成一条直线，大臂与躯干呈约 45° 箭头形，胸口可控触近地面后推起，适合收尾代谢充血或居家训练。",
+      "recordingRule": "徒手动作外加重量记 0 kg（负重背心记附加重量）",
+      "aliases": [
+        "俯卧撑",
+        "标准撑",
+        "Push-up"
+      ],
+      "setupSteps": [
+        "双手略宽于肩撑地，指尖略微外旋，肩部位于手腕正上方",
+        "收紧臀部与核心避免塌腰或翘臀，头部保持中立不低头",
+        "屈肘向斜后方 45° 下放至胸口距地一拳，推起时完整推动肩胛前伸"
+      ],
+      "commonMistakes": [
+        "大臂外展成 90° T 字形，给肩关节带来极大压力",
+        "核心松散塌腰，下背先酸且动作行程缩水成「磕头俯卧撑」"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "徒手",
+        "零器械",
+        "收尾充血"
+      ],
+      "alternativeIDs": [
+        "chest-parallel-bar-dip",
+        "chest-dumbbell-flat-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "胸",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Ra4y177vh",
+      "status": "active"
+    },
+    {
+      "id": "back-wide-pullup",
+      "name": "宽距正握引体向上",
+      "muscle": "背",
+      "subRegion": "背阔肌宽度",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "单杠",
+        "徒手"
+      ],
+      "role": "复合主项",
+      "movementPattern": "vertical-pull",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 150,
+      "technique": "上肢背部黄金闭链主项，先下沉肩胛再以手肘向下向内驱动，把上胸主动拉向单杠。",
+      "recordingRule": "徒手记 0 kg；腰带挂片记外加重量",
+      "aliases": [
+        "引体向上",
+        "正手引体",
+        "Pull-up"
+      ],
+      "setupSteps": [
+        "双手正握单杠约 1.3–1.5 倍肩宽，双腿微前伸收紧核心防晃动",
+        "启动第一步主动做肩胛下沉（把身体从死悬中微微拔起），打开胸腔",
+        "想象用手肘向下撞击腰侧，将锁骨拉近单杠后 2 秒离心慢放"
+      ],
+      "commonMistakes": [
+        "甩腿借惯性「浪起来」拉，背阔肌张力极短",
+        "拉到顶部含胸缩肩只把下巴伸过杠，刺激全在手臂与大圆肌"
+      ],
+      "unilateral": false,
+      "difficulty": "advanced",
+      "warmupForMuscles": [],
+      "tags": [
+        "自重王牌",
+        "倒三角",
+        "闭链主项"
+      ],
+      "alternativeIDs": [
+        "back-assisted-pullup",
+        "back-pronated-wide-lat-pulldown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1x54y127H4",
+      "status": "active"
+    },
+    {
+      "id": "back-assisted-pullup",
+      "name": "辅助引体向上",
+      "muscle": "背",
+      "subRegion": "背阔肌宽度",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "vertical-pull",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "利用配重踏板抵消部分体重，让新手或冲高次数时依然能用教科书级沉肩轨迹打满背阔肌。",
+      "recordingRule": "辅助配重越轻代表越强；此处外加负重记 0 kg，避免把增大辅助配重误算为突破 PR",
+      "aliases": [
+        "器械引体",
+        "配重引体向上",
+        "Assisted Pull-up"
+      ],
+      "setupSteps": [
+        "先设好配重片（越重越省力），双膝稳跪或双脚站上辅助垫",
+        "正握略宽于肩，挺胸沉肩避免耸肩缩颈",
+        "以手肘向下发力拉至胸口接近握把高度，缓慢控制回放到充分拉伸"
+      ],
+      "commonMistakes": [
+        "下放过快直接把膝盖弹到底部借反弹起跳",
+        "膝盖前倾含胸拉，做成二头硬扯"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定器械",
+        "新手进阶引体",
+        "倒三角"
+      ],
+      "alternativeIDs": [
+        "back-wide-pullup",
+        "back-pronated-wide-lat-pulldown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV16T4y1a7Wh",
+      "status": "active"
+    },
+    {
+      "id": "back-supinated-lat-pulldown",
+      "name": "反手高位下拉",
+      "muscle": "背",
+      "subRegion": "背阔肌下段",
+      "secondaryMuscles": [
+        "二头"
+      ],
+      "equipment": [
+        "高位下拉机"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "vertical-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "与肩同宽反握横杆，利用矢状面肩伸轨迹极大程度拉长与收缩背阔肌下段，对肩关节极其友好。",
+      "recordingRule": "按同一器械插片标示记录",
+      "aliases": [
+        "反握高位下拉",
+        "肩伸下拉",
+        "Supinated Lat Pulldown"
+      ],
+      "setupSteps": [
+        "掌心朝向自己反握横杆，握距与肩同宽或略窄",
+        "腿垫卡实大腿，躯干微后倾约 10°–15° 打开胸腔",
+        "沉肩后以手肘沿身前弧线向下向后压至上腹高度，顶峰收紧 1 秒"
+      ],
+      "commonMistakes": [
+        "握距过宽导致手腕拧着发力，引起肘腕不适",
+        "手肘拉得过于靠后翻腕，二头肌主导拉杆"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "背阔下段",
+        "肩友好",
+        "B站热门"
+      ],
+      "alternativeIDs": [
+        "back-neutral-close-lat-pulldown",
+        "back-single-arm-cable-pulldown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1gZXBYAEMU",
+      "status": "active"
+    },
+    {
+      "id": "back-single-arm-cable-pulldown",
+      "name": "单臂绳索下拉",
+      "muscle": "背",
+      "subRegion": "背阔肌孤立",
+      "secondaryMuscles": [
+        "二头"
+      ],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "vertical-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 90,
+      "technique": "单膝跪姿或坐姿对齐背阔肌纤维斜向走线，从顶峰拉伸位将手肘画弧压向同侧髋部，消除左右力量差。",
+      "recordingRule": "记录单侧标示负重（每侧完成目标次数）",
+      "aliases": [
+        "单手钢线下拉",
+        "跪姿单臂下拉",
+        "Single-Arm Cable Lat Pulldown"
+      ],
+      "setupSteps": [
+        "龙门架滑轮调至最高位装 D 型单柄，单膝跪姿或跨坐上斜凳",
+        "身体略微向滑轮侧倾斜，使绳索与工作侧大臂成一条直线",
+        "沉肩以手肘贴近躯干侧面向同侧胯骨压下，末端略做同侧微侧屈顶峰挤压"
+      ],
+      "commonMistakes": [
+        "手肘向外打开超过体侧，失去背阔肌纤维力线",
+        "借躯干猛烈侧弯甩重量，核心不稳"
+      ],
+      "unilateral": true,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "单侧精雕",
+        "新派热门"
+      ],
+      "alternativeIDs": [
+        "back-straight-arm-pulldown",
+        "back-neutral-close-lat-pulldown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1BDec6REDJ",
+      "status": "active"
+    },
+    {
+      "id": "back-hammer-lat-pulldown",
+      "name": "悍马机高位下拉",
+      "muscle": "背",
+      "subRegion": "背阔肌宽度",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "复合主项",
+      "movementPattern": "vertical-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "分动式挂片高位下拉，弧形力臂贴合肩胛骨自然收展轨迹，可双臂同步也可单侧精雕。",
+      "recordingRule": "记录两侧外加挂片合计重量",
+      "aliases": [
+        "挂片高位下拉",
+        "剪刀式下拉",
+        "悍马下拉",
+        "Hammer Strength Iso-Lateral Pulldown"
+      ],
+      "setupSteps": [
+        "调好座高与压腿垫，使双臂向上伸直时刚好感受背阔肌拉伸",
+        "沉肩挺胸，视线平视前方不要仰头",
+        "以手肘向下向躯干两侧牵引，底端停顿 1 秒挤压背阔肌与大圆肌"
+      ],
+      "commonMistakes": [
+        "下拉时上半身大幅后仰，把垂直拉做成划船",
+        "回放过快让挂片撞到底部缓冲垫"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "悍马机",
+        "分动轨迹",
+        "倒三角"
+      ],
+      "alternativeIDs": [
+        "back-pronated-wide-lat-pulldown",
+        "back-wide-pullup"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1NLpuzCEYd",
+      "status": "active"
+    },
+    {
+      "id": "back-bent-over-barbell-row",
+      "name": "俯身杠铃划船",
+      "muscle": "背",
+      "subRegion": "中背厚度",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "杠铃"
+      ],
+      "role": "复合主项",
+      "movementPattern": "horizontal-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 150,
+      "technique": "稳定髋铰链俯身约 45°，核心刚性锁住脊柱，贴着大腿将杠铃拉向下腹构建整体背部厚度。",
+      "recordingRule": "记录杠铃总重（含 20 kg 标杆）",
+      "aliases": [
+        "杠铃划船",
+        "俯身划船",
+        "Barbell Row"
+      ],
+      "setupSteps": [
+        "双脚与髋同宽，微屈膝屈髋俯身约 45°，脊柱全程保持中立不弓背",
+        "正握或反握杠铃略宽于肩，让杠铃自然垂于膝盖前方",
+        "沉肩以手肘向斜后上方带动，将杠铃沿大腿前侧拉向下腹并停顿 0.5 秒"
+      ],
+      "commonMistakes": [
+        "重量太大站得几乎直立，只用上斜方肌耸肩拽杠",
+        "腰背拱起圆背拉起，下背竖脊肌承受高受伤风险",
+        "每次都借大腿猛弹甩起杠铃"
+      ],
+      "unilateral": false,
+      "difficulty": "advanced",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "背部厚度王牌"
+      ],
+      "alternativeIDs": [
+        "back-t-bar-row",
+        "back-single-arm-dumbbell-row",
+        "back-hammer-dy-row"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1s3X8YaESd",
+      "status": "active"
+    },
+    {
+      "id": "back-single-arm-dumbbell-row",
+      "name": "单臂哑铃划船",
+      "muscle": "背",
+      "subRegion": "背阔肌下段",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "哑铃",
+        "平板凳"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "horizontal-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 90,
+      "technique": "三点支撑稳定核心，以钟摆弧线将哑铃向同侧胯骨方向后拉，充分拉长与挤压单侧背阔肌。",
+      "recordingRule": "哑铃记录单只重量（每侧完成目标次数）",
+      "aliases": [
+        "哑铃单手划船",
+        "撑凳划船",
+        "Single-Arm Dumbbell Row"
+      ],
+      "setupSteps": [
+        "同侧腿踩地微屈、对侧手撑稳平板凳或哑铃架，保持背部平直略高于水平",
+        "自然垂下持铃臂让肩胛骨微前引充分拉长背阔肌（切忌扭转骨盆）",
+        "以手肘贴近躯干画弧拉向同侧髋部，想象把哑铃放进后裤兜"
+      ],
+      "commonMistakes": [
+        "垂直向上往胸口硬提，变成二头肌与上斜方肌借力",
+        "拉起时大幅扭转上半身借旋转惯性甩哑铃"
+      ],
+      "unilateral": true,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "单侧划船",
+        "背阔厚度"
+      ],
+      "alternativeIDs": [
+        "back-hammer-dy-row",
+        "back-neutral-close-cable-row"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1kwiQBzEyZ",
+      "status": "active"
+    },
+    {
+      "id": "back-t-bar-row",
+      "name": "T 杆胸托划船",
+      "muscle": "背",
+      "subRegion": "中背厚度",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "固定器械",
+        "杠铃"
+      ],
+      "role": "复合主项",
+      "movementPattern": "horizontal-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "胸垫彻底解放下背压力，宽握攻上背中斜方、窄对握攻背阔中下段，专注大重量纯背部收缩。",
+      "recordingRule": "记录外加杠铃片总重量",
+      "aliases": [
+        "T杠划船",
+        "地雷管划船",
+        "胸托划船机",
+        "Chest-Supported T-Bar Row"
+      ],
+      "setupSteps": [
+        "俯卧胸托垫使胸骨上缘齐平垫顶，双脚稳踩踏板",
+        "宽握偏重中上背与后束，窄对握偏重背阔肌厚度",
+        "全程胸口不离开靠垫，先沉肩再拉肘向后夹紧肩胛骨，慢放至肩胛充分打开"
+      ],
+      "commonMistakes": [
+        "拉起时整个人顶胸离开胸垫借腰力后甩",
+        "耸肩拉手柄，脖子僵硬斜方肌上束代偿"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "零腰压",
+        "中背王牌",
+        "大重量友好"
+      ],
+      "alternativeIDs": [
+        "back-chest-supported-seal-row",
+        "back-bent-over-barbell-row"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1VKCFBhEoV",
+      "status": "active"
+    },
+    {
+      "id": "back-chest-supported-seal-row",
+      "name": "海豹划船（俯卧上斜凳划船）",
+      "muscle": "背",
+      "subRegion": "上背厚度",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "哑铃",
+        "上斜凳"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "horizontal-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 105,
+      "technique": "俯卧 30° 上斜凳彻底杜绝惯性借力，双臂微开肘向上背拉起，高效打磨中下斜方肌与菱形肌。",
+      "recordingRule": "哑铃记录单只重量",
+      "aliases": [
+        "俯卧哑铃划船",
+        "胸托哑铃划船",
+        "Seal Row"
+      ],
+      "setupSteps": [
+        "将可调凳设 30° 上斜，俯卧其上使胸口贴实、双脚撑地稳住身体",
+        "双手持铃自然垂下，肩胛骨放松下放感受上背拉伸",
+        "肘部外展约 45°–60° 向斜上方拉起，顶峰夹紧肩胛骨停顿 1 秒"
+      ],
+      "commonMistakes": [
+        "每次拉起胸口猛抬离凳面借惯性发力",
+        "只用手臂屈肘硬提，肩胛骨几乎没有向中间收拢"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "零借力",
+        "上背厚度",
+        "体态拮抗"
+      ],
+      "alternativeIDs": [
+        "back-t-bar-row",
+        "back-wide-elbow-cable-row"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1e44y117GC",
+      "status": "active"
+    },
+    {
+      "id": "back-hammer-dy-row",
+      "name": "悍马机 DY 划船",
+      "muscle": "背",
+      "subRegion": "背阔肌下段",
+      "secondaryMuscles": [
+        "二头"
+      ],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "复合主项",
+      "movementPattern": "horizontal-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "多里安·耶茨经典下斜反握划船轨迹，胸贴靠垫由前下向后上贴肘拉动，直击背阔肌下缘。",
+      "recordingRule": "记录两侧外加挂片合计重量",
+      "aliases": [
+        "低位悍马划船",
+        "DY划船",
+        "挂片反握划船",
+        "Hammer Strength DY Row"
+      ],
+      "setupSteps": [
+        "调整座高使胸口稳贴胸垫，手柄刚好在自然前伸高度",
+        "可双侧同拉或单手撑垫侧身单臂拉，手肘贴紧躯干向腰后拉动",
+        "顶峰挤压背阔下段 1 秒，离心慢放让手臂向前下方充分伸展"
+      ],
+      "commonMistakes": [
+        "为了上大重量身体离开胸垫大幅后仰",
+        "拉得太高耸肩，张力跑偏到上背斜方肌"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "悍马机",
+        "背阔下段",
+        "零腰压"
+      ],
+      "alternativeIDs": [
+        "back-neutral-close-cable-row",
+        "back-single-arm-dumbbell-row"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1SV1YzrEYZ",
+      "status": "active"
+    },
+    {
+      "id": "back-hammer-high-row",
+      "name": "悍马机高位划船",
+      "muscle": "背",
+      "subRegion": "上背厚度",
+      "secondaryMuscles": [
+        "二头",
+        "肩"
+      ],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "horizontal-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "自前上向后下的斜向拉轨，兼顾大圆肌、背阔肌上段与中斜方厚度，胸垫固定稳如泰山。",
+      "recordingRule": "记录两侧外加挂片合计重量",
+      "aliases": [
+        "高位悍马划船",
+        "上背划船机",
+        "Hammer Strength High Row"
+      ],
+      "setupSteps": [
+        "调好座高让大腿卡实、胸口稳贴靠垫，双手正握或对握上方手柄",
+        "沉肩先下拉肩胛，再将手肘沿 45° 斜向下后方拉向体侧",
+        "末端充分挤压上背，慢放至背阔与大圆肌完全拉长"
+      ],
+      "commonMistakes": [
+        "手肘拉过身体后方过多导致肩前探内旋",
+        "回放时被挂片猛拽向前导致耸肩"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "悍马机",
+        "大圆肌",
+        "上背宽度"
+      ],
+      "alternativeIDs": [
+        "back-pronated-cable-row",
+        "back-t-bar-row"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV13r421x7pZ",
+      "status": "active"
+    },
+    {
+      "id": "back-wide-elbow-cable-row",
+      "name": "坐姿开肘宽握划船",
+      "muscle": "背",
+      "subRegion": "上背厚度",
+      "secondaryMuscles": [
+        "肩",
+        "二头"
+      ],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "horizontal-pull",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 105,
+      "technique": "宽距正握、手肘打开约 60°–75° 拉向上胸，专攻中下斜方肌、菱形肌与肩后束，改善推多拉少的圆肩体态。",
+      "recordingRule": "按同一器械插片标示记录",
+      "aliases": [
+        "开肘划船",
+        "中下斜方划船",
+        "Wide-Grip Elbow-Out Cable Row"
+      ],
+      "setupSteps": [
+        "坐姿划船位装宽直杆或长双头绳，正握宽于肩 1.3 倍左右",
+        "脊柱直立核心收紧，大臂抬离体侧约 60°–75°（切忌耸肩）",
+        "水平向胸口上方后拉并强烈后缩肩胛骨，顶峰停顿 1 秒慢放"
+      ],
+      "commonMistakes": [
+        "重量太大变成身体向后倒着甩，完全没练到肩胛后缩",
+        "手肘垂回体侧变成普通窄距划船"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "肩胛后缩",
+        "拯救圆肩"
+      ],
+      "alternativeIDs": [
+        "back-pronated-cable-row",
+        "back-chest-supported-seal-row"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "二头",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1srj26UEYG",
+      "status": "active"
+    },
+    {
+      "id": "back-dumbbell-pullover",
+      "name": "仰卧哑铃直臂上拉",
+      "muscle": "背",
+      "subRegion": "背阔肌孤立",
+      "secondaryMuscles": [
+        "胸",
+        "三头"
+      ],
+      "equipment": [
+        "哑铃",
+        "平板凳"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "shoulder-extension",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "仰卧凳上微屈肘过头深拉背阔肌长位，呼气以肩伸发力拉回至胸口上方，同时强化前锯肌与胸廓伸展。",
+      "recordingRule": "记录单只哑铃重量",
+      "aliases": [
+        "哑铃仰卧拉举",
+        "直臂上拉",
+        "Dumbbell Pullover"
+      ],
+      "setupSteps": [
+        "仰卧平板凳或仅上背横靠凳面，双手交叠托住一只哑铃内侧片",
+        "收紧核心肋骨下压（防止下放时腰椎过度反弓）",
+        "手肘微屈固定，沿弧线向头后方缓慢下放至背阔肌深拉位，再以背阔发力拉回至额头/上胸上方"
+      ],
+      "commonMistakes": [
+        "拉回得太靠前到肚脐上方，重力臂消失背阔肌完全卸力",
+        "下放时肋骨严重外翻塌腰代偿肩关节活动度不足"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "背阔拉长位",
+        "经典孤立"
+      ],
+      "alternativeIDs": [
+        "back-straight-arm-pulldown",
+        "back-single-arm-cable-pulldown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "胸",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Umtm6XE2q",
+      "status": "active"
+    },
+    {
+      "id": "shoulder-standing-barbell-ohp",
+      "name": "站姿杠铃推举",
+      "muscle": "肩",
+      "subRegion": "前束与整体",
+      "secondaryMuscles": [
+        "三头",
+        "腹"
+      ],
+      "equipment": [
+        "杠铃"
+      ],
+      "role": "复合主项",
+      "movementPattern": "vertical-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 150,
+      "technique": "上肢垂直推力量标杆，夹臀收核心锁死骨盆，让杠铃紧贴面部垂直推过头顶并微探头穿过窗口。",
+      "recordingRule": "记录杠铃总重（含 20 kg 标杆）",
+      "aliases": [
+        "杠铃推肩",
+        "过头推举",
+        "军事推举",
+        "OHP",
+        "Overhead Press"
+      ],
+      "setupSteps": [
+        "略宽于肩正握杠铃出架，杠铃置于锁骨前侧，手肘略微向前指",
+        "吸气憋住核心气囊并夹紧臀部，杜绝腰椎过度反弓",
+        "头部微后让开通道，垂直向上推起，过头后顺势微探头使杠铃落于脊柱正上方"
+      ],
+      "commonMistakes": [
+        "挺肚子大幅后仰，把站姿推举变成站姿上斜卧推伤腰",
+        "手肘向后掉在杠铃后方，导致杠铃向前飘离重心"
+      ],
+      "unilateral": false,
+      "difficulty": "advanced",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "上肢力量主项",
+        "核心协同"
+      ],
+      "alternativeIDs": [
+        "shoulder-seated-dumbbell-press",
+        "shoulder-smith-seated-press",
+        "shoulder-machine-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩前束",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "肩中束",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1gT411Q7Cb",
+      "status": "active"
+    },
+    {
+      "id": "shoulder-machine-press",
+      "name": "坐姿器械推肩",
+      "muscle": "肩",
+      "subRegion": "前束与整体",
+      "secondaryMuscles": [
+        "三头"
+      ],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "复合主项",
+      "movementPattern": "vertical-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "固定轨迹坐姿推肩器（插片或悍马挂片），腰背贴垫稳定性拉满，专注三角肌前中束安全冲量。",
+      "recordingRule": "按同一器械标示或挂片合计记录",
+      "aliases": [
+        "器械推肩",
+        "悍马推肩",
+        "固定推肩器",
+        "Machine Shoulder Press"
+      ],
+      "setupSteps": [
+        "调整座高使手柄起始高度位于下巴至耳朵之间",
+        "尽量优先选择中立对握或略前倾握把（位于肩胛平面更护肩）",
+        "核心收紧背贴靠垫，平稳向上推至肘微屈，离心 2 秒慢放"
+      ],
+      "commonMistakes": [
+        "座椅调太低导致肩关节底部过度拉伸卡压",
+        "推到顶峰耸肩并把下背顶离靠垫"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定器械",
+        "新手友好",
+        "大重量安全"
+      ],
+      "alternativeIDs": [
+        "shoulder-seated-dumbbell-press",
+        "shoulder-smith-seated-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩前束",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "肩中束",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1b34y1G7rq",
+      "status": "active"
+    },
+    {
+      "id": "shoulder-arnold-press",
+      "name": "阿诺德哑铃推肩",
+      "muscle": "肩",
+      "subRegion": "前束与中束",
+      "secondaryMuscles": [
+        "三头"
+      ],
+      "equipment": [
+        "哑铃",
+        "上斜凳"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "vertical-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 105,
+      "technique": "从掌心朝脸的胸前起始位顺畅外旋推过头顶，同步照顾三角肌前束与中束，拉长肌肉张力时间。",
+      "recordingRule": "哑铃记录单只重量",
+      "aliases": [
+        "阿诺德推举",
+        "旋转推肩",
+        "Arnold Press"
+      ],
+      "setupSteps": [
+        "高靠背 75°–80° 坐稳，双手反握哑铃（掌心朝向自己）举于下巴前",
+        "边向两侧打开手肘边将手腕顺势外旋至掌心朝前",
+        "平稳推过头顶后原路逆向旋转回放至脸前，全程动作丝滑不断张力"
+      ],
+      "commonMistakes": [
+        "选了普通推肩的大重量导致旋转轨迹卡顿、手腕代偿",
+        "旋转过快直接把哑铃往外甩开"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "3D肩",
+        "经典变式"
+      ],
+      "alternativeIDs": [
+        "shoulder-seated-dumbbell-press",
+        "shoulder-machine-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩前束",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "肩中束",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV11s4y1Q7R6",
+      "status": "active"
+    },
+    {
+      "id": "shoulder-smith-seated-press",
+      "name": "史密斯坐姿推肩",
+      "muscle": "肩",
+      "subRegion": "前束与整体",
+      "secondaryMuscles": [
+        "三头"
+      ],
+      "equipment": [
+        "史密斯机",
+        "上斜凳"
+      ],
+      "role": "复合主项",
+      "movementPattern": "vertical-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 120,
+      "technique": "高靠背配合史密斯稳定轨道，下放至下巴/鼻尖高度后垂直推起，适合安全冲击高容量推肩。",
+      "recordingRule": "记录两侧外加杠铃片合计（不含杆重）",
+      "aliases": [
+        "史密斯推肩",
+        "史密斯推举",
+        "Smith Seated Shoulder Press"
+      ],
+      "setupSteps": [
+        "将可调凳调至约 75°–80° 对准史密斯架，确保杠铃自然下放恰好贴近鼻尖与下巴前",
+        "挂好安全限位，握距略宽于肩，小臂垂直于地面",
+        "可控下放至下巴高度即可平稳推起，切忌为碰锁骨而强行折肩"
+      ],
+      "commonMistakes": [
+        "凳子放太靠前导致杠铃离脸太远，必须顶腰才能推",
+        "采用颈后史密斯推举增加肩袖拉伤风险"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定轨迹",
+        "大重量友好"
+      ],
+      "alternativeIDs": [
+        "shoulder-machine-press",
+        "shoulder-seated-dumbbell-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩前束",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "肩中束",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "三头",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV161WqzSESo",
+      "status": "active"
+    },
+    {
+      "id": "shoulder-cable-y-raise",
+      "name": "龙门架 Y 字侧平举",
+      "muscle": "肩",
+      "subRegion": "中束",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "lateral-abduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "双侧低位绳索体前交叉抓握，沿肩胛平面斜向上拉开成 Y 字，底部拉长位与顶峰张力双在线。",
+      "recordingRule": "记录单侧插片标示重量",
+      "aliases": [
+        "Y字侧平举",
+        "交叉绳索侧平举",
+        "Cable Y-Raise"
+      ],
+      "setupSteps": [
+        "龙门架双侧滑轮调至膝盖至大腿中段高度，左右手交叉握住对侧绳头橡胶球（或 D 把）",
+        "后退一小步挺胸沉肩，起始位两手在身前自然交叉，中束已有张力",
+        "微屈肘沿身体斜前方约 30° 向上展开成 Y 字至略高于肩，离心慢放"
+      ],
+      "commonMistakes": [
+        "直接从正侧面硬甩，导致上斜方肌耸肩抢功",
+        "滑轮放得太高或太重导致后仰借力"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "中束新派王牌",
+        "小红书热门"
+      ],
+      "alternativeIDs": [
+        "shoulder-single-cable-lateral-raise",
+        "shoulder-dumbbell-lateral-raise"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩中束",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1mL411r7kh",
+      "status": "active"
+    },
+    {
+      "id": "shoulder-machine-lateral-raise",
+      "name": "固定器械侧平举",
+      "muscle": "肩",
+      "subRegion": "中束",
+      "secondaryMuscles": [],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "lateral-abduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "坐姿肘垫直接承重，彻底跳过手腕与前臂疲劳，能极致孤立地把三角肌中束练到力竭。",
+      "recordingRule": "按同一器械插片标示记录",
+      "aliases": [
+        "坐姿侧平举机",
+        "器械侧平举",
+        "Machine Lateral Raise"
+      ],
+      "setupSteps": [
+        "调整座高使肩关节旋转轴心正对器械转轴红点",
+        "沉肩胸背轻靠垫面，用大臂外侧与肘垫发力向外顶起（手只是轻扶）",
+        "抬至大臂接近水平停顿 1 秒，缓慢下放至即将触底即启动下一次"
+      ],
+      "commonMistakes": [
+        "座椅调太低，导致刚抬一半就开始严重耸肩",
+        "死攥把手借小臂猛甩，肘垫脱离大臂"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定器械",
+        "零前臂疲劳",
+        "南瓜肩"
+      ],
+      "alternativeIDs": [
+        "shoulder-dumbbell-lateral-raise",
+        "shoulder-single-cable-lateral-raise"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩中束",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV11qRpYEEYs",
+      "status": "active"
+    },
+    {
+      "id": "shoulder-bent-over-dumbbell-rear-fly",
+      "name": "俯身哑铃反向飞鸟",
+      "muscle": "肩",
+      "subRegion": "后束",
+      "secondaryMuscles": [
+        "背"
+      ],
+      "equipment": [
+        "哑铃"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "horizontal-abduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "俯身或趴卧上斜凳，轻重量大臂向斜后方约 45° 弧形展开，专注三角肌后束孤立收缩。",
+      "recordingRule": "哑铃记录单只重量",
+      "aliases": [
+        "俯身飞鸟",
+        "哑铃后束飞鸟",
+        "Bent-Over Rear Delt Fly"
+      ],
+      "setupSteps": [
+        "屈髋俯身至躯干接近水平（或胸口趴于 30° 上斜凳消除腰部负担）",
+        "双手轻握小重量哑铃自然垂下，微屈肘并将大臂保持约 45°–60° 外展角",
+        "想象用小指侧或手背向斜后方划弧，避免大幅夹紧肩胛骨"
+      ],
+      "commonMistakes": [
+        "重量太大借腰背上下起伏把哑铃甩上去",
+        "手臂向后夹得太猛，变成上背划船而非后束孤立"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "后束孤立",
+        "轻重量高控制"
+      ],
+      "alternativeIDs": [
+        "shoulder-reverse-pec-deck",
+        "shoulder-cable-cross-rear-fly"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩后束",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1US4y1C7fN",
+      "status": "active"
+    },
+    {
+      "id": "shoulder-cable-cross-rear-fly",
+      "name": "高位绳索交叉后束飞鸟",
+      "muscle": "肩",
+      "subRegion": "后束",
+      "secondaryMuscles": [
+        "背"
+      ],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "horizontal-abduction",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "高位滑轮体前交叉抓绳，沿斜下后方 45° 弧线展开，全程恒定阻力对齐后束肌纤维走向。",
+      "recordingRule": "记录单侧插片标示重量",
+      "aliases": [
+        "龙门架反向飞鸟",
+        "绳索交叉后束",
+        "Cable Cross Rear Delt Fly"
+      ],
+      "setupSteps": [
+        "双侧滑轮调至略高于肩，拆把手直接用左右手交叉抓握对侧绳头橡胶球",
+        "后退两步站稳沉肩，起始位两臂交叉在胸前上方",
+        "微屈肘沿斜下后方 45° 展开至大臂与肩面齐平，停顿 1 秒慢放"
+      ],
+      "commonMistakes": [
+        "拉动时不断伸肘变成三头下压借力",
+        "向后拉过头拼命夹背，斜方肌与菱形肌接管发力"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "后束王牌",
+        "恒定张力"
+      ],
+      "alternativeIDs": [
+        "shoulder-reverse-pec-deck",
+        "shoulder-standing-rope-face-pull"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "肩后束",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1ceD1BsEN8",
+      "status": "active"
+    },
+    {
+      "id": "shoulder-dumbbell-shrug",
+      "name": "哑铃耸肩",
+      "muscle": "肩",
+      "subRegion": "上斜方",
+      "secondaryMuscles": [
+        "背"
+      ],
+      "equipment": [
+        "哑铃"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "scapular-elevation",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 75,
+      "technique": "躯干极微前倾，以斜方肌上束垂直向上向耳后方向提拉肩胛，顶峰停顿 1–2 秒慢放不绕圈。",
+      "recordingRule": "哑铃记录单只重量",
+      "aliases": [
+        "斜方肌耸肩",
+        "提肩",
+        "Dumbbell Shrug"
+      ],
+      "setupSteps": [
+        "自然站立双脚与髋同宽，双手持哑铃置于大腿两侧略偏前",
+        "上身可极微前倾 5°–10° 贴合上斜方纤维走向，双臂完全伸直当钩子",
+        "垂直向上耸肩靠近双耳后侧，顶峰停顿 1–2 秒后缓慢下放到底"
+      ],
+      "commonMistakes": [
+        "大幅度前后画圈绕肩，对肩锁关节与肌腱毫无增益反增磨损",
+        "屈肘拉起或低头前伸探脖子借力"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "上斜方",
+        "肩颈厚度"
+      ],
+      "alternativeIDs": [
+        "shoulder-standing-rope-face-pull"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "背",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩后束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1dv411k7yd",
+      "status": "active"
+    },
+    {
+      "id": "triceps-overhead-rope-extension",
+      "name": "过顶绳索臂屈伸",
+      "muscle": "三头",
+      "subRegion": "长头拉伸",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-extension",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "背对龙门架肩屈过顶位彻底拉长三头长头，固定大臂沿斜前上方伸肘，增肌研究实证的长头增长利器。",
+      "recordingRule": "按同一器械插片标示记录",
+      "aliases": [
+        "颈后绳索臂屈伸",
+        "过头绳索伸展",
+        "Overhead Cable Triceps Extension"
+      ],
+      "setupSteps": [
+        "龙门架滑轮调至中低位或与髋同高（比最高位更好起杠），装双头绳",
+        "背对器械前跨成弓步，上身前倾约 30° 收紧核心肋骨下压",
+        "大臂贴近耳旁向前上方固定，深屈肘至前臂贴近二头后平稳伸直肘关节"
+      ],
+      "commonMistakes": [
+        "重量过大导致严重塌腰肋骨外翻，腰椎代偿明显",
+        "伸肘时手肘向两侧大肆外翻，肩部与背阔肌抢功",
+        "只做半程不放到底，错失三头长头最强拉长位刺激"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "长头王牌",
+        "小红书热门"
+      ],
+      "alternativeIDs": [
+        "triceps-seated-dumbbell-overhead",
+        "triceps-ez-bar-skull-crusher",
+        "triceps-rope-pushdown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "三头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1wm6dBFEd8",
+      "status": "active"
+    },
+    {
+      "id": "triceps-ez-bar-skull-crusher",
+      "name": "曲杆杠铃仰卧臂屈伸",
+      "muscle": "三头",
+      "subRegion": "长头与整体",
+      "secondaryMuscles": [],
+      "equipment": [
+        "曲杆杠铃",
+        "平板凳"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-extension",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 90,
+      "technique": "曲杆大幅减轻腕关节拧转压力，大臂微向头后倾斜约 15° 让行程顶部依然保持三头张力。",
+      "recordingRule": "记录两侧外加杠铃片合计或总重（保持一致）",
+      "aliases": [
+        "仰卧臂屈伸",
+        "碎颅者",
+        "W杆臂屈伸",
+        "EZ-Bar Skull Crusher"
+      ],
+      "setupSteps": [
+        "仰卧平板凳双脚踩稳，窄握曲杆内弯处举于胸上方并略向头后倾斜 15°",
+        "保持大臂稳定不动，可控屈肘将杠铃下放至额头上方或头顶后方",
+        "感受三头长头深拉后纯伸肘推回起始位，肘部不左右张开"
+      ],
+      "commonMistakes": [
+        "大臂跟着大幅前后摆动，把孤立臂屈伸做成了变相窄距卧推",
+        "选直杆导致手腕剧痛，或重量失控砸向额头"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "手臂维度王牌",
+        "小红书热门"
+      ],
+      "alternativeIDs": [
+        "triceps-dumbbell-skull-crusher",
+        "triceps-overhead-rope-extension"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "三头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1a1qAY8Ehm",
+      "status": "active"
+    },
+    {
+      "id": "triceps-dumbbell-skull-crusher",
+      "name": "对握哑铃仰卧臂屈伸",
+      "muscle": "三头",
+      "subRegion": "长头与整体",
+      "secondaryMuscles": [],
+      "equipment": [
+        "哑铃",
+        "平板凳"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-extension",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 90,
+      "technique": "双哑铃对握消除杠铃对双腕与肘部的强制束缚，可下放至双耳两侧获得更深拉伸且更护肘。",
+      "recordingRule": "哑铃记录单只重量",
+      "aliases": [
+        "哑铃仰卧臂屈伸",
+        "对握碎颅者",
+        "Dumbbell Skull Crusher"
+      ],
+      "setupSteps": [
+        "仰卧平凳，双手对握哑铃（掌心相对）举起并将大臂微向头后倾斜",
+        "锁死大臂角度，缓慢屈肘将哑铃落至双耳外侧与太阳穴旁",
+        "三头肌发力平稳伸直双肘，顶峰保持大臂后倾维持持续张力"
+      ],
+      "commonMistakes": [
+        "双肘向两侧大幅撇开，增加肘内侧韧带负担",
+        "回顶时把大臂拉到垂直胸口导致张力完全松懈"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "肘关节友好",
+        "凯圣王推荐"
+      ],
+      "alternativeIDs": [
+        "triceps-ez-bar-skull-crusher",
+        "triceps-overhead-rope-extension"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "三头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Cz421i79n",
+      "status": "active"
+    },
+    {
+      "id": "triceps-straight-bar-pushdown",
+      "name": "直杆绳索下压",
+      "muscle": "三头",
+      "subRegion": "外侧头与内侧头",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-extension",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "使用短直杆或 V 型压杆比软绳更稳定、可承载更大负重，高效轰炸三头外侧头打造马蹄形线条。",
+      "recordingRule": "按同一器械插片标示记录",
+      "aliases": [
+        "V把下压",
+        "直杆下压",
+        "Straight-Bar Triceps Pushdown"
+      ],
+      "setupSteps": [
+        "高位滑轮安装短直杆或 V 把，与肩同宽正握，手腕保持平直不折腕",
+        "躯干极微前倾，大臂紧贴体侧像钉子一样锁在腰侧",
+        "纯粹以伸肘向下压至大腿前侧，顶峰停顿 1 秒后缓慢回放至小臂略高于水平"
+      ],
+      "commonMistakes": [
+        "上放过高导致大臂跟着抬起，下压时借上半身往下压重量",
+        "手腕向上翻转卸力，前臂代偿明显"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "外侧头",
+        "大重量下压"
+      ],
+      "alternativeIDs": [
+        "triceps-rope-pushdown",
+        "triceps-reverse-grip-pushdown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "三头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1fjMyzZEt5",
+      "status": "active"
+    },
+    {
+      "id": "triceps-reverse-grip-pushdown",
+      "name": "反手单臂绳索下压",
+      "muscle": "三头",
+      "subRegion": "内侧头",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-extension",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 60,
+      "technique": "反握 D 型单柄无法借大重量硬压，精准强化三头内侧头与肘关节稳定度，极佳的收尾泵感动作。",
+      "recordingRule": "记录单侧标示负重（每侧完成目标次数）",
+      "aliases": [
+        "反握下压",
+        "单臂反手三头下压",
+        "Reverse-Grip Cable Pushdown"
+      ],
+      "setupSteps": [
+        "高位滑轮换装 D 型单柄，掌心朝上反握，侧身微斜让力线顺畅",
+        "沉肩固定工作侧大臂贴紧体侧，核心收紧",
+        "轻重量平稳伸肘向下压直，感受三头肌内侧深层灼烧感"
+      ],
+      "commonMistakes": [
+        "重量过重导致手腕拧转、大臂外翻借背阔肌硬拽",
+        "底端未充分伸肘就急着回放"
+      ],
+      "unilateral": true,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "内侧头",
+        "单侧精雕"
+      ],
+      "alternativeIDs": [
+        "triceps-single-cable-kickback",
+        "triceps-rope-pushdown"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "三头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV12L4y1j777",
+      "status": "active"
+    },
+    {
+      "id": "triceps-seated-dumbbell-overhead",
+      "name": "坐姿单只哑铃过顶臂屈伸",
+      "muscle": "三头",
+      "subRegion": "长头拉伸",
+      "secondaryMuscles": [],
+      "equipment": [
+        "哑铃",
+        "上斜凳"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-extension",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "双手托举单只哑铃置于颈后深拉长头，居家或龙门架排队时的绝佳过顶替代方案。",
+      "recordingRule": "记录所持单只哑铃总重量",
+      "aliases": [
+        "颈后哑铃臂屈伸",
+        "双手颈后臂屈伸",
+        "Seated Dumbbell Overhead Extension"
+      ],
+      "setupSteps": [
+        "坐于低靠背或高靠背凳面，核心收紧腰背贴稳防止塌腰",
+        "双手虎口合围托住单只哑铃内侧片举过头顶，双肘尽量向前内收",
+        "慢速屈肘将哑铃垂直下放至颈后深拉位，再平稳推起至接近伸直"
+      ],
+      "commonMistakes": [
+        "双肘向左右大幅外展，张力分散到肩膀且伤肘",
+        "腰部拱起离开靠垫代偿上举"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "长头拉伸",
+        "不占龙门架"
+      ],
+      "alternativeIDs": [
+        "triceps-overhead-rope-extension",
+        "triceps-dumbbell-skull-crusher"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "三头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1TUa9zwE5r",
+      "status": "active"
+    },
+    {
+      "id": "triceps-close-grip-bench-press",
+      "name": "窄距杠铃卧推",
+      "muscle": "三头",
+      "subRegion": "整体复合",
+      "secondaryMuscles": [
+        "胸",
+        "肩"
+      ],
+      "equipment": [
+        "杠铃",
+        "平板凳"
+      ],
+      "role": "复合主项",
+      "movementPattern": "horizontal-press",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 150,
+      "technique": "与肩同宽握距、大臂贴近体侧下放至胸骨下缘，三头肌能承受超高机械张力的复合大重量主项。",
+      "recordingRule": "记录杠铃总重（含 20 kg 标杆）",
+      "aliases": [
+        "窄距卧推",
+        "三头卧推",
+        "Close-Grip Bench Press"
+      ],
+      "setupSteps": [
+        "仰卧平板凳，握距与肩同宽即可（切忌过窄到双手挨在一起伤腕）",
+        "沉肩锁紧肩胛，出杠后将大臂贴近躯干两侧（约 15°–20°）垂直下放",
+        "杠铃轻触下胸沿线后发力伸肘垂直推起"
+      ],
+      "commonMistakes": [
+        "握距太窄仅一拳宽，导致手腕严重外翻承压剧痛",
+        "手肘向两侧张开做成了普通宽距卧推"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "三头大重量主项",
+        "复合推"
+      ],
+      "alternativeIDs": [
+        "triceps-ez-bar-skull-crusher",
+        "triceps-bench-dip"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "三头",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "胸",
+          "weight": 0.5,
+          "isDirect": false
+        },
+        {
+          "bucket": "肩前束",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1FR4y1a7WE",
+      "status": "active"
+    },
+    {
+      "id": "triceps-bench-dip",
+      "name": "凳上臂屈伸",
+      "muscle": "三头",
+      "subRegion": "整体复合",
+      "secondaryMuscles": [
+        "胸",
+        "肩"
+      ],
+      "equipment": [
+        "平板凳",
+        "徒手"
+      ],
+      "role": "复合辅助",
+      "movementPattern": "elbow-extension",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 75,
+      "technique": "双手反撑稳固凳沿、背贴凳边垂直上下，可控下放至大臂平行地面即推起，绝不耸肩压肩前囊。",
+      "recordingRule": "徒手记 0 kg（腿上放杠铃片记片重）",
+      "aliases": [
+        "板凳臂屈伸",
+        "居家三头撑",
+        "Bench Dips"
+      ],
+      "setupSteps": [
+        "双手略宽于髋撑于稳固平板凳边缘，手指朝前微外旋",
+        "主动挺胸沉肩，背部紧贴凳沿垂直向下移动，屈膝降低难度或伸腿增加难度",
+        "下放至手肘约 90°（切勿再深）后靠三头发力推起"
+      ],
+      "commonMistakes": [
+        "臀部离凳面太远且下放过深，肩关节极度前旋极易拉伤肩前囊",
+        "全程含胸耸肩缩脖子"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "徒手",
+        "零门槛",
+        "居家可练"
+      ],
+      "alternativeIDs": [
+        "triceps-rope-pushdown",
+        "triceps-close-grip-bench-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "三头",
+          "weight": 1.0,
+          "isDirect": true
+        },
+        {
+          "bucket": "胸",
+          "weight": 0.5,
+          "isDirect": false
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Ft4y197JS",
+      "status": "active"
+    },
+    {
+      "id": "biceps-incline-dumbbell-curl",
+      "name": "上斜哑铃弯举",
+      "muscle": "二头",
+      "subRegion": "长头拉伸",
+      "secondaryMuscles": [],
+      "equipment": [
+        "哑铃",
+        "上斜凳"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "45° 上斜凳让大臂自然落于躯干后方形成肩伸位，极致拉长肱二头肌长头，告别借力甩铃。",
+      "recordingRule": "哑铃记录单只重量",
+      "aliases": [
+        "上斜板弯举",
+        "肩伸位弯举",
+        "Incline Dumbbell Curl"
+      ],
+      "setupSteps": [
+        "将可调凳调至 45°–60°（肩柔韧性一般从 60° 开始），仰靠稳垫沉肩",
+        "双臂自然垂直垂于身体后侧，掌心朝前充分拉长二头长头",
+        "尽量固定手肘留在体侧后方完成弯举，离心 2 秒慢放至接近完全伸直"
+      ],
+      "commonMistakes": [
+        "刚一开始弯举就把手肘猛向前甩到胸前，长头拉伸优势瞬间清零",
+        "重量选太重导致肩膀前顶离开靠垫"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "长头王牌",
+        "拉长位增肌"
+      ],
+      "alternativeIDs": [
+        "biceps-bayesian-cable-curl",
+        "biceps-seated-dumbbell-curl"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "二头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Kz4y1m7Bo",
+      "status": "active"
+    },
+    {
+      "id": "biceps-ez-bar-curl",
+      "name": "曲杆杠铃弯举",
+      "muscle": "二头",
+      "subRegion": "整体厚度",
+      "secondaryMuscles": [],
+      "equipment": [
+        "曲杆杠铃"
+      ],
+      "role": "复合主项",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 90,
+      "technique": "二头肌经典渐进大重量主项，W 型曲杆顺应前臂自然外翻角，减少腕部与肘内侧压迫。",
+      "recordingRule": "记录两侧外加杠铃片合计或总重（保持一致）",
+      "aliases": [
+        "W杆弯举",
+        "杠铃弯举",
+        "EZ-Bar Curl"
+      ],
+      "setupSteps": [
+        "自然站立核心收紧，选择与肩同宽的曲杆外斜握位（偏短头）或窄斜握位（偏长头）",
+        "大臂紧贴身体两侧，沉肩不后仰",
+        "稳定弯举至二头顶峰收缩 1 秒，离心 2 秒慢放到接近伸直"
+      ],
+      "commonMistakes": [
+        "借下背大幅后仰甩起杠铃，腰酸比手臂还明显",
+        "手腕向内过度勾腕，把刺激转移到前臂屈肌"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "二头主项",
+        "腕友好"
+      ],
+      "alternativeIDs": [
+        "biceps-cable-straight-bar-curl",
+        "biceps-seated-dumbbell-curl"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "二头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV11G4y1b7AP",
+      "status": "active"
+    },
+    {
+      "id": "biceps-preacher-curl",
+      "name": "牧师凳弯举",
+      "muscle": "二头",
+      "subRegion": "短头与肌峰",
+      "secondaryMuscles": [],
+      "equipment": [
+        "牧师凳",
+        "曲杆杠铃",
+        "哑铃"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 90,
+      "technique": "斜垫锁死大臂彻底杜绝一切身体晃动，在起始底端给予二头肌极强机械张力，高效塑形肌峰。",
+      "recordingRule": "曲杆记片重/总重，哑铃记单只重量",
+      "aliases": [
+        "托臂弯举",
+        "斜托弯举",
+        "Preacher Curl"
+      ],
+      "setupSteps": [
+        "调好座高让腋窝稳贴牧师凳上缘，整个大臂后侧平铺贴实斜垫",
+        "保持手腕中立不勾腕，控制下放至手臂接近伸直（留约 10° 微屈不猛砸关节）",
+        "平滑向上卷起至前臂接近垂直地面即停顿挤压（不必砸到肩膀卸力）"
+      ],
+      "commonMistakes": [
+        "发力时手肘偷偷抬离斜垫向前滑借力",
+        "底部直接卸力猛砸锁死肘关节，极易拉伤远端二头肌腱",
+        "手腕死死向内勾折，前臂先力竭"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "零借力",
+        "肌峰王牌",
+        "小红书热门"
+      ],
+      "alternativeIDs": [
+        "biceps-hammer-machine-curl",
+        "biceps-concentration-curl"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "二头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1GN4y1Q75g",
+      "status": "active"
+    },
+    {
+      "id": "biceps-hammer-machine-curl",
+      "name": "悍马机托臂弯举",
+      "muscle": "二头",
+      "subRegion": "短头与肌峰",
+      "secondaryMuscles": [],
+      "equipment": [
+        "固定器械"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "器械凸轮提供全程平滑阻力曲线，连顶峰都有饱满张力，非常适合单人安全做递减组。",
+      "recordingRule": "按同一器械插片或挂片标示记录",
+      "aliases": [
+        "固定器械弯举",
+        "坐姿二头弯举机",
+        "Machine Preacher Curl"
+      ],
+      "setupSteps": [
+        "调节座椅高度使肘关节精准对准器械侧面的旋转轴心点",
+        "腋下轻贴垫顶、沉肩不耸肩，双手轻握手柄不死攥",
+        "平稳弯举至顶峰挤压 1 秒，离心 2 秒可控慢放至底端微屈"
+      ],
+      "commonMistakes": [
+        "座高不对导致肘关节与转轴错位，弯举时手臂在垫子上打滑",
+        "抬屁股借身体重量往下压杠杆"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "固定器械",
+        "悍马机",
+        "顶峰张力"
+      ],
+      "alternativeIDs": [
+        "biceps-preacher-curl",
+        "biceps-concentration-curl"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "二头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1He411971F",
+      "status": "active"
+    },
+    {
+      "id": "biceps-dumbbell-hammer-curl",
+      "name": "哑铃锤式弯举",
+      "muscle": "二头",
+      "subRegion": "肱肌与肱桡肌",
+      "secondaryMuscles": [],
+      "equipment": [
+        "哑铃"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "拳眼始终朝前上方对握弯举，强力厚实底层的肱肌与前臂肱桡肌，从正面看让手臂粗一圈。",
+      "recordingRule": "哑铃记录单只重量",
+      "aliases": [
+        "对握哑铃弯举",
+        "锤式弯举",
+        "Dumbbell Hammer Curl"
+      ],
+      "setupSteps": [
+        "站姿或坐姿挺胸沉肩，双手对握哑铃（大拇指朝前）垂于体侧",
+        "大臂贴近躯干固定不动，沿垂直轨道弯举至胸前高度",
+        "顶峰挤压 1 秒后慢放 2 秒，全程保持中立腕不旋腕"
+      ],
+      "commonMistakes": [
+        "上举时疯狂甩胯借惯性，肘部大幅向前滑移",
+        "手臂向胸口中线斜摆过大，分散肱桡肌直线张力"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "手臂正面宽度",
+        "肱肌"
+      ],
+      "alternativeIDs": [
+        "biceps-standing-rope-hammer-curl",
+        "biceps-seated-dumbbell-curl"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "二头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1iJ411U72E",
+      "status": "active"
+    },
+    {
+      "id": "biceps-cable-straight-bar-curl",
+      "name": "龙门架低位直杆弯举",
+      "muscle": "二头",
+      "subRegion": "整体厚度",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "龙门架斜向拉线让动作顶峰依然维持高阻力，完美弥补自由杠铃顶峰失重的短板。",
+      "recordingRule": "按同一器械插片标示记录",
+      "aliases": [
+        "绳索直杆弯举",
+        "钢线弯举",
+        "Cable Straight-Bar Curl"
+      ],
+      "setupSteps": [
+        "龙门架调至最低位装短直杆或曲杆，退后一小步让起始位绳索斜拉绷直",
+        "与肩同宽反握，沉肩收紧核心，大臂夹稳在体侧",
+        "稳定弯举至肩前高度顶峰收缩 1 秒，慢放到底不松懈张力"
+      ],
+      "commonMistakes": [
+        "离滑轮太近导致底部无张力，或退太远变成身体后仰拔河",
+        "肘部随着上举越抬越高，前束代偿"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "全程恒定张力",
+        "经典动作"
+      ],
+      "alternativeIDs": [
+        "biceps-ez-bar-curl",
+        "biceps-bayesian-cable-curl"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "二头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1AC4y1278s",
+      "status": "active"
+    },
+    {
+      "id": "biceps-bayesian-cable-curl",
+      "name": "单臂身后绳索弯举",
+      "muscle": "二头",
+      "subRegion": "长头拉伸",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 75,
+      "technique": "背对低位龙门架前跨一步，将大臂自然牵引到躯干后方，同时叠加「肩伸拉伸位 + 绳索恒定阻力」双 Buff。",
+      "recordingRule": "记录单侧标示负重（每侧完成目标次数）",
+      "aliases": [
+        "贝叶斯弯举",
+        "肩伸位单臂绳索弯举",
+        "Bayesian Cable Curl"
+      ],
+      "setupSteps": [
+        "滑轮调至手腕与大腿之间高度装 D 型单柄，背对龙门架前跨成稳固弓步",
+        "工作侧大臂自然向身后牵引呈肩伸位，躯干保持直立微前倾不旋转",
+        "锁死手肘留在身侧后方，平稳向前上方弯举并控制 2 秒慢放"
+      ],
+      "commonMistakes": [
+        "弯举时把肩膀往前拧转代偿，失去背后拉长张力",
+        "重量太大导致大臂直接被拉向前变成普通弯举"
+      ],
+      "unilateral": true,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "新派王牌",
+        "长头拉长位"
+      ],
+      "alternativeIDs": [
+        "biceps-incline-dumbbell-curl",
+        "biceps-cable-straight-bar-curl"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "二头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1et4y1u7EJ",
+      "status": "active"
+    },
+    {
+      "id": "biceps-concentration-curl",
+      "name": "坐姿集中弯举",
+      "muscle": "二头",
+      "subRegion": "短头与肌峰",
+      "secondaryMuscles": [],
+      "equipment": [
+        "哑铃",
+        "平板凳"
+      ],
+      "role": "单关节孤立",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 60,
+      "technique": "大臂后侧稳抵大腿内侧彻底锁死借力，配合顶峰充分旋后小指朝上，雕刻鲜明二头肌峰。",
+      "recordingRule": "哑铃记录单只重量（每侧完成目标次数）",
+      "aliases": [
+        "集中弯举",
+        "单臂托腿弯举",
+        "Concentration Curl"
+      ],
+      "setupSteps": [
+        "坐于凳沿双腿分开，上身微前倾，将工作侧大臂三头肌处稳靠在同侧大腿内侧",
+        "另一手撑在对侧膝盖稳定躯干，持铃臂自然下垂",
+        "纯粹屈肘向上弯举并在顶峰略微外旋小指挤压肌峰 1 秒，慢放还原"
+      ],
+      "commonMistakes": [
+        "用手肘尖硬顶膝盖而不是大臂后侧贴腿，造成杠杆滑动",
+        "拉起时把肩膀往上耸借上身甩动"
+      ],
+      "unilateral": true,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "自由重量",
+        "肌峰精雕",
+        "零借力"
+      ],
+      "alternativeIDs": [
+        "biceps-preacher-curl",
+        "biceps-hammer-machine-curl"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "二头",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Qg4y1272p",
+      "status": "active"
+    },
+    {
+      "id": "abs-kneeling-cable-crunch",
+      "name": "跪姿绳索卷腹",
+      "muscle": "腹",
+      "subRegion": "上腹负重",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "核心控制",
+      "movementPattern": "trunk-flexion",
+      "loadMode": "external",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 75,
+      "technique": "腹肌可量化渐进负重的头号动作，锁定髋关节不动，纯粹像虾米一样卷曲胸椎把肋骨压向骨盆。",
+      "recordingRule": "按同一器械插片标示记录",
+      "aliases": [
+        "龙门架卷腹",
+        "绳索卷腹",
+        "跪姿祈祷卷腹",
+        "Kneeling Cable Crunch"
+      ],
+      "setupSteps": [
+        "高位滑轮装双头绳，垫上护膝垫跪于器械前约一步距离",
+        "双手握紧绳头固定在太阳穴或耳旁（手只当挂钩，全程手臂不动）",
+        "固定臀部与大腿垂直地面，吐气收腹卷曲上背使手肘朝大腿/骨盆方向卷下"
+      ],
+      "commonMistakes": [
+        "臀部向后坐成「磕头鞠躬」，全靠髋屈肌上下晃动而腹直肌毫无感觉",
+        "用手臂和背阔肌拼命往下拉绳子"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "可渐进负重",
+        "腹块立体",
+        "小红书热门"
+      ],
+      "alternativeIDs": [
+        "abs-knee-reach-crunch",
+        "abs-ab-wheel-rollout"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1ffUcYwE78",
+      "status": "active"
+    },
+    {
+      "id": "abs-hanging-leg-raise",
+      "name": "悬垂举腿",
+      "muscle": "腹",
+      "subRegion": "下腹",
+      "secondaryMuscles": [],
+      "equipment": [
+        "单杠",
+        "徒手"
+      ],
+      "role": "核心控制",
+      "movementPattern": "reverse-flexion",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 75,
+      "technique": "下腹终极动作，核心要诀不是把腿甩高，而是主动卷起骨盆让尾骨朝前上方翻转，进阶可用直腿、入门可屈膝。",
+      "recordingRule": "徒手动作外加重量记 0 kg",
+      "aliases": [
+        "单杠举腿",
+        "悬垂屈膝举腿",
+        "吊杠举腿",
+        "Hanging Leg Raise"
+      ],
+      "setupSteps": [
+        "双手正握单杠（可用助力带避免小臂先掉），微沉肩稳住躯干停止晃动",
+        "先微收腹做骨盆后倾，吐气将双膝或双腿向上卷起同时让臀部向前上方翻卷",
+        "顶端停顿 0.5 秒后慢速控制下放，绝不荡秋千借惯性"
+      ],
+      "commonMistakes": [
+        "身体像钟摆一样前后大晃，全靠惯性甩腿",
+        "只抬大腿而骨盆纹丝不动，练完只有大腿根髂腰肌酸胀"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "自重王牌",
+        "下腹必练",
+        "B站热门"
+      ],
+      "alternativeIDs": [
+        "abs-supine-leg-raise",
+        "abs-seated-v-crunch"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Uo4y1t7S6",
+      "status": "active"
+    },
+    {
+      "id": "abs-ab-wheel-rollout",
+      "name": "跪姿健腹轮",
+      "muscle": "腹",
+      "subRegion": "核心抗伸展",
+      "secondaryMuscles": [
+        "背",
+        "肩"
+      ],
+      "equipment": [
+        "健腹轮",
+        "徒手"
+      ],
+      "role": "核心控制",
+      "movementPattern": "anti-extension",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 90,
+      "technique": "全程保持骨盆后倾、夹臀微含胸，只推出到核心能锁死腰椎不塌陷的极限，再靠收腹拉回。",
+      "recordingRule": "徒手动作外加重量记 0 kg",
+      "aliases": [
+        "健腹轮",
+        "腹肌轮",
+        "Ab Wheel Rollout"
+      ],
+      "setupSteps": [
+        "双膝跪在软垫上，双手直臂握紧健腹轮置于肩正下方",
+        "出发前先主动夹紧臀部、骨盆后倾、肋骨下压做出「微拱猫背」预紧姿态",
+        "保持髋部同步向前平推至核心可控最远点，再由腹肌与背阔发力拉回（臀部不向后坐到底）"
+      ],
+      "commonMistakes": [
+        "推出去时严重塌腰成香蕉状，腰椎瞬间承压剧痛",
+        "只伸手臂屁股撅在原地不动，或拉回时整个人坐到脚跟彻底卸力"
+      ],
+      "unilateral": false,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "抗伸展王牌",
+        "全腹深层",
+        "小红书热门"
+      ],
+      "alternativeIDs": [
+        "abs-kneeling-cable-crunch",
+        "abs-pallof-press"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1Q4411y7iG",
+      "status": "active"
+    },
+    {
+      "id": "abs-pallof-press",
+      "name": "龙门架帕洛夫推举",
+      "muscle": "腹",
+      "subRegion": "核心抗旋转",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "核心控制",
+      "movementPattern": "anti-rotation",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 60,
+      "technique": "侧对龙门架将绳柄自胸前匀速推出并静止对抗侧面拉力 2 秒，练出真正稳如铁柱的抗旋转深层核心。",
+      "recordingRule": "记录单侧插片标示重量（每侧完成目标次数）",
+      "aliases": [
+        "帕洛夫推",
+        "抗旋推举",
+        "Pallof Press"
+      ],
+      "setupSteps": [
+        "龙门架滑轮调至胸骨高度装 D 型单柄，侧对器械跨出两步使绳索产生侧向拉力",
+        "双脚略宽于肩微屈膝，双手交叠握柄紧贴胸口中线，沉肩收紧核心",
+        "吐气将双手沿正前方笔直推出，顶峰停顿 2–3 秒死死抵抗身体被拉转，再慢收回"
+      ],
+      "commonMistakes": [
+        "推出去时肩膀与骨盆跟着绳索歪向器械一侧，失去抗旋意义",
+        "推完立刻收回不停顿，或肋骨外翻塌腰"
+      ],
+      "unilateral": true,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "深层核心",
+        "护腰抗旋"
+      ],
+      "alternativeIDs": [
+        "abs-cable-woodchopper",
+        "abs-side-plank"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1syutzbEkn",
+      "status": "active"
+    },
+    {
+      "id": "abs-cable-woodchopper",
+      "name": "龙门架绳索伐木",
+      "muscle": "腹",
+      "subRegion": "侧腹旋转",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架绳索"
+      ],
+      "role": "核心控制",
+      "movementPattern": "trunk-rotation",
+      "loadMode": "external",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 60,
+      "technique": "双臂保持相对伸直，由胸椎与腹内外斜肌主导旋转发力而非手臂硬拉，打造利落侧腹线条与爆发转体。",
+      "recordingRule": "记录单侧插片标示重量（每侧完成目标次数）",
+      "aliases": [
+        "绳索转体",
+        "龙门架伐木式",
+        "Cable Woodchopper"
+      ],
+      "setupSteps": [
+        "滑轮调至与肩同高或略高于肩装 D 型单柄，侧对器械站立双脚略宽于肩",
+        "双手合握把手，远侧腿微转脚尖释放髋膝压力，手臂接近伸直锁定",
+        "吐气收紧腹斜肌带动整个上身旋转斜向下劈，控制离心缓慢还原不甩绳"
+      ],
+      "commonMistakes": [
+        "纯靠双臂左右猛拽而胸腔几乎不转，练成了手臂甩绳",
+        "双脚钉死地板强行拧膝盖和腰椎"
+      ],
+      "unilateral": true,
+      "difficulty": "intermediate",
+      "warmupForMuscles": [],
+      "tags": [
+        "龙门架",
+        "腹斜肌",
+        "旋转力量"
+      ],
+      "alternativeIDs": [
+        "abs-pallof-press",
+        "abs-alternating-heel-touch"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1EHM2zPECm",
+      "status": "active"
+    },
+    {
+      "id": "abs-side-plank",
+      "name": "侧平板支撑",
+      "muscle": "腹",
+      "subRegion": "核心抗侧屈",
+      "secondaryMuscles": [
+        "肩"
+      ],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "核心控制",
+      "movementPattern": "anti-lateral-flexion",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 5,
+      "defaultRestSeconds": 60,
+      "technique": "前臂垂直撑地、顶髋使头肩髋踝成一条笔直线，专注侧腹腹斜肌与腰方肌静态抗侧屈耐力。",
+      "recordingRule": "徒手记 0 kg，次数栏可记单侧坚持秒数（如 30–45）",
+      "aliases": [
+        "侧桥",
+        "侧腹支撑",
+        "Side Plank"
+      ],
+      "setupSteps": [
+        "侧卧垫面，下侧手肘精准位于肩膀正下方，前臂压实地面",
+        "双脚上下叠放（或前后交错降低难度），顶起髋部使身体成一条刚性直线",
+        "保持自然呼吸不憋气，沉肩远离耳朵，左右两侧对称完成"
+      ],
+      "commonMistakes": [
+        "髋部越撑越往下掉，脊柱侧弯压迫下背",
+        "身体向前翻倒或下侧耸肩顶到耳朵边"
+      ],
+      "unilateral": true,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "徒手",
+        "侧腹耐力",
+        "腰椎保护"
+      ],
+      "alternativeIDs": [
+        "abs-pallof-press",
+        "abs-alternating-heel-touch"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.bilibili.com/video/BV1eF3tzjEMk",
+      "status": "active"
+    },
+    {
+      "id": "warmup-band-dislocate",
+      "name": "弹力带绕肩过顶",
+      "muscle": "热身",
+      "subRegion": "胸热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "弹力带"
+      ],
+      "role": "练前热身",
+      "movementPattern": "shoulder-mobility",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "宽握轻弹力带直臂从大腿前经头顶平滑绕至身后，动态打开胸大肌前链与盂肱关节活动度。",
+      "recordingRule": "热身激活 1–2 组 × 12–15 次，微热不力竭",
+      "aliases": [
+        "弹力带绕肩",
+        "木棍绕肩",
+        "开肩热身",
+        "Band Shoulder Dislocates",
+        "Pass Through"
+      ],
+      "setupSteps": [
+        "双手宽握轻阻力弹力带（或 PVC 杆），双臂伸直放于大腿前侧",
+        "收紧核心肋骨下压，切勿在过顶时挺肚子塌腰代偿",
+        "匀速直臂划大圆经头顶绕至臀后，再原路绕回，过程如卡顿则放宽握距"
+      ],
+      "commonMistakes": [
+        "握距太窄导致过顶时猛弯手肘或强行耸肩硬掰",
+        "过头瞬间大幅挺腰肋骨外翻，变成腰椎伸展而非肩胸打开"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "胸",
+        "肩"
+      ],
+      "tags": [
+        "练胸热身",
+        "练肩热身",
+        "动态打开"
+      ],
+      "alternativeIDs": [
+        "warmup-doorframe-pec-dynamic",
+        "warmup-wall-angels"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1eg4y1y7RP",
+      "status": "active"
+    },
+    {
+      "id": "warmup-doorframe-pec-dynamic",
+      "name": "扶架胸大肌动态拉伸",
+      "muscle": "热身",
+      "subRegion": "胸热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "龙门架",
+        "徒手"
+      ],
+      "role": "练前热身",
+      "movementPattern": "pec-mobility",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "小臂贴立柱屈肘 90° 动态微转体，温和唤醒胸大肌与胸小肌伸展弹性，避免久坐含胸影响卧推起桥。",
+      "recordingRule": "每侧动态往返 10–12 次（非长时间静态死拉）",
+      "aliases": [
+        "胸肌动态拉伸",
+        "门框开胸",
+        "扶架开胸",
+        "Dynamic Pec Stretch"
+      ],
+      "setupSteps": [
+        "站于深蹲架或龙门架立柱旁，工作侧大臂抬至与肩平齐、屈肘 90° 贴实立柱",
+        "同侧脚前跨小半步，沉肩收核心，将胸腔缓慢向对侧旋转直至胸前温和牵拉",
+        "停顿 1–2 秒即缓回，动态往返 10–12 次并可微调肘高照顾上下胸纤维"
+      ],
+      "commonMistakes": [
+        "练前做超过 60 秒的静态强力死拉，反而暂时降低卧推爆发力",
+        "肩膀向前顶出产生肩前刺痛，应沉肩后缩感受胸肌而非肩窝"
+      ],
+      "unilateral": true,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "胸"
+      ],
+      "tags": [
+        "练胸热身",
+        "改善含胸",
+        "零器械"
+      ],
+      "alternativeIDs": [
+        "warmup-band-dislocate",
+        "warmup-open-book-thoracic"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1Dx4y1h7rN",
+      "status": "active"
+    },
+    {
+      "id": "warmup-open-book-thoracic",
+      "name": "侧卧开书式胸椎旋转",
+      "muscle": "热身",
+      "subRegion": "胸热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "练前热身",
+      "movementPattern": "thoracic-rotation",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "侧卧锁死骨盆与双膝，以呼气带动上侧手臂像翻书般向后打开，高效解锁僵硬胸椎。",
+      "recordingRule": "每侧慢速可控完成 8–10 次",
+      "aliases": [
+        "开书式",
+        "胸椎翻书旋转",
+        "Open Book Thoracic Rotation"
+      ],
+      "setupSteps": [
+        "侧卧于垫面，双髋与双膝屈曲成 90° 叠放贴地（上方膝盖绝不抬离）",
+        "双臂在胸前伸直合掌，吸气准备",
+        "吐气时上方手臂沿大弧线向身后打开旋转胸椎，视线跟随指尖，停顿 2 秒缓回"
+      ],
+      "commonMistakes": [
+        "为了手贴地把上方膝盖掀离地面，变成扭腰椎而非旋转胸椎",
+        "甩臂过快缺乏呼吸配合"
+      ],
+      "unilateral": true,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "胸",
+        "背"
+      ],
+      "tags": [
+        "练胸热身",
+        "练背热身",
+        "胸椎灵活度"
+      ],
+      "alternativeIDs": [
+        "warmup-quadruped-thread-needle",
+        "warmup-cat-cow-spine"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1UihXz4Eec",
+      "status": "active"
+    },
+    {
+      "id": "warmup-scapular-pushup",
+      "name": "肩胛骨俯卧撑",
+      "muscle": "热身",
+      "subRegion": "胸热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "练前热身",
+      "movementPattern": "scapular-protraction",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "直臂平板支撑位，手臂全程不弯曲，纯粹做肩胛骨向脊柱夹拢与向前推满前锯肌的滑动激活。",
+      "recordingRule": "热身激活 1–2 组 × 12–15 次",
+      "aliases": [
+        "前锯肌俯卧撑",
+        "肩胛滑动激活",
+        "Scapular Push-up"
+      ],
+      "setupSteps": [
+        "双臂伸直呈高平板支撑（新手可跪姿扶凳降低负荷），核心收紧不塌腰",
+        "锁定肘关节不弯曲，缓慢下沉胸口让双侧肩胛骨向脊柱中间靠拢",
+        "随后主动把地面推离身体、将上背微微顶满激活前锯肌，往返可控完成"
+      ],
+      "commonMistakes": [
+        "动作中悄悄弯曲手肘做成半程普通俯卧撑",
+        "低头耸肩或塌腰撅臀，把肩胛运动变成腰椎上下晃"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "胸",
+        "肩"
+      ],
+      "tags": [
+        "练胸热身",
+        "前锯肌激活",
+        "肩胛稳定"
+      ],
+      "alternativeIDs": [
+        "warmup-band-chest-activation",
+        "warmup-band-dislocate"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1rb4y1K78X",
+      "status": "active"
+    },
+    {
+      "id": "warmup-band-chest-activation",
+      "name": "弹力带水平推胸激活",
+      "muscle": "热身",
+      "subRegion": "胸热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "弹力带"
+      ],
+      "role": "练前热身",
+      "movementPattern": "horizontal-press",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "轻弹力带绕背后做水平推夹，在正式碰大重量杠铃前先建立清晰胸肌神经募集与局部充血。",
+      "recordingRule": "热身激活 1–2 组 × 15 次，专注胸肌顶峰挤压",
+      "aliases": [
+        "弹力带推胸热身",
+        "练胸前激活",
+        "Band Chest Press Activation"
+      ],
+      "setupSteps": [
+        "将轻弹力带绕过上背穿过腋下，双手抓稳两端呈站姿弓步",
+        "沉肩挺胸，大臂相对躯干呈约 45°",
+        "吐气向前上方微微向中线推拢挤压胸肌 1 秒，缓慢还原"
+      ],
+      "commonMistakes": [
+        "弹力带过紧变成提前力竭消耗正式组体能",
+        "耸肩前探导致肩膀先累"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "胸",
+        "三头"
+      ],
+      "tags": [
+        "练胸热身",
+        "神经唤醒",
+        "ALEX推荐"
+      ],
+      "alternativeIDs": [
+        "warmup-scapular-pushup",
+        "warmup-band-dislocate"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1KndFYREYc",
+      "status": "active"
+    },
+    {
+      "id": "warmup-band-pull-apart",
+      "name": "弹力带水平拉开",
+      "muscle": "热身",
+      "subRegion": "背热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "弹力带"
+      ],
+      "role": "练前热身",
+      "movementPattern": "horizontal-abduction",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "直臂水平向两侧拉开轻弹力带，同步激活菱形肌、中下斜方肌与肩后束，推日与拉日都百搭。",
+      "recordingRule": "热身激活 2 组 × 15 次，顶峰停顿 1 秒",
+      "aliases": [
+        "弹力带拉背",
+        "弹力带水平撕拉",
+        "Band Pull-Aparts"
+      ],
+      "setupSteps": [
+        "双手略宽于肩正握或反握轻弹力带平举于胸前，手臂伸直微屈肘",
+        "主动沉肩远离耳朵，核心收紧不挺腰",
+        "水平向两侧匀速拉开直至弹力带轻触胸口，挤压双侧肩胛骨停顿 1 秒慢回"
+      ],
+      "commonMistakes": [
+        "耸肩借上斜方发力，或大幅挺肚子反弓下背",
+        "回放时任由弹力带瞬间弹回"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "背",
+        "肩",
+        "胸"
+      ],
+      "tags": [
+        "练背热身",
+        "上背唤醒",
+        "百搭神动作"
+      ],
+      "alternativeIDs": [
+        "warmup-band-face-pull-activation",
+        "warmup-ytwl-activation"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1m8gDzcEPz",
+      "status": "active"
+    },
+    {
+      "id": "warmup-cat-cow-spine",
+      "name": "猫牛式脊柱灵活",
+      "muscle": "热身",
+      "subRegion": "背热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "练前热身",
+      "movementPattern": "spinal-mobility",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "四点跪姿配合呼吸逐节屈伸胸腰椎，润滑脊柱关节并唤醒骨盆与核心的中立感知。",
+      "recordingRule": "慢速可控往返 10–12 个呼吸循环",
+      "aliases": [
+        "猫牛式",
+        "猫式伸展",
+        "脊柱波浪热身",
+        "Cat-Cow Stretch"
+      ],
+      "setupSteps": [
+        "四点跪姿双手位于肩正下方、双膝位于髋正下方，脊柱平直",
+        "呼气时尾骨内卷、推地拱背像受惊的猫一样逐节撑满上背",
+        "吸气时温和沉腹提胸目视前下方，注意控制腰椎不要暴力塌陷"
+      ],
+      "commonMistakes": [
+        "动作过快甩头塌腰，完全没有逐节控制胸椎活动",
+        "耸肩缩脖子导致肩颈紧张"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "背",
+        "腹"
+      ],
+      "tags": [
+        "练背热身",
+        "脊柱润滑",
+        "零器械"
+      ],
+      "alternativeIDs": [
+        "warmup-quadruped-thread-needle",
+        "warmup-open-book-thoracic"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1mE411B7YS",
+      "status": "active"
+    },
+    {
+      "id": "warmup-quadruped-thread-needle",
+      "name": "四点跪姿穿针胸椎旋转",
+      "muscle": "热身",
+      "subRegion": "背热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "练前热身",
+      "movementPattern": "thoracic-rotation",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "四点跪姿一手穿过腋下贴地拉伸上背，再顺势向上展开指天，双向解锁胸椎旋转与背阔伸展。",
+      "recordingRule": "每侧慢速完成 8–10 次",
+      "aliases": [
+        "跪姿穿针",
+        "穿针引线",
+        "胸椎旋转热身",
+        "Thread the Needle"
+      ],
+      "setupSteps": [
+        "四点跪姿稳住骨盆居中，切勿左右大幅偏移臀部",
+        "呼气将工作侧手臂从支撑臂下方穿过滑向远侧，肩背温和贴近地面拉伸上背",
+        "吸气顺势拔出并向天花板打开手臂旋转胸椎，视线随手掌移动"
+      ],
+      "commonMistakes": [
+        "臀部跟着左右歪斜，用髋关节代偿胸椎旋转",
+        "支撑侧手臂耸肩塌陷"
+      ],
+      "unilateral": true,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "背",
+        "胸"
+      ],
+      "tags": [
+        "练背热身",
+        "胸椎旋转",
+        "小红书热门"
+      ],
+      "alternativeIDs": [
+        "warmup-open-book-thoracic",
+        "warmup-cat-cow-spine"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1hadcYKEvV",
+      "status": "active"
+    },
+    {
+      "id": "warmup-dead-hang-scap-pull",
+      "name": "单杠悬挂肩胛下拉",
+      "muscle": "热身",
+      "subRegion": "背热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "单杠",
+        "徒手"
+      ],
+      "role": "练前热身",
+      "movementPattern": "scapular-depression",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "直臂悬垂单杠，手肘不弯曲，纯粹做肩胛骨主动下沉与可控上提，练背找发力感的终极开关。",
+      "recordingRule": "热身激活 1–2 组 × 10–12 次（顶峰停顿 1 秒）",
+      "aliases": [
+        "肩胛引体",
+        "悬垂沉肩",
+        "Scapular Pull-up"
+      ],
+      "setupSteps": [
+        "略宽于肩正握单杠自然悬垂，双脚微离地（或用高位下拉机轻重量替代）",
+        "保持双臂完全伸直，主动下沉肩胛骨将身体微微向上拔起、打开胸口",
+        "顶峰感受下斜方肌与背阔肌启动 1 秒，再缓慢放松肩胛回到自然悬垂"
+      ],
+      "commonMistakes": [
+        "悄悄屈肘拉起，变成半程引体向上",
+        "下放时猛地一松彻底失控拉扯肩关节"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "背"
+      ],
+      "tags": [
+        "练背热身",
+        "告别手臂代偿",
+        "沉肩开关"
+      ],
+      "alternativeIDs": [
+        "warmup-band-straight-arm-lat",
+        "warmup-band-pull-apart"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1x54y127H4",
+      "status": "active"
+    },
+    {
+      "id": "warmup-band-straight-arm-lat",
+      "name": "弹力带直臂背阔激活",
+      "muscle": "热身",
+      "subRegion": "背热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "弹力带"
+      ],
+      "role": "练前热身",
+      "movementPattern": "shoulder-extension",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "将轻弹力带挂于高处做直臂下压，正式开拉前 1 分钟把背阔肌从「哑巴肌肉」彻底唤醒。",
+      "recordingRule": "热身激活 1–2 组 × 15 次",
+      "aliases": [
+        "弹力带直臂下拉",
+        "背阔肌唤醒",
+        "Band Straight-Arm Pulldown"
+      ],
+      "setupSteps": [
+        "将轻弹力带套在单杠或龙门架高杆上，退后两步微屈髋俯身约 30°",
+        "沉肩微屈肘锁死手臂角度，核心绷紧稳定脊柱",
+        "用腋下背阔肌发力将弹力带压向大腿两侧，顶峰停顿 1 秒感受背部发紧"
+      ],
+      "commonMistakes": [
+        "靠弯肘伸肘变成三头热身",
+        "俯身晃腰借惯性压下"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "背"
+      ],
+      "tags": [
+        "练背热身",
+        "背阔肌唤醒"
+      ],
+      "alternativeIDs": [
+        "warmup-dead-hang-scap-pull",
+        "warmup-band-pull-apart"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1bT411L7t4",
+      "status": "active"
+    },
+    {
+      "id": "warmup-band-external-rotation",
+      "name": "弹力带贴体肩外旋",
+      "muscle": "热身",
+      "subRegion": "肩与肩袖热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "弹力带"
+      ],
+      "role": "练前热身",
+      "movementPattern": "external-rotation",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "肘部贴紧体侧呈 90° 做水平肩外旋，精准激活冈下肌与小圆肌，保护卧推与推肩时的肩关节安全。",
+      "recordingRule": "每侧轻阻力 1–2 组 × 15 次，慢控不甩动",
+      "aliases": [
+        "肩袖外旋",
+        "弹力带肩外旋",
+        "Band Shoulder External Rotation"
+      ],
+      "setupSteps": [
+        "将轻弹力带一端系在齐肘高度的立柱上，侧对立柱站稳",
+        "外侧手臂屈肘 90° 并把大臂牢牢贴紧体侧（可夹卷毛巾防离开）",
+        "以大臂为旋转轴，将小臂平稳向外水平旋转打开，顶峰停顿 1 秒慢回"
+      ],
+      "commonMistakes": [
+        "阻力太重导致手肘离开体侧，变成后拉划船代偿",
+        "手腕向外硬甩、身体跟着扭转"
+      ],
+      "unilateral": true,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "肩",
+        "胸"
+      ],
+      "tags": [
+        "肩袖保护",
+        "预防肩撞击",
+        "推练必做"
+      ],
+      "alternativeIDs": [
+        "warmup-scarecrow-rotation",
+        "warmup-band-face-pull-activation"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1NxBAB2ERM",
+      "status": "active"
+    },
+    {
+      "id": "warmup-scarecrow-rotation",
+      "name": "90° 招财猫肩外旋",
+      "muscle": "热身",
+      "subRegion": "肩与肩袖热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "弹力带",
+        "小哑铃"
+      ],
+      "role": "练前热身",
+      "movementPattern": "external-rotation",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "大臂外展 90° 保持平行地面，以肩为轴将小臂向上翻至「投降」位，在推举真实角度直接激活深层肩袖。",
+      "recordingRule": "徒手或 1–2 kg 极轻负重 1–2 组 × 12–15 次",
+      "aliases": [
+        "招财猫",
+        "稻草人肩外旋",
+        "高位肩外旋",
+        "Scarecrow External Rotation"
+      ],
+      "setupSteps": [
+        "自然站立挺胸收腹，双大臂抬至与地面平行（或略前收 20° 贴合肩胛平面），屈肘 90°",
+        "保持肘部高度绝对固定不下坠，以大臂为轴将小臂向上旋转至接近垂直地面",
+        "顶峰停顿 1 秒感受肩后深层发热，再缓慢下翻至水平位"
+      ],
+      "commonMistakes": [
+        "使用过重哑铃（超过 2.5 kg），反而让三角肌与斜方肌压垮肩袖",
+        "旋转时手肘不断下掉，或挺腰肋骨外翻假装翻到位"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "肩",
+        "胸",
+        "背"
+      ],
+      "tags": [
+        "肩袖保护",
+        "小红书热门",
+        "告别肩弹响"
+      ],
+      "alternativeIDs": [
+        "warmup-band-external-rotation",
+        "warmup-wall-angels"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1MP411j71F",
+      "status": "active"
+    },
+    {
+      "id": "warmup-wall-angels",
+      "name": "靠墙天使（Wall Angels）",
+      "muscle": "热身",
+      "subRegion": "肩与肩袖热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "练前热身",
+      "movementPattern": "scapular-upward-rotation",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "背靠墙面让手肘与手背贴墙做 W 到 I 上下滑动，同时校准肩胛上回旋、打开胸前链并激活下斜方。",
+      "recordingRule": "慢速贴墙完成 1–2 组 × 10–12 次",
+      "aliases": [
+        "墙天使",
+        "贴墙天使",
+        "Wall Angels",
+        "Wall Slides"
+      ],
+      "setupSteps": [
+        "背靠平墙站立，双脚离墙约一脚掌远微屈膝，使臀部、上背、后脑勺贴墙",
+        "收紧腹肌让下腰仅留极小缝隙不反弓，双臂呈 W 字让肘与手背尽量贴墙",
+        "呼气沿墙面缓慢向上滑展成 Y/I 字，贴不住的临界点即停顿再缓缓滑回 W"
+      ],
+      "commonMistakes": [
+        "为了手背贴墙猛挺肚子把腰弓离墙面一大截",
+        "上滑时顺势耸肩顶到耳朵边"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "肩",
+        "背",
+        "胸"
+      ],
+      "tags": [
+        "肩袖与体态",
+        "零器械",
+        "小红书热门"
+      ],
+      "alternativeIDs": [
+        "warmup-ytwl-activation",
+        "warmup-scarecrow-rotation"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1ys4y1o7vT",
+      "status": "active"
+    },
+    {
+      "id": "warmup-ytwl-activation",
+      "name": "YTWL 肩胛稳定激活",
+      "muscle": "热身",
+      "subRegion": "肩与肩袖热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手",
+        "弹力带"
+      ],
+      "role": "练前热身",
+      "movementPattern": "scapular-stability",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "俯身或俯卧依次摆出 Y、T、W、L 四个字母姿态，全方位唤醒中下斜方肌、菱形肌与肩袖外旋肌群。",
+      "recordingRule": "每个字母可控停顿 1 秒各做 6–8 次，共 1–2 轮",
+      "aliases": [
+        "YTWL",
+        "TYW肩背激活",
+        "YTWL Shoulder Activation"
+      ],
+      "setupSteps": [
+        "屈髋俯身约 45°（或俯卧垫上），脊柱中立微收下巴，大拇指始终朝上",
+        "依次完成：Y 字斜上举（下斜方）、T 字侧展（中斜方与后束）、W 字沉肩后夹、L 字肩外旋",
+        "全程沉肩远离耳朵，动作慢控感受肩胛骨精准贴紧胸廓发力"
+      ],
+      "commonMistakes": [
+        "猛甩手臂借惯性摆造型，上斜方肌高度紧张",
+        "脖子过度后仰看前方导致颈椎酸痛"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "肩",
+        "背"
+      ],
+      "tags": [
+        "肩袖与肩胛",
+        "B站千万播放经典",
+        "零器械"
+      ],
+      "alternativeIDs": [
+        "warmup-wall-angels",
+        "warmup-band-pull-apart"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1t38XzDEWS",
+      "status": "active"
+    },
+    {
+      "id": "warmup-band-face-pull-activation",
+      "name": "轻弹力带面拉激活",
+      "muscle": "热身",
+      "subRegion": "肩与肩袖热身",
+      "secondaryMuscles": [],
+      "equipment": [
+        "弹力带"
+      ],
+      "role": "练前热身",
+      "movementPattern": "external-rotation-pull",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "用最轻阻力弹力带拉向额头两侧同时顺势外旋双肩，1 分钟快速让后束与肩袖充满血流量。",
+      "recordingRule": "热身激活 1–2 组 × 15 次，轻阻快醒",
+      "aliases": [
+        "弹力带面拉",
+        "练肩前激活",
+        "Band Face Pull Warmup"
+      ],
+      "setupSteps": [
+        "将轻弹力带固定在胸口至眉心高度的架子上，双手对握大拇指朝向自己",
+        "后退两步站稳沉肩，向额头两侧拉动并拉开双手",
+        "拉至双耳旁顺势做肩外旋呈「展示二头肌」姿态停顿 1 秒慢回"
+      ],
+      "commonMistakes": [
+        "拉向胸口或下巴位置过低，失去外旋激活价值",
+        "阻力太大变成正式力量组消耗体能"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "肩",
+        "背"
+      ],
+      "tags": [
+        "练肩热身",
+        "肩袖充血",
+        "ALEX推荐"
+      ],
+      "alternativeIDs": [
+        "warmup-band-external-rotation",
+        "warmup-band-pull-apart"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV13z421z7Gf",
+      "status": "active"
+    },
+    {
+      "id": "warmup-wrist-mobility-flow",
+      "name": "腕关节多向绕环与屈伸",
+      "muscle": "热身",
+      "subRegion": "肘腕与核心激活",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "练前热身",
+      "movementPattern": "wrist-mobility",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 20,
+      "technique": "十指交扣多向绕环配合四点跪姿轻压掌根前后晃动，润滑腕关节滑液，预防大重量卧推、弯举与撑杠腕痛。",
+      "recordingRule": "多方向缓慢活动 45–60 秒即可",
+      "aliases": [
+        "手腕热身",
+        "腕关节灵活",
+        "Wrist Mobility Warmup"
+      ],
+      "setupSteps": [
+        "双手十指相扣，顺时针与逆时针缓慢大弧度绕腕各 10 圈",
+        "双手撑于垫面或卧推凳面（指尖朝前与朝两侧），身体轻缓前后左右平移热身腕背伸",
+        "最后轻柔活动指节与前臂屈伸肌，感到手腕温热顺滑即止"
+      ],
+      "commonMistakes": [
+        "一上来就用全身重量猛压手腕，引起腕背挤压痛",
+        "快如拨浪鼓式甩手，毫无关节面润滑效果"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "胸",
+        "三头",
+        "二头",
+        "肩"
+      ],
+      "tags": [
+        "护腕必备",
+        "零器械",
+        "全上肢通用"
+      ],
+      "alternativeIDs": [
+        "warmup-elbow-band-pump"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1wZSuYfEMx",
+      "status": "active"
+    },
+    {
+      "id": "warmup-elbow-band-pump",
+      "name": "弹力带轻阻力伸肘充血",
+      "muscle": "热身",
+      "subRegion": "肘腕与核心激活",
+      "secondaryMuscles": [],
+      "equipment": [
+        "弹力带"
+      ],
+      "role": "练前热身",
+      "movementPattern": "elbow-extension",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 20,
+      "technique": "极轻弹力带高次数流畅伸肘，为肘关节肌腱注入血流与滑液，显著降低卧推、双杠与仰卧臂屈伸时的肘痛。",
+      "recordingRule": "极轻阻力 1–2 组 × 20–25 次，流畅泵感不酸胀",
+      "aliases": [
+        "肘关节热身",
+        "三头热身下压",
+        "Band Triceps Pushdown Warmup"
+      ],
+      "setupSteps": [
+        "将最细弹力带挂于高处，双手轻握贴紧体侧大臂",
+        "以轻松流畅的节奏连续做 20–25 次全行程伸肘下压",
+        "感觉肘后侧与三头肌微微发暖顺滑即可停止，绝不做到力竭"
+      ],
+      "commonMistakes": [
+        "选太粗弹力带提前把三头练酸，拖累随后卧推表现"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "三头",
+        "胸"
+      ],
+      "tags": [
+        "护肘必备",
+        "三头激活",
+        "推日热身"
+      ],
+      "alternativeIDs": [
+        "warmup-wrist-mobility-flow",
+        "warmup-band-bicep-activation"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1pE411v7JD",
+      "status": "active"
+    },
+    {
+      "id": "warmup-band-bicep-activation",
+      "name": "弹力带轻阻力屈肘激活",
+      "muscle": "热身",
+      "subRegion": "肘腕与核心激活",
+      "secondaryMuscles": [],
+      "equipment": [
+        "弹力带"
+      ],
+      "role": "练前热身",
+      "movementPattern": "elbow-flexion",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 20,
+      "technique": "双脚踩住轻弹力带流畅屈肘并交替对握与旋后，同步润滑肘前肌腱与前臂，拉日与二头日开练前必做。",
+      "recordingRule": "极轻阻力 1–2 组 × 15–20 次",
+      "aliases": [
+        "二头热身弯举",
+        "肘前肌腱热身",
+        "Band Bicep Warmup"
+      ],
+      "setupSteps": [
+        "双脚踩实轻弹力带中段，大臂贴稳体侧",
+        "先做 10 次锤式对握屈肘，再做 10 次旋后掌心朝上弯举",
+        "全程动作连贯轻快，让肘窝与二头肌微微发热即停"
+      ],
+      "commonMistakes": [
+        "使用大阻力提前疲劳二头与前臂握力，影响练背下拉表现"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "二头",
+        "背"
+      ],
+      "tags": [
+        "护肘必备",
+        "二头唤醒",
+        "拉日热身"
+      ],
+      "alternativeIDs": [
+        "warmup-elbow-band-pump",
+        "warmup-wrist-mobility-flow"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1zv411v7qt",
+      "status": "active"
+    },
+    {
+      "id": "warmup-dead-bug-core",
+      "name": "死虫式核心激活",
+      "muscle": "热身",
+      "subRegion": "肘腕与核心激活",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "练前热身",
+      "movementPattern": "anti-extension",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "仰卧下背死贴垫面、交替缓伸对侧手脚，精准唤醒腹横肌深层腹压，为大重量推举与划船锁紧腰椎。",
+      "recordingRule": "左右交替共 12–16 次（配合慢呼气）",
+      "aliases": [
+        "死虫式",
+        "深层核心唤醒",
+        "Dead Bug"
+      ],
+      "setupSteps": [
+        "仰卧屈髋屈膝各 90° 抬起小腿，双臂垂直指天，主动将下背压实垫面",
+        "吐气时缓慢伸展对侧手臂与腿接近地面，全程腰部绝不离地反弓",
+        "吸气缓回起始位，换另一侧交替完成"
+      ],
+      "commonMistakes": [
+        "腿伸得太低瞬间腰部拱起悬空，失去核心抗伸展价值",
+        "憋气乱踢速度过快，感受不到腹横肌发紧"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "腹",
+        "胸",
+        "背"
+      ],
+      "tags": [
+        "核心唤醒",
+        "腹压建立",
+        "零器械"
+      ],
+      "alternativeIDs": [
+        "warmup-bird-dog-core",
+        "warmup-cat-cow-spine"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1y1Gqz8E8m",
+      "status": "active"
+    },
+    {
+      "id": "warmup-bird-dog-core",
+      "name": "鸟狗式核心抗旋激活",
+      "muscle": "热身",
+      "subRegion": "肘腕与核心激活",
+      "secondaryMuscles": [],
+      "equipment": [
+        "徒手"
+      ],
+      "role": "练前热身",
+      "movementPattern": "anti-rotation",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 30,
+      "technique": "四点跪姿交替水平伸展对侧手脚，骨盆与后背像托着一杯水般纹丝不动，激活竖脊肌与核心抗旋转稳定。",
+      "recordingRule": "左右交替共 12–16 次，顶端停顿 2 秒",
+      "aliases": [
+        "鸟狗式",
+        "四点支撑抗旋",
+        "Bird Dog"
+      ],
+      "setupSteps": [
+        "四点跪姿手在肩下、膝在髋下，核心微收保持腰背平直",
+        "呼气将对侧手臂向前、对侧腿向后水平蹬直延伸（不必抬高过背）",
+        "顶端停顿 2 秒保持骨盆绝不翻转，再缓慢收回换边"
+      ],
+      "commonMistakes": [
+        "后腿踢得太高导致塌腰与骨盆侧翻",
+        "抬头看前方压迫颈椎，应目视垫面保持头颈中立"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [
+        "腹",
+        "背"
+      ],
+      "tags": [
+        "核心抗旋",
+        "护腰热身",
+        "零器械"
+      ],
+      "alternativeIDs": [
+        "warmup-dead-bug-core",
+        "warmup-cat-cow-spine"
+      ],
+      "volumeContributions": [],
+      "sourceURL": "https://www.bilibili.com/video/BV1ne411W7MV",
+      "status": "active"
+    }
+  ]
+}

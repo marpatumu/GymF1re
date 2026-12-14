@@ -129,6 +129,7 @@ public enum MuscleGroup: String, Codable, CaseIterable, Identifiable, Sendable {
     case triceps = "三头"
     case biceps = "二头"
     case abs = "腹"
+    case warmup = "热身"
 
     public var id: String { rawValue }
     public var title: String { rawValue }
@@ -140,11 +141,50 @@ public enum MuscleGroup: String, Codable, CaseIterable, Identifiable, Sendable {
         case .triceps: "TRICEPS"
         case .biceps: "BICEPS"
         case .abs: "CORE"
+        case .warmup: "WARMUP"
         }
     }
 
     public static func fromChinese(_ raw: String) -> MuscleGroup {
-        MuscleGroup(rawValue: raw) ?? .chest
+        let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch name {
+        case "热身", "激活", "拉伸": return .warmup
+        default: return MuscleGroup(rawValue: name) ?? .chest
+        }
+    }
+}
+
+public enum ExerciseDifficulty: String, Codable, Equatable, CaseIterable, Sendable {
+    case beginner, intermediate, advanced
+
+    public var title: String {
+        switch self {
+        case .beginner: "入门"
+        case .intermediate: "进阶"
+        case .advanced: "高阶"
+        }
+    }
+}
+
+public enum ExerciseLoadMode: String, Codable, Equatable, Sendable {
+    case external
+    case bodyweight
+}
+
+public enum ExerciseStatus: String, Codable, Equatable, Sendable {
+    case active
+    case deprecated
+}
+
+public struct VolumeContribution: Codable, Equatable, Sendable {
+    public let bucket: String
+    public let weight: Double
+    public let isDirect: Bool
+
+    public init(bucket: String, weight: Double, isDirect: Bool) {
+        self.bucket = bucket
+        self.weight = weight
+        self.isDirect = isDirect
     }
 }
 
@@ -152,26 +192,168 @@ public struct ExerciseDefinition: Codable, Identifiable, Equatable, Sendable {
     public let id: String
     public let name: String
     public let muscle: MuscleGroup
+    public let secondaryMuscles: [MuscleGroup]
+    public let equipment: [String]
     public let role: String
+    public let movementPattern: String
+    public let loadMode: ExerciseLoadMode
+    public let weightStepHalfKg: Int
     public let defaultRestSeconds: Int
     public let technique: String
     public let recordingRule: String
-    public let videoURL: URL
+    public let alternativeIDs: [String]
+    public let volumeContributions: [VolumeContribution]
+    public let sourceURL: URL?
+    public let status: ExerciseStatus
+    public let subRegion: String
+    public let aliases: [String]
+    public let setupSteps: [String]
+    public let commonMistakes: [String]
+    public let unilateral: Bool
+    public let difficulty: ExerciseDifficulty
+    public let warmupForMuscles: [MuscleGroup]
+    public let tags: [String]
 
-    public init(id: String, name: String, muscle: MuscleGroup, role: String,
-                defaultRestSeconds: Int, technique: String, recordingRule: String, videoURL: URL) {
+    public init(
+        id: String,
+        name: String,
+        muscle: MuscleGroup,
+        secondaryMuscles: [MuscleGroup] = [],
+        equipment: [String] = [],
+        role: String,
+        movementPattern: String = "general",
+        loadMode: ExerciseLoadMode? = nil,
+        weightStepHalfKg: Int? = nil,
+        defaultRestSeconds: Int,
+        technique: String,
+        recordingRule: String,
+        alternativeIDs: [String] = [],
+        volumeContributions: [VolumeContribution]? = nil,
+        sourceURL: URL? = nil,
+        status: ExerciseStatus = .active,
+        subRegion: String = "",
+        aliases: [String] = [],
+        setupSteps: [String] = [],
+        commonMistakes: [String] = [],
+        unilateral: Bool = false,
+        difficulty: ExerciseDifficulty = .intermediate,
+        warmupForMuscles: [MuscleGroup] = [],
+        tags: [String] = []
+    ) {
         self.id = id
         self.name = name
         self.muscle = muscle
+        self.secondaryMuscles = secondaryMuscles
+        self.equipment = equipment
         self.role = role
+        self.movementPattern = movementPattern
+        self.loadMode = loadMode ?? (muscle == .abs ? .bodyweight : .external)
+        self.weightStepHalfKg = max(1, weightStepHalfKg ?? (role == "单关节孤立" ? 2 : 5))
         self.defaultRestSeconds = defaultRestSeconds
         self.technique = technique
         self.recordingRule = recordingRule
-        self.videoURL = videoURL
+        self.alternativeIDs = alternativeIDs
+        self.volumeContributions = volumeContributions ?? (muscle == .warmup ? [] : [VolumeContribution(bucket: muscle.title, weight: 1.0, isDirect: true)])
+        self.sourceURL = sourceURL
+        self.status = status
+        self.subRegion = subRegion
+        self.aliases = aliases
+        self.setupSteps = setupSteps
+        self.commonMistakes = commonMistakes
+        self.unilateral = unilateral
+        self.difficulty = difficulty
+        self.warmupForMuscles = warmupForMuscles
+        self.tags = tags
     }
 
-    public var isBodyweight: Bool { muscle == .abs }
-    public var weightStepHalfKg: Int { role == "单关节孤立" ? 2 : 5 } // 1 kg or 2.5 kg
+    private enum CodingKeys: String, CodingKey {
+        case id, name, muscle, secondaryMuscles, equipment, role, movementPattern
+        case loadMode, weightStepHalfKg, defaultRestSeconds, technique, recordingRule
+        case alternativeIDs, volumeContributions, sourceURL, videoURL, status
+        case subRegion, aliases, setupSteps, commonMistakes, unilateral, difficulty, warmupForMuscles, tags
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let id = try c.decode(String.self, forKey: .id)
+        let name = try c.decode(String.self, forKey: .name)
+        let muscle = try c.decode(MuscleGroup.self, forKey: .muscle)
+        let secondaryMuscles = try c.decodeIfPresent([MuscleGroup].self, forKey: .secondaryMuscles) ?? []
+        let equipment = try c.decodeIfPresent([String].self, forKey: .equipment) ?? []
+        let role = try c.decode(String.self, forKey: .role)
+        let movementPattern = try c.decodeIfPresent(String.self, forKey: .movementPattern) ?? "general"
+        let loadMode = try c.decodeIfPresent(ExerciseLoadMode.self, forKey: .loadMode) ?? (muscle == .abs ? .bodyweight : .external)
+        let weightStepHalfKg = try c.decodeIfPresent(Int.self, forKey: .weightStepHalfKg) ?? (role == "单关节孤立" ? 2 : 5)
+        let defaultRestSeconds = try c.decode(Int.self, forKey: .defaultRestSeconds)
+        let technique = try c.decode(String.self, forKey: .technique)
+        let recordingRule = try c.decode(String.self, forKey: .recordingRule)
+        let alternativeIDs = try c.decodeIfPresent([String].self, forKey: .alternativeIDs) ?? []
+        let volumeContributions = try c.decodeIfPresent([VolumeContribution].self, forKey: .volumeContributions)
+        let rawURL = try c.decodeIfPresent(String.self, forKey: .sourceURL)
+            ?? c.decodeIfPresent(String.self, forKey: .videoURL)
+        let sourceURL = rawURL.flatMap { $0.isEmpty ? nil : URL(string: $0) }
+        let status = try c.decodeIfPresent(ExerciseStatus.self, forKey: .status) ?? .active
+
+        self.init(
+            id: id,
+            name: name,
+            muscle: muscle,
+            secondaryMuscles: secondaryMuscles,
+            equipment: equipment,
+            role: role,
+            movementPattern: movementPattern,
+            loadMode: loadMode,
+            weightStepHalfKg: weightStepHalfKg,
+            defaultRestSeconds: defaultRestSeconds,
+            technique: technique,
+            recordingRule: recordingRule,
+            alternativeIDs: alternativeIDs,
+            volumeContributions: volumeContributions,
+            sourceURL: sourceURL,
+            status: status,
+            subRegion: try c.decodeIfPresent(String.self, forKey: .subRegion) ?? "",
+            aliases: try c.decodeIfPresent([String].self, forKey: .aliases) ?? [],
+            setupSteps: try c.decodeIfPresent([String].self, forKey: .setupSteps) ?? [],
+            commonMistakes: try c.decodeIfPresent([String].self, forKey: .commonMistakes) ?? [],
+            unilateral: try c.decodeIfPresent(Bool.self, forKey: .unilateral) ?? false,
+            difficulty: try c.decodeIfPresent(ExerciseDifficulty.self, forKey: .difficulty) ?? .intermediate,
+            warmupForMuscles: try c.decodeIfPresent([MuscleGroup].self, forKey: .warmupForMuscles) ?? [],
+            tags: try c.decodeIfPresent([String].self, forKey: .tags) ?? []
+        )
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(muscle, forKey: .muscle)
+        try c.encode(secondaryMuscles, forKey: .secondaryMuscles)
+        try c.encode(equipment, forKey: .equipment)
+        try c.encode(role, forKey: .role)
+        try c.encode(movementPattern, forKey: .movementPattern)
+        try c.encode(loadMode, forKey: .loadMode)
+        try c.encode(weightStepHalfKg, forKey: .weightStepHalfKg)
+        try c.encode(defaultRestSeconds, forKey: .defaultRestSeconds)
+        try c.encode(technique, forKey: .technique)
+        try c.encode(recordingRule, forKey: .recordingRule)
+        try c.encode(alternativeIDs, forKey: .alternativeIDs)
+        try c.encode(volumeContributions, forKey: .volumeContributions)
+        try c.encodeIfPresent(sourceURL?.absoluteString, forKey: .sourceURL)
+        try c.encode(status, forKey: .status)
+        try c.encode(subRegion, forKey: .subRegion)
+        try c.encode(aliases, forKey: .aliases)
+        try c.encode(setupSteps, forKey: .setupSteps)
+        try c.encode(commonMistakes, forKey: .commonMistakes)
+        try c.encode(unilateral, forKey: .unilateral)
+        try c.encode(difficulty, forKey: .difficulty)
+        try c.encode(warmupForMuscles, forKey: .warmupForMuscles)
+        try c.encode(tags, forKey: .tags)
+    }
+
+    public var isBodyweight: Bool { loadMode == .bodyweight }
+    public var isWarmup: Bool { muscle == .warmup }
+    public var equipmentSummary: String { equipment.isEmpty ? "通用器械" : equipment.joined(separator: " · ") }
+    public var videoURL: URL? { sourceURL }
 }
 
 public struct PlannedExercise: Codable, Identifiable, Equatable, Sendable {
@@ -282,7 +464,12 @@ public struct ExerciseLog: Codable, Identifiable, Equatable, Sendable {
     }
 
     public var completedWorkingSets: [SetEntry] {
-        sets.filter { $0.isCompleted && !$0.isWarmup }
+        muscle == .warmup ? [] : sets.filter { $0.isCompleted && !$0.isWarmup }
+    }
+
+    /// All completed sets including warmup sets (for UI progress & rest timer display only; excluded from tonnage/PR).
+    public var completedAnySetsCount: Int {
+        sets.filter(\.isCompleted).count
     }
 
     public var totalTonnageHalfKg: Int {
@@ -323,7 +510,7 @@ public struct ActiveWorkout: Codable, Identifiable, Equatable, Sendable {
         self.exercises = exercises
     }
 
-    public var totalTargetSets: Int { exercises.reduce(0) { $0 + $1.sets.filter { !$0.isWarmup }.count } }
+    public var totalTargetSets: Int { exercises.filter { $0.muscle != .warmup }.reduce(0) { $0 + $1.sets.filter { !$0.isWarmup }.count } }
     public var completedSetsCount: Int { exercises.reduce(0) { $0 + $1.completedWorkingSets.count } }
     public var totalTonnageHalfKg: Int { exercises.reduce(0) { $0 + $1.totalTonnageHalfKg } }
     public var progress: Double {
@@ -412,8 +599,31 @@ public struct UserPreferences: Codable, Equatable, Sendable {
     public var reminderEnabled: Bool = false
     public var reminderHour: Int = 19
     public var reminderMinute: Int = 0
+    public var wifiOnlyAutoDownload: Bool = true
+    public var autoPrepareTodayVideos: Bool = true
+    public var favoriteExerciseIDs: [String] = []
 
     public init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case themeMode, scheduleMode, autoStartRestTimer, videoMutedByDefault
+        case reminderEnabled, reminderHour, reminderMinute
+        case wifiOnlyAutoDownload, autoPrepareTodayVideos, favoriteExerciseIDs
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        themeMode = try c.decodeIfPresent(AppThemeMode.self, forKey: .themeMode) ?? .dark
+        scheduleMode = try c.decodeIfPresent(ScheduleMode.self, forKey: .scheduleMode) ?? .rollingThreeOnOneOff
+        autoStartRestTimer = try c.decodeIfPresent(Bool.self, forKey: .autoStartRestTimer) ?? true
+        videoMutedByDefault = try c.decodeIfPresent(Bool.self, forKey: .videoMutedByDefault) ?? true
+        reminderEnabled = try c.decodeIfPresent(Bool.self, forKey: .reminderEnabled) ?? false
+        reminderHour = try c.decodeIfPresent(Int.self, forKey: .reminderHour) ?? 19
+        reminderMinute = try c.decodeIfPresent(Int.self, forKey: .reminderMinute) ?? 0
+        wifiOnlyAutoDownload = try c.decodeIfPresent(Bool.self, forKey: .wifiOnlyAutoDownload) ?? true
+        autoPrepareTodayVideos = try c.decodeIfPresent(Bool.self, forKey: .autoPrepareTodayVideos) ?? true
+        favoriteExerciseIDs = try c.decodeIfPresent([String].self, forKey: .favoriteExerciseIDs) ?? []
+    }
 }
 
 public struct GymF1reDatabase: Codable, Equatable, Sendable {

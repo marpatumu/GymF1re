@@ -1,24 +1,37 @@
 import SwiftUI
 
+private enum LibraryDownloadFilter: String, CaseIterable, Identifiable {
+    case all = "全部状态"
+    case offline = "已离线"
+    case notDownloaded = "未下载"
+    var id: Self { self }
+}
+
 struct PlanTabView: View {
     @Bindable var store: AppStore
     @State private var showingLibrary = false
+    @State private var searchText = ""
     @State private var selectedMuscleFilter: MuscleGroup? = nil
+    @State private var selectedSubRegion: String? = nil
+    @State private var selectedEquipmentFilter: String? = nil
+    @State private var favoritesOnly = false
+    @State private var downloadFilter: LibraryDownloadFilter = .all
     @State private var expandedDay: Day? = nil
+    @State private var selectedExerciseDetail: ExerciseDefinition? = nil
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(spacing: 12) {
             Picker("计划内容", selection: $showingLibrary) {
                 Text("动作排期").tag(false)
-                Text("动作视频库").tag(true)
+                Text("动作库").tag(true)
             }
             .pickerStyle(.segmented)
             .padding(.horizontal, 18)
 
             ScrollView {
                 if showingLibrary {
-                    offlineLibrarySection
+                    exerciseLibrarySection
                 } else {
                     upcomingScheduleSection(plans: store.scheduleEngine.upcomingSchedule(from: store.today, days: 12))
                 }
@@ -30,6 +43,9 @@ struct PlanTabView: View {
         .background { AtmosphericBackdrop() }
         .navigationTitle("训练计划")
         .navigationBarTitleDisplayMode(.large)
+        .sheet(item: $selectedExerciseDetail) { exercise in
+            ExerciseDetailSheet(exercise: exercise, store: store)
+        }
     }
 
     private func upcomingScheduleSection(plans: [DayPlan]) -> some View {
@@ -97,15 +113,15 @@ struct PlanTabView: View {
                                 HStack {
                                     Text(exercise.exerciseName)
                                     Spacer()
-                                    Text("已练 \(exercise.completedWorkingSets.count) 组").foregroundStyle(.secondary)
+                                    Text(exercise.muscle == .warmup ? "热身 \(exercise.completedAnySetsCount) 组" : "已练 \(exercise.completedWorkingSets.count) 组").foregroundStyle(.secondary)
                                 }
                                 .font(.footnote)
                             }
                         } else if let tmpl = item.template {
                             ForEach(tmpl.exercises) { planned in
-                                if let def = ScientificProgram.exercise(planned.exerciseID) {
+                                if let def = store.exercise(planned.exerciseID) {
                                     Button {
-                                        store.openVideo(exerciseID: def.id)
+                                        selectedExerciseDetail = def
                                     } label: {
                                         HStack {
                                             Text(def.name).font(.footnote.weight(.semibold))
@@ -119,7 +135,7 @@ struct PlanTabView: View {
                                         .contentShape(Rectangle())
                                     }
                                     .buttonStyle(.plain)
-                                    .accessibilityHint("播放动作视频")
+                                    .accessibilityHint("查看动作详解与示范视频")
                                 }
                             }
                         } else {
@@ -150,68 +166,390 @@ struct PlanTabView: View {
         }
     }
 
-    private var offlineLibrarySection: some View {
-        let filtered = ScientificProgram.exercises.filter { selectedMuscleFilter == nil || $0.muscle == selectedMuscleFilter }
+    private var availableSubRegions: [String] {
+        guard let muscle = selectedMuscleFilter else { return [] }
+        return store.exerciseCatalog.subRegions(for: muscle)
+    }
+
+    private var filteredExercises: [ExerciseDefinition] {
+        let base = store.exerciseCatalog.exercises(
+            in: selectedMuscleFilter,
+            subRegion: selectedSubRegion,
+            equipment: selectedEquipmentFilter,
+            query: searchText
+        )
+        return base.filter { def in
+            if favoritesOnly && !store.isFavoriteExercise(def.id) { return false }
+            switch downloadFilter {
+            case .all: return true
+            case .offline:
+                return store.mediaStore.videoState(for: def.id).isPlayableLocally
+            case .notDownloaded:
+                return !store.mediaStore.videoState(for: def.id).isPlayableLocally
+            }
+        }
+    }
+
+    private var exerciseLibrarySection: some View {
+        let filtered = filteredExercises
+        let total = store.exerciseCatalog.activeExercises.count
+        let subRegions = availableSubRegions
         let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
         return VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("离线视频")
+            HStack(alignment: .firstTextBaseline) {
+                Text("动作库")
                     .font(.title3.weight(.heavy))
+                    .accessibilityIdentifier("library-heading")
                 Spacer()
-                Text("\(filtered.count) / \(ScientificProgram.exercises.count) 个动作")
+                Text("已离线 \(store.mediaStore.offlineVideoCount)/\(store.mediaStore.availableVideoCount) · 显示 \(filtered.count)/\(total)")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
 
+            // Alias-powered Search bar
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                TextField("搜索动作、俗称（如 悍马机/招财猫）或器械", text: $searchText)
+                    .font(.subheadline)
+                    .textInputAutocapitalization(.never)
+                    .disableAutocorrection(true)
+                    .accessibilityIdentifier("library-search-field")
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background(EmberTheme.card(scheme), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75)
+                    .allowsHitTesting(false)
+            )
+
+            // 7-Category Muscle filter chips (including 分部位热身)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    filterChip(title: "全部", muscle: nil)
+                    filterChip(title: "全部", muscle: nil, count: total)
                     ForEach(MuscleGroup.allCases) { m in
-                        filterChip(title: m.title, muscle: m)
+                        let cnt = store.exerciseCatalog.exercises(in: m).count
+                        filterChip(title: m.title, muscle: m, count: cnt)
+                    }
+                }
+            }
+            .accessibilityIdentifier("library-muscle-scroll")
+
+            // Dynamic Sub-Region / Warmup Body-Part chip row
+            if !subRegions.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 7) {
+                        subRegionChip(title: selectedMuscleFilter == .warmup ? "全部热身" : "全部区域", value: nil)
+                        ForEach(subRegions, id: \.self) { region in
+                            subRegionChip(title: region, value: region)
+                        }
+                    }
+                }
+                .transition(.opacity)
+            }
+
+            // Secondary filter row: equipment + favorites + download state + quick offline download
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.16)) { favoritesOnly.toggle() }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: favoritesOnly ? "heart.fill" : "heart")
+                                .font(.caption2.weight(.bold))
+                            Text("收藏")
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(favoritesOnly ? Color.white : Color.primary)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 6)
+                        .background(favoritesOnly ? AnyShapeStyle(EmberTheme.ember) : AnyShapeStyle(EmberTheme.card(scheme)), in: Capsule())
+                        .overlay(Capsule().strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75).allowsHitTesting(false))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("library-favorites-filter")
+
+                    Menu {
+                        Button("全部器械") { selectedEquipmentFilter = nil }
+                        ForEach(store.exerciseCatalog.allEquipments, id: \.self) { eq in
+                            Button(eq) { selectedEquipmentFilter = eq }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(selectedEquipmentFilter ?? "全部器械")
+                            Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(selectedEquipmentFilter == nil ? Color.primary : EmberTheme.accentInk(scheme))
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 6)
+                        .background(EmberTheme.card(scheme), in: Capsule())
+                        .overlay(Capsule().strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75).allowsHitTesting(false))
+                    }
+
+                    Menu {
+                        ForEach(LibraryDownloadFilter.allCases) { f in
+                            Button(f.rawValue) { downloadFilter = f }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(downloadFilter.rawValue)
+                            Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(downloadFilter == .all ? Color.primary : EmberTheme.accentInk(scheme))
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 6)
+                        .background(EmberTheme.card(scheme), in: Capsule())
+                        .overlay(Capsule().strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75).allowsHitTesting(false))
+                    }
+
+                    if store.mediaStore.isBatchDownloading {
+                        Button {
+                            store.mediaStore.cancelBatchDownload()
+                        } label: {
+                            Text("下载中 \(store.mediaStore.batchDoneCount)/\(store.mediaStore.batchTotalCount)")
+                                .font(.caption2.weight(.bold).monospacedDigit())
+                                .foregroundStyle(EmberTheme.accentInk(scheme))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(EmberTheme.ember.opacity(0.14), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    } else if store.mediaStore.offlineVideoCount < store.mediaStore.availableVideoCount {
+                        Button {
+                            store.mediaStore.downloadAllOfflineVideos()
+                        } label: {
+                            Label("全库离线", systemImage: "arrow.down.circle")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(EmberTheme.accentInk(scheme))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(EmberTheme.ember.opacity(0.14), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("library-download-all")
                     }
                 }
             }
 
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(filtered) { def in
-                    Button {
-                        store.openVideo(exerciseID: def.id)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 8) {
-                            GeometryReader { bounds in
-                                OfflinePosterView(exerciseID: def.id, catalog: store.mediaCatalog,
-                                                  width: bounds.size.width, height: 96, cornerRadius: 14)
+            if filtered.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: favoritesOnly ? "heart.slash" : "magnifyingglass")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                    Text(favoritesOnly ? "还没有收藏任何动作" : "没有符合筛选条件的动作")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    if selectedMuscleFilter != nil || selectedSubRegion != nil || selectedEquipmentFilter != nil || favoritesOnly || !searchText.isEmpty {
+                        Button("重置筛选") {
+                            withAnimation {
+                                searchText = ""
+                                selectedMuscleFilter = nil
+                                selectedSubRegion = nil
+                                selectedEquipmentFilter = nil
+                                favoritesOnly = false
+                                downloadFilter = .all
                             }
-                            .frame(height: 96)
-                            Text(def.name)
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(Color.primary)
-                                .lineLimit(2, reservesSpace: true)
-                            Text(def.muscle.title)
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(EmberTheme.muscleColor(def.muscle, scheme: scheme))
                         }
-                        .surfaceCard(padding: 10, radius: 18)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(EmberTheme.accentInk(scheme))
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("library-video-\(def.id)")
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 36)
+            } else {
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(filtered) { def in
+                        let vState = store.mediaStore.videoState(for: def.id)
+                        let isFav = store.isFavoriteExercise(def.id)
+                        let accent = EmberTheme.muscleColor(def.muscle, scheme: scheme)
+
+                        Button {
+                            selectedExerciseDetail = def
+                        } label: {
+                            VStack(alignment: .leading, spacing: 8) {
+                                GeometryReader { bounds in
+                                    ZStack {
+                                        OfflinePosterView(
+                                            exerciseID: def.id,
+                                            mediaStore: store.mediaStore,
+                                            width: bounds.size.width,
+                                            height: 96,
+                                            cornerRadius: 14
+                                        )
+                                        VStack {
+                                            HStack {
+                                                if isFav {
+                                                    Image(systemName: "heart.fill")
+                                                        .font(.system(size: 10, weight: .bold))
+                                                        .foregroundStyle(EmberTheme.ember)
+                                                        .padding(5)
+                                                        .background(Color.black.opacity(0.55), in: Circle())
+                                                }
+                                                Spacer()
+                                                videoStateDot(vState)
+                                            }
+                                            Spacer()
+                                        }
+                                        .padding(6)
+                                        .allowsHitTesting(false)
+                                    }
+                                }
+                                .frame(height: 96)
+
+                                Text(def.name)
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(Color.primary)
+                                    .lineLimit(2, reservesSpace: true)
+
+                                HStack(spacing: 4) {
+                                    Text(def.subRegion.isEmpty ? def.muscle.title : def.subRegion)
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(accent)
+                                        .lineLimit(1)
+                                    if let firstEq = def.equipment.first {
+                                        Text("· \(firstEq)")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                }
+                            }
+                            .surfaceCard(padding: 10, radius: 18)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button {
+                                store.openVideo(exerciseID: def.id)
+                            } label: {
+                                Label("直接播放示范", systemImage: "play.circle")
+                            }
+                            Button {
+                                store.toggleFavoriteExercise(def.id)
+                            } label: {
+                                Label(isFav ? "取消收藏" : "收藏动作", systemImage: isFav ? "heart.slash" : "heart")
+                            }
+                            if store.database.activeWorkout != nil {
+                                Button {
+                                    store.addExerciseToActiveWorkout(
+                                        def,
+                                        sets: def.isWarmup ? 2 : 3,
+                                        reps: def.isWarmup ? 15 : 10
+                                    )
+                                } label: {
+                                    Label("加入当前训练", systemImage: "plus.circle")
+                                }
+                            }
+                            if vState.isPlayableLocally {
+                                Button(role: .destructive) {
+                                    store.mediaStore.removeOfflineVideo(for: def.id)
+                                } label: {
+                                    Label("移除离线视频", systemImage: "trash")
+                                }
+                            } else if vState != .noVideo {
+                                Button {
+                                    Task { _ = await store.mediaStore.downloadVideo(for: def.id, pinOffline: true) }
+                                } label: {
+                                    Label("下载并离线保存", systemImage: "arrow.down.circle")
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("library-video-\(def.id)")
+                    }
                 }
             }
         }
     }
 
-    private func filterChip(title: String, muscle: MuscleGroup?) -> some View {
-        let active = selectedMuscleFilter == muscle
-        return Button(title) {
-            withAnimation(.easeInOut(duration: 0.18)) { selectedMuscleFilter = muscle }
+    @ViewBuilder
+    private func videoStateDot(_ state: VideoItemState) -> some View {
+        switch state {
+        case .offline:
+            Image(systemName: "checkmark.circle.fill")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Color(red: 52/255, green: 211/255, blue: 153/255))
+                .padding(3)
+                .background(Color.black.opacity(0.55), in: Circle())
+        case .cached:
+            Image(systemName: "bolt.circle.fill")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Color.cyan)
+                .padding(3)
+                .background(Color.black.opacity(0.55), in: Circle())
+        case .downloading(let progress):
+            EmberProgressRing(progress: progress, size: 20, lineWidth: 2.5)
+                .padding(3)
+                .background(Color.black.opacity(0.65), in: Circle())
+        case .noVideo:
+            EmptyView()
+        case .notDownloaded, .failed:
+            Image(systemName: "arrow.down.circle.fill")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Color.white.opacity(0.85))
+                .padding(3)
+                .background(Color.black.opacity(0.55), in: Circle())
         }
-        .font(.caption.weight(.bold))
-        .padding(.horizontal, 14)
-        .padding(.vertical, 7)
-        .foregroundStyle(active ? Color.white : Color.primary)
-        .background(active ? AnyShapeStyle(EmberTheme.ember) : AnyShapeStyle(EmberTheme.card(scheme)), in: Capsule())
-        .overlay(Capsule().strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75).allowsHitTesting(false))
+    }
+
+    private func filterChip(title: String, muscle: MuscleGroup?, count: Int) -> some View {
+        let active = selectedMuscleFilter == muscle
+        let tint = muscle.map { EmberTheme.muscleColor($0, scheme: scheme) } ?? EmberTheme.ember
+        return Button {
+            withAnimation(.easeInOut(duration: 0.18)) {
+                selectedMuscleFilter = muscle
+                selectedSubRegion = nil
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(title)
+                Text("\(count)")
+                    .font(.system(size: 10, weight: .bold).monospacedDigit())
+                    .opacity(active ? 0.85 : 0.55)
+            }
+            .font(.caption.weight(.bold))
+            .padding(.horizontal, 13)
+            .padding(.vertical, 7)
+            .foregroundStyle(active ? Color.white : Color.primary)
+            .background(active ? AnyShapeStyle(tint) : AnyShapeStyle(EmberTheme.card(scheme)), in: Capsule())
+            .overlay(Capsule().strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75).allowsHitTesting(false))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("library-muscle-\(muscle?.id ?? "all")")
+    }
+
+    private func subRegionChip(title: String, value: String?) -> some View {
+        let active = selectedSubRegion == value
+        let accent = selectedMuscleFilter.map { EmberTheme.muscleColor($0, scheme: scheme) } ?? EmberTheme.accentInk(scheme)
+        return Button(title) {
+            withAnimation(.easeInOut(duration: 0.16)) {
+                selectedSubRegion = value
+            }
+        }
+        .font(.caption2.weight(.bold))
+        .padding(.horizontal, 11)
+        .padding(.vertical, 6)
+        .foregroundStyle(active ? accent : Color.secondary)
+        .background(active ? accent.opacity(0.16) : EmberTheme.elevated(scheme).opacity(0.75), in: Capsule())
+        .overlay(
+            Capsule().strokeBorder(active ? accent.opacity(0.45) : Color.clear, lineWidth: 0.8)
+                .allowsHitTesting(false)
+        )
         .buttonStyle(.plain)
     }
 }

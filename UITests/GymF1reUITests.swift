@@ -128,26 +128,105 @@ final class GymF1reUITests: XCTestCase {
         }
     }
 
-    func testLibraryVideoCanCloseAfterHidingControls() {
+    func testExerciseLibrarySearchAndSlimOfflinePlayer() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "--seed-demo"]
         app.launch()
         tapTab(app, title: "计划")
-        let library = app.buttons["动作视频库"].firstMatch
+        let library = app.buttons["动作库"].firstMatch
         XCTAssertTrue(library.waitForExistence(timeout: 6))
         library.tap()
         let video = app.buttons["library-video-chest-smith-flat-press"].firstMatch
         XCTAssertTrue(video.waitForExistence(timeout: 6))
         capture("08-Video-Library")
+
+        // Verify 7th category: part-specific warmups filter
+        let muscleScroll = app.scrollViews["library-muscle-scroll"].firstMatch
+        let warmupTab = app.buttons["library-muscle-热身"].firstMatch
+        for _ in 0..<3 where !warmupTab.exists || !warmupTab.isHittable {
+            if muscleScroll.exists { muscleScroll.swipeLeft() } else { break }
+        }
+        XCTAssertTrue(warmupTab.waitForExistence(timeout: 5))
+        warmupTab.tap()
+        let warmupCard = app.buttons["library-video-warmup-band-dislocate"].firstMatch
+        XCTAssertTrue(warmupCard.waitForExistence(timeout: 5), "Warmup category should list part-specific warmup exercises")
+        capture("19-Warmup-Library")
+
+        let allTab = app.buttons["library-muscle-all"].firstMatch
+        for _ in 0..<3 where !allTab.exists || !allTab.isHittable {
+            if muscleScroll.exists { muscleScroll.swipeRight() } else { break }
+        }
+        XCTAssertTrue(allTab.waitForExistence(timeout: 5))
+        allTab.tap()
+
+        // Verify search across the 100-exercise catalog
+        let search = app.textFields["library-search-field"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("卧推")
+        XCTAssertTrue(video.waitForExistence(timeout: 5))
+
+        // Open rich ExerciseDetailSheet, toggle favorite, then launch CinemaVideoSheet
         video.tap()
+        let detailPlay = app.buttons["detail-play-video"].firstMatch
+        XCTAssertTrue(detailPlay.waitForExistence(timeout: 6), "Exercise detail sheet should open")
+        let favBtn = app.buttons["detail-favorite-button"].firstMatch
+        XCTAssertTrue(favBtn.waitForExistence(timeout: 5), "Favorite button should exist in ExerciseDetailSheet")
+        favBtn.tap()
+        capture("18-Exercise-Detail")
+
+        detailPlay.tap()
         let close = app.buttons["cinema-close-button"].firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 6))
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.35)).tap()
-        XCTAssertTrue(app.buttons["cinema-play-pause"].firstMatch.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["cinema-download-button"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(close.isHittable)
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+
+        let closeDetail = app.buttons["detail-close-button"].firstMatch
+        XCTAssertTrue(closeDetail.waitForExistence(timeout: 5))
+        closeDetail.tap()
         XCTAssertTrue(video.waitForExistence(timeout: 5))
+    }
+
+    func testPreWorkoutWarmupAndAddExerciseMidWorkout() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--seed-demo"]
+        app.launch()
+
+        // Verify part-specific pre-workout warmup card on Today Launchpad
+        let warmupToggle = app.buttons["today-warmup-toggle"].firstMatch
+        XCTAssertTrue(warmupToggle.waitForExistence(timeout: 10), "Today Launchpad should show part-specific pre-workout warmups")
+        warmupToggle.tap()
+
+        // Start today's workout and add an exercise from the 100-exercise picker
+        let startButton = app.buttons["start-workout-button"].firstMatch
+        XCTAssertTrue(startButton.waitForExistence(timeout: 6))
+        startButton.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["active-workout-header"].firstMatch.waitForExistence(timeout: 8))
+
+        let addButton = app.buttons["active-add-exercise-button"].firstMatch
+        for _ in 0..<6 where !addButton.exists || !addButton.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(addButton.waitForExistence(timeout: 6), "Add exercise CTA should be reachable in active workout")
+        addButton.tap()
+
+        let pickerSearch = app.textFields["add-exercise-search"].firstMatch
+        XCTAssertTrue(pickerSearch.waitForExistence(timeout: 6))
+        pickerSearch.tap()
+        // Pure alias search ("抗旋推举" does not appear in exercise name "龙门架帕洛夫推举")
+        pickerSearch.typeText("抗旋推举")
+        let pallof = app.buttons["picker-exercise-abs-pallof-press"].firstMatch
+        XCTAssertTrue(pallof.waitForExistence(timeout: 5), "Alias search should locate Pallof Press")
+        capture("20-Add-Exercise")
+        pallof.tap()
+        XCTAssertTrue(pickerSearch.waitForNonExistence(timeout: 5))
+        let addedCard = app.buttons["active-video-abs-pallof-press"].firstMatch
+        for _ in 0..<4 where !addedCard.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(addedCard.waitForExistence(timeout: 5), "Added exercise card should appear in active workout")
     }
 
     func testLaunchpadLightModeVideoAndSettings() {
@@ -164,12 +243,14 @@ final class GymF1reUITests: XCTestCase {
         XCTAssertTrue(openSettings.waitForExistence(timeout: 6))
         openSettings.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
 
-        let exportButton = app.descendants(matching: .any)["settings-export-button"].firstMatch
-        if !exportButton.waitForExistence(timeout: 8) {
+        let downloadAllButton = app.descendants(matching: .any)["settings-media-download-all"].firstMatch
+        if !downloadAllButton.waitForExistence(timeout: 8) {
             print("=== DEBUG HIERARCHY ON SETTINGS OPEN FAILURE ===")
             print(app.debugDescription)
-            XCTFail("Settings view should open")
+            XCTFail("Settings view with offline media controls should open")
         }
+        XCTAssertTrue(app.descendants(matching: .any)["settings-media-import-pack"].firstMatch.waitForExistence(timeout: 5))
+        capture("17-Settings-Media")
         let backButton = app.navigationBars.buttons.element(boundBy: 0)
         XCTAssertTrue(backButton.waitForExistence(timeout: 5))
         backButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()

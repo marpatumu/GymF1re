@@ -461,12 +461,14 @@ private struct WorkoutDetailSheet: View {
                 }
 
                 ForEach(workout.exercises) { ex in
+                    let shownSets = ex.muscle == .warmup ? ex.sets.filter(\.isCompleted) : ex.completedWorkingSets
                     Section {
-                        ForEach(ex.completedWorkingSets) { s in
+                        ForEach(shownSets) { s in
                             HStack {
-                                Text("第 \(s.index) 组").font(.subheadline.weight(.semibold))
+                                Text(ex.muscle == .warmup ? "热身第 \(s.index) 组" : "第 \(s.index) 组")
+                                    .font(.subheadline.weight(.semibold))
                                 Spacer()
-                                Text("\(WeightFormatter.kgString(fromHalfKg: s.weightHalfKg)) × \(s.reps) 次")
+                                Text(ex.muscle == .warmup ? "\(s.reps) 次" : "\(WeightFormatter.kgString(fromHalfKg: s.weightHalfKg)) × \(s.reps) 次")
                                     .font(.subheadline.monospacedDigit())
                             }
                         }

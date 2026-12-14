@@ -1,11 +1,25 @@
-"""Verify the unsigned GymF1re IPA layout, arm64 binaries, Dynamic Island Live Activity extension, and 26 offline videos."""
-import hashlib
-import json
+"""Verify the slim unsigned GymF1re IPA layout, arm64 binaries, Dynamic Island extension, ExerciseCatalog, MediaManifest, posters, and zero bundled MP4s."""
+import argparse
 import plistlib
+import re
 import struct
 import sys
 import zipfile
 from pathlib import Path
+
+if __package__:
+    from .verify_media import verify_bundled_posters, verify_catalog, verify_manifest
+else:
+    from verify_media import verify_bundled_posters, verify_catalog, verify_manifest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def expected_version() -> str:
+    gen = (ROOT / "tools" / "generate_project.py").read_text(encoding="utf-8")
+    m = re.search(r'^APP_VERSION\s*=\s*"([^"]+)"', gen, re.M)
+    assert m, "Could not read APP_VERSION from tools/generate_project.py"
+    return m.group(1)
 
 
 def assert_arm64(exe: bytes, label: str) -> None:
@@ -15,8 +29,11 @@ def assert_arm64(exe: bytes, label: str) -> None:
     )
 
 
-def verify(ipa_path: Path) -> None:
+def verify(ipa_path: Path, require_media_key: bool = False) -> None:
     assert ipa_path.exists(), f"IPA not found: {ipa_path}"
+    want_ver = expected_version()
+    ipa_size = ipa_path.stat().st_size
+
     with zipfile.ZipFile(ipa_path) as zf:
         names = set(zf.namelist())
         prefix = "Payload/GymF1re.app/"
@@ -25,7 +42,9 @@ def verify(ipa_path: Path) -> None:
         info = plistlib.loads(zf.read(info_name))
         assert info.get("CFBundleIdentifier") == "com.gymf1re.app", f"Unexpected bundle ID: {info.get('CFBundleIdentifier')}"
         assert info.get("CFBundleDisplayName") == "训记FIRE", f"Unexpected display name: {info.get('CFBundleDisplayName')}"
-        assert info.get("CFBundleShortVersionString") == "1.4.1", f"Unexpected version: {info.get('CFBundleShortVersionString')}"
+        assert info.get("CFBundleShortVersionString") == want_ver, (
+            f"Unexpected version: {info.get('CFBundleShortVersionString')} != {want_ver}"
+        )
         icon = info.get("CFBundleIcons", {}).get("CFBundlePrimaryIcon", {})
         assert icon.get("CFBundleIconName") == "AppIcon", "Missing primary AppIcon"
         assert prefix + "Assets.car" in names, "Missing compiled assets"
@@ -33,6 +52,13 @@ def verify(ipa_path: Path) -> None:
         assert any(name.startswith(prefix + "LaunchScreen.storyboardc/") and name.endswith(".nib") for name in names), "Missing compiled launch screen"
         assert info.get("DTPlatformName") == "iphoneos", f"Unexpected platform: {info.get('DTPlatformName')}"
         assert info.get("NSSupportsLiveActivities") is True, "Missing NSSupportsLiveActivities=true in main Info.plist"
+
+        if require_media_key:
+            media_key = str(info.get("GymF1reMediaAccessKey") or "").strip()
+            assert media_key.startswith("gf1m_") and len(media_key) >= 32 and "$(" not in media_key, (
+                "Missing or invalid build-injected GymF1reMediaAccessKey in Info.plist"
+            )
+            print(f"Verified injected GymF1reMediaAccessKey (length {len(media_key)}, masked).")
 
         exe_name = prefix + info["CFBundleExecutable"]
         assert exe_name in names, f"Missing executable {exe_name}"
@@ -61,28 +87,36 @@ def verify(ipa_path: Path) -> None:
         assert ext_exe_name in names, f"Missing extension executable {ext_exe_name}"
         assert_arm64(zf.read(ext_exe_name), "GymF1reWidgets")
 
+        # Verify 4 offline share backgrounds
         for style in ("Iron", "Rush", "Summit", "Tide"):
             data = zf.read(prefix + f"Share{style}.jpg")
             assert data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9") and len(data) > 10000, style
-        print("Verified 4 offline share backgrounds.")
 
-        catalog = json.loads(zf.read(prefix + "ExerciseVideoCatalog.json").decode("utf-8"))
-        videos = catalog["videos"]
-        assert len(videos) == 26, f"Expected 26 videos in IPA, got {len(videos)}"
-        total_bytes = 0
-        for item in videos:
-            sha = item["sha256"]
-            mp4_bytes = zf.read(prefix + f"{sha}.mp4")
-            jpg_bytes = zf.read(prefix + f"{sha}.jpg")
-            assert hashlib.sha256(mp4_bytes).hexdigest() == sha, f"Corrupt video {item['exerciseID']}"
-            assert len(jpg_bytes) > 1024, f"Corrupt poster {item['exerciseID']}"
-            total_bytes += len(mp4_bytes)
+        # Verify ZERO MP4s are bundled in the slim IPA
+        mp4s = [n for n in names if n.lower().endswith(".mp4")]
+        assert not mp4s, f"Slim IPA must not contain MP4 files, found: {mp4s}"
 
-        print(f"Verified GymF1re IPA: {info['CFBundleDisplayName']} {info['CFBundleShortVersionString']} ({info['CFBundleIdentifier']}), arm64 iPhoneOS.")
+        bundle = zipfile.Path(zf, prefix)
+        exercise_ids = verify_catalog(bundle / "ExerciseCatalog.json")
+        entries = verify_manifest(bundle / "MediaManifest.json", exercise_ids)
+        poster_count, poster_bytes = verify_bundled_posters(entries, bundle)
+
+        # Ensure slim IPA is actually slim (< 15 MB)
+        assert ipa_size < 15 * 1024 * 1024, f"Slim IPA unexpectedly large: {ipa_size} bytes"
+
+        print(f"Verified slim GymF1re IPA: {info['CFBundleDisplayName']} {info['CFBundleShortVersionString']} ({info['CFBundleIdentifier']}), arm64 iPhoneOS.")
+        print(f"Verified IPA size: {ipa_size} bytes ({ipa_size / (1024 * 1024):.2f} MiB), 0 bundled MP4s.")
         print(f"Verified Dynamic Island Live Activity extension: {ext_info['CFBundleIdentifier']} ({ext_point}), arm64.")
-        print(f"Verified {len(videos)} offline action videos ({total_bytes} bytes) and 26 posters inside IPA.")
+        print(f"Verified {len(exercise_ids)} catalog exercises, {len(entries)} manifest entries, and {poster_count} posters ({poster_bytes} bytes).")
 
 
 if __name__ == "__main__":
-    assert len(sys.argv) == 2, "Usage: verify_ipa.py <path-to-ipa>"
-    verify(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description="Verify slim unsigned GymF1re IPA.")
+    parser.add_argument("ipa", type=Path, help="Path to the .ipa file")
+    parser.add_argument(
+        "--require-media-key",
+        action="store_true",
+        help="Require non-empty build-injected GymF1reMediaAccessKey in Info.plist",
+    )
+    args = parser.parse_args()
+    verify(args.ipa, require_media_key=args.require_media_key)

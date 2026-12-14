@@ -54,6 +54,8 @@ enum EmberTheme {
             return scheme == .dark ? Color(red: 251/255, green: 191/255, blue: 36/255) : Color(red: 194/255, green: 98/255, blue: 6/255)
         case .abs:
             return scheme == .dark ? Color(red: 52/255, green: 211/255, blue: 153/255) : Color(red: 5/255, green: 150/255, blue: 105/255)
+        case .warmup:
+            return scheme == .dark ? Color(red: 45/255, green: 212/255, blue: 191/255) : Color(red: 13/255, green: 148/255, blue: 136/255)
         }
     }
 
@@ -64,6 +66,7 @@ enum EmberTheme {
         case "肩", "肩中束", "肩后束", "肩前束": muscleColor(.shoulders, scheme: scheme)
         case "三头", "二头": muscleColor(.triceps, scheme: scheme)
         case "腹": muscleColor(.abs, scheme: scheme)
+        case "热身": muscleColor(.warmup, scheme: scheme)
         default: accentInk(scheme)
         }
     }
@@ -323,14 +326,17 @@ enum PosterImageCache {
 
 struct OfflinePosterView: View {
     let exerciseID: String
-    let catalog: BundledMediaCatalog
+    let mediaStore: MediaStore
     var width: CGFloat = 62
     var height: CGFloat = 46
     var cornerRadius: CGFloat = 12
+    var showPlayBadge: Bool = true
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let url = catalog.posterURL(for: exerciseID)
+        let url = mediaStore.posterURL(for: exerciseID)
+        let def = mediaStore.exercise(exerciseID)
+        let accent = def.map { EmberTheme.muscleColor($0.muscle, scheme: scheme) } ?? EmberTheme.ember
         ZStack {
             if let img = PosterImageCache.image(for: url) {
                 Image(uiImage: img)
@@ -338,15 +344,29 @@ struct OfflinePosterView: View {
                     .scaledToFill()
                     .frame(width: width, height: height)
                     .clipped()
+                Color.black.opacity(showPlayBadge ? 0.28 : 0.14)
             } else {
-                EmberTheme.elevated(scheme)
+                LinearGradient(
+                    colors: [
+                        accent.opacity(scheme == .dark ? 0.24 : 0.16),
+                        EmberTheme.elevated(scheme)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                if !showPlayBadge {
+                    Image(systemName: def?.isWarmup == true ? "figure.flexibility" : "figure.strengthtraining.traditional")
+                        .font(.system(size: min(width, height) * 0.28, weight: .semibold))
+                        .foregroundStyle(accent.opacity(0.65))
+                }
             }
-            Color.black.opacity(0.28)
-            Image(systemName: "play.fill")
-                .font(.system(size: 10, weight: .black))
-                .foregroundStyle(Color.white)
-                .frame(width: 24, height: 24)
-                .background(EmberTheme.ember, in: Circle())
+            if showPlayBadge {
+                Image(systemName: "play.fill")
+                    .font(.system(size: 10, weight: .black))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 24, height: 24)
+                    .background(EmberTheme.ember, in: Circle())
+            }
         }
         .frame(width: width, height: height)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
@@ -356,5 +376,17 @@ struct OfflinePosterView: View {
                 .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.75)
                 .allowsHitTesting(false)
         )
+        .onAppear {
+            mediaStore.ensurePosterLoaded(for: exerciseID)
+        }
+        .onChange(of: exerciseID) { _, newID in
+            mediaStore.ensurePosterLoaded(for: newID)
+        }
+        .onChange(of: mediaStore.isNetworkConnected) { _, connected in
+            if connected { mediaStore.ensurePosterLoaded(for: exerciseID) }
+        }
+        .onChange(of: mediaStore.isOnCellular) { _, _ in
+            mediaStore.ensurePosterLoaded(for: exerciseID)
+        }
     }
 }

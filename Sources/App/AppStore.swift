@@ -211,13 +211,43 @@ final class AppStore {
     var celebrationRequest: WorkoutCelebration? = nil
     var toastMessage: String?
 
-    let mediaCatalog = BundledMediaCatalog()
+    let mediaStore = MediaStore()
+    var databaseRecoveryWarning: String? = nil
     private let databaseURL: URL
     @ObservationIgnored private var reminderTask: Task<Void, Never>?
 
+    var exerciseCatalog: ExerciseCatalog { mediaStore.exerciseCatalog }
     var scheduleEngine: ScheduleEngine { ScheduleEngine(database: database, today: today) }
     var todayPlan: DayPlan { scheduleEngine.dayPlan(on: today) }
     var analytics: AnalyticsSnapshot { AnalyticsEngine.snapshot(database: database, today: today) }
+
+    func exercise(_ id: String) -> ExerciseDefinition? {
+        mediaStore.exercise(id)
+    }
+
+    func alternatives(for exerciseID: String) -> [ExerciseDefinition] {
+        mediaStore.alternatives(for: exerciseID)
+    }
+
+    func isFavoriteExercise(_ exerciseID: String) -> Bool {
+        database.preferences.favoriteExerciseIDs.contains(exerciseID)
+    }
+
+    func toggleFavoriteExercise(_ exerciseID: String) {
+        var updated = database
+        if isFavoriteExercise(exerciseID) {
+            updated.preferences.favoriteExerciseIDs.removeAll { $0 == exerciseID }
+        } else {
+            updated.preferences.favoriteExerciseIDs.append(exerciseID)
+        }
+        _ = saveWorkoutChange(updated)
+    }
+
+    func warmupsForToday() -> [ExerciseDefinition] {
+        let activeMuscles = database.activeWorkout?.exercises.map(\.muscle).filter { $0 != .warmup } ?? []
+        let muscles = activeMuscles.isEmpty ? (todayPlan.template?.focusMuscles ?? []) : activeMuscles
+        return Array(exerciseCatalog.warmups(for: muscles).prefix(6))
+    }
 
     var preferredColorScheme: ColorScheme? {
         switch database.preferences.themeMode {
@@ -230,18 +260,28 @@ final class AppStore {
     init() {
         let url = Self.resolveDatabaseURL()
         self.databaseURL = url
-        if !Self.isUITesting, FileManager.default.fileExists(atPath: url.path),
-           let data = try? Data(contentsOf: url),
-           let loaded = try? GymF1reDatabase.decode(data) {
-            self.database = loaded
+        if !Self.isUITesting, FileManager.default.fileExists(atPath: url.path) {
+            if let data = try? Data(contentsOf: url),
+               let loaded = try? GymF1reDatabase.decode(data) {
+                self.database = loaded
+            } else {
+                // Preserve corrupt file instead of silently overwriting user history
+                let stamp = Int(Date().timeIntervalSince1970)
+                let backup = url.deletingLastPathComponent().appendingPathComponent("database.corrupt-\(stamp).json")
+                try? FileManager.default.copyItem(at: url, to: backup)
+                self.database = GymF1reDatabase(started: Day())
+                self.databaseRecoveryWarning = "检测到历史记录文件异常，已保留原文件副本，未覆盖旧数据。"
+            }
         } else {
             self.database = GymF1reDatabase(started: Day())
         }
         #if DEBUG
         applyUITestSeedIfNeeded()
         #endif
+        mediaStore.wifiOnlyAutoDownload = database.preferences.wifiOnlyAutoDownload
         if !Self.isUITesting {
             restTimer.liveActivity.cleanupStaleOnLaunch()
+            prepareTodayVideosIfNeeded()
         }
     }
 
@@ -250,6 +290,40 @@ final class AppStore {
         let now = Day()
         if now != today { today = now }
         restTimer.syncOnForeground()
+        prepareTodayVideosIfNeeded()
+    }
+
+    func prepareTodayVideosIfNeeded() {
+        guard !Self.isUITesting, database.preferences.autoPrepareTodayVideos else { return }
+        let ids = todayPlannedExerciseIDs()
+        guard !ids.isEmpty else { return }
+        mediaStore.prepareVideos(
+            for: ids,
+            pinOffline: true,
+            respectWifiOnly: true,
+            wifiOnlyPreference: database.preferences.wifiOnlyAutoDownload
+        )
+    }
+
+    func prepareTodayVideosNow() {
+        let ids = todayPlannedExerciseIDs()
+        guard !ids.isEmpty else { return }
+        mediaStore.prepareVideos(
+            for: ids,
+            pinOffline: true,
+            respectWifiOnly: false,
+            wifiOnlyPreference: false
+        )
+    }
+
+    func todayPlannedExerciseIDs() -> [String] {
+        if let active = database.activeWorkout {
+            return active.exercises.map(\.exerciseID)
+        }
+        if let tmpl = todayPlan.template {
+            return tmpl.exercises.map(\.exerciseID)
+        }
+        return []
     }
 
     // MARK: - Live Workout Actions
@@ -271,14 +345,14 @@ final class AppStore {
         guard database.activeWorkout == nil, !database.isTemporaryRest(targetDay),
               !database.workouts.contains(where: { $0.day == targetDay }) else { return }
         let logs: [ExerciseLog] = template.exercises.compactMap { planned in
-            guard let def = ScientificProgram.exercise(planned.exerciseID) else { return nil }
+            guard let def = mediaStore.exercise(planned.exerciseID) else { return nil }
             let prev = OverloadAdvisor.lastLog(for: planned.exerciseID, before: targetDay, in: database.workouts)
-            let suggestion = OverloadAdvisor.suggest(for: planned, before: targetDay, in: database.workouts)
+            let suggestion = OverloadAdvisor.suggest(for: planned, before: targetDay, in: database.workouts, catalog: exerciseCatalog)
             let defaultWeight = suggestion?.suggestedWeightHalfKg ?? prev?.maxWeightHalfKg ?? 0
             let sets: [SetEntry] = (1...planned.sets).map { idx in
                 let prevSetWeight = prev?.completedWorkingSets.dropFirst(idx - 1).first?.weightHalfKg
                 let w = suggestion?.isUpgrade == true ? defaultWeight : (prevSetWeight ?? defaultWeight)
-                return SetEntry(index: idx, weightHalfKg: def.isBodyweight ? 0 : w, reps: planned.reps, isWarmup: false, isCompleted: false)
+                return SetEntry(index: idx, weightHalfKg: def.isBodyweight || def.isWarmup ? 0 : w, reps: planned.reps, isWarmup: def.isWarmup, isCompleted: false)
             }
             return ExerciseLog(
                 exerciseID: def.id,
@@ -315,13 +389,14 @@ final class AppStore {
 
         if nowCompleted && database.preferences.autoStartRestTimer {
             let ex = active.exercises[exerciseIndex]
-            let doneSets = ex.completedWorkingSets.count
-            let totalSets = max(1, ex.sets.filter { !$0.isWarmup }.count)
+            let isWarmup = ex.muscle == .warmup
+            let doneSets = isWarmup ? ex.completedAnySetsCount : ex.completedWorkingSets.count
+            let totalSets = max(1, isWarmup ? ex.sets.count : ex.sets.filter { !$0.isWarmup }.count)
             restTimer.start(
                 seconds: ex.restSeconds,
                 exerciseName: ex.exerciseName,
                 workoutTitle: active.displayTitle,
-                setProgress: "第 \(doneSets)/\(totalSets) 组"
+                setProgress: isWarmup ? "热身 \(doneSets)/\(totalSets) 组" : "第 \(doneSets)/\(totalSets) 组"
             )
         }
     }
@@ -353,7 +428,7 @@ final class AppStore {
             index: nextNum,
             weightHalfKg: last?.weightHalfKg ?? 0,
             reps: last?.reps ?? active.exercises[exerciseIndex].targetReps,
-            isWarmup: false,
+            isWarmup: active.exercises[exerciseIndex].muscle == .warmup,
             isCompleted: false
         )
         active.exercises[exerciseIndex].sets.append(newSet)
@@ -374,24 +449,54 @@ final class AppStore {
         persist()
     }
 
+    private func exerciseLog(for def: ExerciseDefinition, on day: Day, sets: Int, reps: Int) -> ExerciseLog {
+        let previous = OverloadAdvisor.lastLog(for: def.id, before: day, in: database.workouts)
+        let weight = def.isBodyweight || def.isWarmup ? 0 : (previous?.maxWeightHalfKg ?? 0)
+        let entries = (1...max(1, sets)).map { index in
+            SetEntry(index: index, weightHalfKg: weight, reps: reps, isWarmup: def.isWarmup)
+        }
+        return ExerciseLog(
+            exerciseID: def.id,
+            exerciseName: def.name,
+            muscle: def.muscle,
+            targetSets: entries.count,
+            targetReps: max(1, min(100, reps)),
+            restSeconds: def.defaultRestSeconds,
+            sets: entries
+        )
+    }
+
+    func addExerciseToActiveWorkout(_ def: ExerciseDefinition, sets: Int = 3, reps: Int = 10) {
+        guard var active = database.activeWorkout else { return }
+        if let existingIndex = active.exercises.firstIndex(where: { $0.exerciseID == def.id }) {
+            let last = active.exercises[existingIndex].sets.last
+            let nextNum = active.exercises[existingIndex].sets.count + 1
+            let extra = SetEntry(
+                index: nextNum,
+                weightHalfKg: last?.weightHalfKg ?? 0,
+                reps: last?.reps ?? max(1, min(100, reps)),
+                isWarmup: def.isWarmup,
+                isCompleted: false
+            )
+            active.exercises[existingIndex].sets.append(extra)
+            var updated = database
+            updated.activeWorkout = active
+            guard saveWorkoutChange(updated) else { return }
+            showToast("「\(def.name)」已在训练中，已追加 1 组")
+            return
+        }
+        active.exercises.append(exerciseLog(for: def, on: active.day, sets: sets, reps: reps))
+        var updated = database
+        updated.activeWorkout = active
+        guard saveWorkoutChange(updated) else { return }
+        showToast("已添加「\(def.name)」")
+    }
+
     func swapExercise(at exerciseIndex: Int, with replacement: ExerciseDefinition) {
         guard var active = database.activeWorkout,
               active.exercises.indices.contains(exerciseIndex) else { return }
         let current = active.exercises[exerciseIndex]
-        let prev = OverloadAdvisor.lastLog(for: replacement.id, before: active.day, in: database.workouts)
-        let defaultW = replacement.isBodyweight ? 0 : (prev?.maxWeightHalfKg ?? 0)
-        let sets = (1...max(1, current.targetSets)).map { idx in
-            SetEntry(index: idx, weightHalfKg: defaultW, reps: current.targetReps, isWarmup: false, isCompleted: false)
-        }
-        active.exercises[exerciseIndex] = ExerciseLog(
-            exerciseID: replacement.id,
-            exerciseName: replacement.name,
-            muscle: replacement.muscle,
-            targetSets: current.targetSets,
-            targetReps: current.targetReps,
-            restSeconds: replacement.defaultRestSeconds,
-            sets: sets
-        )
+        active.exercises[exerciseIndex] = exerciseLog(for: replacement, on: active.day, sets: current.targetSets, reps: current.targetReps)
         database.activeWorkout = active
         persist()
         showToast("已替换为「\(replacement.name)」")
@@ -515,6 +620,7 @@ final class AppStore {
 
     func updatePreferences(_ mutate: (inout UserPreferences) -> Void) {
         mutate(&database.preferences)
+        mediaStore.wifiOnlyAutoDownload = database.preferences.wifiOnlyAutoDownload
         persist()
         scheduleDailyReminderIfNeeded()
     }
@@ -531,7 +637,7 @@ final class AppStore {
     }
 
     func openVideo(exerciseID: String) {
-        if let def = ScientificProgram.exercise(exerciseID) {
+        if let def = mediaStore.exercise(exerciseID) {
             videoRequest = VideoRequest(exercise: def)
         }
     }
@@ -631,7 +737,7 @@ final class AppStore {
             let tmpl = ScientificProgram.template(at: idx)
             let bump = (idx / 6) * 5 // progressive +2.5kg across cycles
             let logs: [ExerciseLog] = tmpl.exercises.compactMap { planned in
-                guard let def = ScientificProgram.exercise(planned.exerciseID) else { return nil }
+                guard let def = mediaStore.exercise(planned.exerciseID) else { return nil }
                 let baseW: Int = {
                     if def.isBodyweight { return 0 }
                     if def.id.contains("smith") { return 100 + bump }

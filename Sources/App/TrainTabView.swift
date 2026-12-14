@@ -4,12 +4,16 @@ struct TrainTabView: View {
     private enum TrainModal: Identifiable {
         case editSet(SetEditTarget)
         case swapExercise(Int)
+        case addExercise
+        case exerciseDetail(ExerciseDefinition)
         case share(CompletedWorkout)
 
         var id: String {
             switch self {
             case .editSet(let target): "edit-\(target.id)"
             case .swapExercise(let idx): "swap-\(idx)"
+            case .addExercise: "add-exercise"
+            case .exerciseDetail(let def): "detail-\(def.id)"
             case .share(let workout): "share-\(workout.id)"
             }
         }
@@ -18,15 +22,22 @@ struct TrainTabView: View {
     @Bindable var store: AppStore
     @State private var activeModal: TrainModal? = nil
     @State private var confirmingDiscard = false
+    @State private var warmupExpanded = false
+    @State private var completedWarmupDay: Day? = nil
+    @State private var completedWarmupIDs: Set<String> = []
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let plan = store.todayPlan
+        let todayWarmups = store.warmupsForToday()
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if let active = store.database.activeWorkout {
                     activeWorkoutHeader(active)
+                    if !todayWarmups.isEmpty {
+                        preWorkoutWarmupCard(warmups: todayWarmups)
+                    }
                     activeExercisesList(active)
                     activeFooterActions(active)
                 } else if store.database.isTemporaryRest(plan.day) {
@@ -37,6 +48,9 @@ struct TrainTabView: View {
                     if let done = plan.completedWorkout {
                         completedTodaySummary(done)
                     } else if let template = plan.template {
+                        if !todayWarmups.isEmpty {
+                            preWorkoutWarmupCard(warmups: todayWarmups)
+                        }
                         templatePreviewList(template)
                     } else if plan.isRestDay {
                         restDaySanctuary
@@ -73,13 +87,34 @@ struct TrainTabView: View {
                 if let active = store.database.activeWorkout, active.exercises.indices.contains(idx) {
                     SwapExerciseSheet(
                         current: active.exercises[idx],
-                        catalog: store.mediaCatalog
+                        store: store
                     ) { chosen in
                         store.swapExercise(at: idx, with: chosen)
                         activeModal = nil
                     }
                     .presentationDetents([.medium, .large])
                 }
+            case .addExercise:
+                AddExercisePickerSheet(store: store) { chosen, sets, reps in
+                    store.addExerciseToActiveWorkout(chosen, sets: sets, reps: reps)
+                    activeModal = nil
+                }
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+            case .exerciseDetail(let def):
+                ExerciseDetailSheet(exercise: def, store: store)
+            }
+        }
+        .onAppear {
+            if completedWarmupDay != store.today {
+                completedWarmupDay = store.today
+                completedWarmupIDs.removeAll()
+            }
+        }
+        .onChange(of: store.today) { _, newDay in
+            if completedWarmupDay != newDay {
+                completedWarmupDay = newDay
+                completedWarmupIDs.removeAll()
             }
         }
     }
@@ -283,8 +318,116 @@ struct TrainTabView: View {
         }
     }
 
+    private func preWorkoutWarmupCard(warmups: [ExerciseDefinition]) -> some View {
+        let teal = EmberTheme.muscleColor(.warmup, scheme: scheme)
+        let doneCount = warmups.filter { completedWarmupIDs.contains($0.id) }.count
+
+        return VStack(alignment: .leading, spacing: 12) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.22)) {
+                    warmupExpanded.toggle()
+                }
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "figure.flexibility")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(teal)
+                        .frame(width: 34, height: 34)
+                        .background(teal.opacity(0.15), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text("练前分部位热身")
+                                .font(.subheadline.weight(.heavy))
+                                .foregroundStyle(Color.primary)
+                            EmberBadge(
+                                text: doneCount > 0 ? "已完成 \(doneCount)/\(warmups.count)" : "\(warmups.count) 项 · 约 5 分",
+                                foreground: teal,
+                                background: teal.opacity(0.14)
+                            )
+                        }
+                        Text(warmups.prefix(3).map(\.name).joined(separator: " · "))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: warmupExpanded ? "chevron.up" : "chevron.down")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("today-warmup-toggle")
+
+            if warmupExpanded {
+                Divider()
+                VStack(spacing: 8) {
+                    ForEach(warmups) { item in
+                        let isDone = completedWarmupIDs.contains(item.id)
+                        HStack(spacing: 10) {
+                            Button {
+                                if completedWarmupDay != store.today {
+                                    completedWarmupDay = store.today
+                                    completedWarmupIDs.removeAll()
+                                }
+                                if isDone {
+                                    completedWarmupIDs.remove(item.id)
+                                } else {
+                                    completedWarmupIDs.insert(item.id)
+                                }
+                            } label: {
+                                Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                                    .font(.title3.weight(.semibold))
+                                    .foregroundStyle(isDone ? teal : Color.secondary.opacity(0.5))
+                                    .frame(width: 30, height: 30)
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                activeModal = .exerciseDetail(item)
+                            } label: {
+                                HStack(spacing: 10) {
+                                    OfflinePosterView(
+                                        exerciseID: item.id,
+                                        mediaStore: store.mediaStore,
+                                        width: 52,
+                                        height: 38,
+                                        cornerRadius: 9
+                                    )
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(item.name)
+                                            .font(.footnote.weight(.bold))
+                                            .foregroundStyle(isDone ? Color.secondary : Color.primary)
+                                            .strikethrough(isDone, color: Color.secondary)
+                                            .lineLimit(1)
+                                        Text(item.recordingRule)
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                    Spacer(minLength: 2)
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+        }
+        .surfaceCard(padding: 14, radius: 22)
+    }
+
     private func templatePreviewList(_ template: WorkoutTemplate) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let exerciseIDs = template.exercises.map(\.exerciseID)
+        let status = store.mediaStore.offlineCount(for: exerciseIDs)
+
+        return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("今日动作")
                     .font(.title3.weight(.heavy))
@@ -294,15 +437,58 @@ struct TrainTabView: View {
                     .foregroundStyle(.secondary)
             }
 
+            if status.total > 0 {
+                HStack(spacing: 8) {
+                    if status.ready >= status.total {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color(red: 52/255, green: 211/255, blue: 153/255))
+                        Text("今日示范已离线就绪（\(status.ready)/\(status.total)）")
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                    } else {
+                        Image(systemName: "icloud.and.arrow.down")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(EmberTheme.accentInk(scheme))
+                        Text("示范视频已离线 \(status.ready) / \(status.total)")
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        if store.mediaStore.isBatchDownloading {
+                            Text("准备中 \(store.mediaStore.batchDoneCount)/\(store.mediaStore.batchTotalCount)")
+                                .font(.caption2.weight(.bold).monospacedDigit())
+                                .foregroundStyle(EmberTheme.accentInk(scheme))
+                        } else {
+                            Button("下载剩余") {
+                                store.prepareTodayVideosNow()
+                            }
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(EmberTheme.accentInk(scheme))
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("train-download-today-videos")
+                        }
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(EmberTheme.card(scheme).opacity(0.85), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75)
+                        .allowsHitTesting(false)
+                )
+            }
+
             ForEach(template.exercises) { planned in
-                if let def = ScientificProgram.exercise(planned.exerciseID) {
-                    let advice = OverloadAdvisor.suggest(for: planned, before: store.today, in: store.database.workouts)
+                if let def = store.exercise(planned.exerciseID) {
+                    let advice = OverloadAdvisor.suggest(for: planned, before: store.today, in: store.database.workouts, catalog: store.exerciseCatalog)
                     let accent = EmberTheme.muscleColor(def.muscle, scheme: scheme)
                     Button {
                         store.openVideo(exerciseID: def.id)
                     } label: {
                         HStack(spacing: 12) {
-                            OfflinePosterView(exerciseID: def.id, catalog: store.mediaCatalog, width: 68, height: 50, cornerRadius: 12)
+                            OfflinePosterView(exerciseID: def.id, mediaStore: store.mediaStore, width: 68, height: 50, cornerRadius: 12)
 
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 6) {
@@ -401,7 +587,9 @@ struct TrainTabView: View {
                 HStack {
                     Text(ex.exerciseName).font(.subheadline.weight(.semibold))
                     Spacer()
-                    Text("\(ex.completedWorkingSets.count) 组 · 最高 \(WeightFormatter.kgString(fromHalfKg: ex.maxWeightHalfKg))")
+                    Text(ex.muscle == .warmup
+                         ? "热身 \(ex.completedAnySetsCount) 组"
+                         : "\(ex.completedWorkingSets.count) 组 · 最高 \(WeightFormatter.kgString(fromHalfKg: ex.maxWeightHalfKg))")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -454,13 +642,28 @@ struct TrainTabView: View {
                 onTapSetLoad: { setIdx in
                     activeModal = .editSet(SetEditTarget(exerciseIndex: exIndex, setIndex: setIdx))
                 },
-                onSwap: { activeModal = .swapExercise(exIndex) }
+                onSwap: { activeModal = .swapExercise(exIndex) },
+                onInspectDetail: {
+                    if let def = store.exercise(exerciseLog.exerciseID) {
+                        activeModal = .exerciseDetail(def)
+                    }
+                }
             )
         }
     }
 
     private func activeFooterActions(_ active: ActiveWorkout) -> some View {
         VStack(spacing: 12) {
+            Button {
+                activeModal = .addExercise
+            } label: {
+                Label("从动作库添加动作", systemImage: "plus.circle.fill")
+                    .font(.subheadline.weight(.bold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .gymGlassButton(prominent: false)
+            .accessibilityIdentifier("active-add-exercise-button")
+
             Button {
                 store.finishActiveWorkout()
             } label: {
@@ -483,7 +686,10 @@ struct TrainTabView: View {
             .font(.footnote.weight(.semibold))
             .padding(.vertical, 4)
             .confirmationDialog(active.previousCompletion == nil ? "放弃本次训练？" : "放弃修改并恢复上次保存的记录？", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-                Button(active.previousCompletion == nil ? "放弃并清空进度" : "恢复上次记录", role: .destructive) { store.discardActiveWorkout() }
+                Button(active.previousCompletion == nil ? "放弃并清空进度" : "恢复上次记录", role: .destructive) {
+                    completedWarmupIDs.removeAll()
+                    store.discardActiveWorkout()
+                }
                 Button("继续训练", role: .cancel) {}
             }
         }
@@ -500,13 +706,21 @@ private struct ActiveExerciseCard: View {
     let store: AppStore
     let onTapSetLoad: (Int) -> Void
     let onSwap: () -> Void
+    let onInspectDetail: () -> Void
     @State private var showTechnique = false
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let def = ScientificProgram.exercise(exerciseLog.exerciseID)
+        let def = store.exercise(exerciseLog.exerciseID)
         let accent = EmberTheme.muscleColor(exerciseLog.muscle, scheme: scheme)
-        let allDone = !exerciseLog.sets.isEmpty && exerciseLog.completedWorkingSets.count >= exerciseLog.sets.filter { !$0.isWarmup }.count
+        let allDone: Bool = {
+            guard !exerciseLog.sets.isEmpty else { return false }
+            if exerciseLog.muscle == .warmup {
+                return exerciseLog.completedAnySetsCount >= exerciseLog.sets.count
+            }
+            let workingTarget = exerciseLog.sets.filter { !$0.isWarmup }.count
+            return workingTarget > 0 && exerciseLog.completedWorkingSets.count >= workingTarget
+        }()
 
         VStack(alignment: .leading, spacing: 12) {
             // Card Header
@@ -514,7 +728,7 @@ private struct ActiveExerciseCard: View {
                 Button {
                     store.openVideo(exerciseID: exerciseLog.exerciseID)
                 } label: {
-                    OfflinePosterView(exerciseID: exerciseLog.exerciseID, catalog: store.mediaCatalog, width: 58, height: 44, cornerRadius: 11)
+                    OfflinePosterView(exerciseID: exerciseLog.exerciseID, mediaStore: store.mediaStore, width: 58, height: 44, cornerRadius: 11)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("active-video-\(exerciseLog.exerciseID)")
@@ -535,17 +749,20 @@ private struct ActiveExerciseCard: View {
                 Spacer(minLength: 4)
 
                 Menu {
+                    Button(action: onInspectDetail) {
+                        Label("动作详解与避坑", systemImage: "doc.text.magnifyingglass")
+                    }
                     Button {
                         withAnimation { showTechnique.toggle() }
                     } label: {
-                        Label(showTechnique ? "收起动作要点" : "查看动作要点", systemImage: "text.alignleft")
+                        Label(showTechnique ? "收起动作要点" : "展开快捷要点", systemImage: "text.alignleft")
                     }
                     Button {
                         store.addSet(exerciseIndex: exerciseIndex)
                     } label: {
                         Label("加一组", systemImage: "plus.circle")
                     }
-                    if !ScientificProgram.alternatives(for: exerciseLog.exerciseID).isEmpty {
+                    if !store.alternatives(for: exerciseLog.exerciseID).isEmpty {
                         Button(action: onSwap) {
                             Label("替换同肌群动作", systemImage: "arrow.triangle.2.circlepath")
                         }
@@ -716,7 +933,7 @@ private struct SetWeightPlateSheet: View {
                     if let active = store.database.activeWorkout,
                        active.exercises.indices.contains(target.exerciseIndex) {
                         let ex = active.exercises[target.exerciseIndex]
-                        let def = ScientificProgram.exercise(ex.exerciseID)
+                        let def = store.exercise(ex.exerciseID)
 
                         VStack(alignment: .leading, spacing: 4) {
                             Text("\(ex.exerciseName) · 第 \(target.setIndex + 1) 组")
@@ -860,33 +1077,41 @@ private struct SetWeightPlateSheet: View {
 
 private struct SwapExerciseSheet: View {
     let current: ExerciseLog
-    let catalog: BundledMediaCatalog
+    let store: AppStore
     let onSelect: (ExerciseDefinition) -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let options = ScientificProgram.alternatives(for: current.exerciseID)
+        let options = store.alternatives(for: current.exerciseID)
+        let doneSets = current.completedAnySetsCount
         NavigationStack {
             List {
+                if doneSets > 0 {
+                    Section {
+                        Label("当前动作已完成 \(doneSets) 组，替换后将按新动作重新记组。", systemImage: "exclamationmark.triangle.fill")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.orange)
+                    }
+                }
                 Section {
                     ForEach(options) { option in
                         Button {
                             onSelect(option)
                         } label: {
                             HStack(spacing: 12) {
-                                OfflinePosterView(exerciseID: option.id, catalog: catalog, width: 56, height: 42, cornerRadius: 10)
+                                OfflinePosterView(exerciseID: option.id, mediaStore: store.mediaStore, width: 56, height: 42, cornerRadius: 10)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(option.name).font(.headline).foregroundStyle(Color.primary)
-                                    Text("休息 \(WeightFormatter.restLabel(option.defaultRestSeconds))")
+                                    Text("\(option.equipmentSummary) · 休 \(WeightFormatter.restLabel(option.defaultRestSeconds))")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                         }
                     }
                 } header: {
-                    Text("同肌群可替代动作（\(current.muscle.title)）")
+                    Text("同肌群推荐替代（\(current.muscle.title)）")
                 } footer: {
-                    Text("器械被占用时可一键切换，保留动作视频与标准计时。")
+                    Text("优先推荐相同动作模式与器械，切换后自动读取新动作的历史负重。")
                 }
             }
             .navigationTitle("替换动作")
@@ -895,6 +1120,163 @@ private struct SwapExerciseSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
             }
         }
+    }
+}
+
+// MARK: - Mid-Workout Full-Catalog Add Exercise Picker
+
+private struct AddExercisePickerSheet: View {
+    let store: AppStore
+    let onSelect: (ExerciseDefinition, Int, Int) -> Void
+
+    @State private var searchText = ""
+    @State private var selectedMuscle: MuscleGroup? = nil
+    @State private var favoritesOnly = false
+    @State private var targetSets = 3
+    @State private var targetReps = 10
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+
+    private var filtered: [ExerciseDefinition] {
+        let base = store.exerciseCatalog.exercises(in: selectedMuscle, query: searchText)
+        if favoritesOnly {
+            return base.filter { store.isFavoriteExercise($0.id) }
+        }
+        return base
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    TextField("搜索 100 个动作、俗称或器械", text: $searchText)
+                        .font(.subheadline)
+                        .textInputAutocapitalization(.never)
+                        .disableAutocorrection(true)
+                        .accessibilityIdentifier("add-exercise-search")
+                    if !searchText.isEmpty {
+                        Button { searchText = "" } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(EmberTheme.card(scheme), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.horizontal, 16)
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        Button {
+                            favoritesOnly.toggle()
+                        } label: {
+                            Label("收藏", systemImage: favoritesOnly ? "heart.fill" : "heart")
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 6)
+                                .foregroundStyle(favoritesOnly ? Color.white : Color.primary)
+                                .background(favoritesOnly ? EmberTheme.ember : EmberTheme.elevated(scheme), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+
+                        musclePill(title: "全部", muscle: nil)
+                        ForEach(MuscleGroup.allCases) { m in
+                            musclePill(title: m.title, muscle: m)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+
+                // Quick target sets x reps selector
+                HStack(spacing: 10) {
+                    Text("默认组次")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    presetChip(label: "3×10", sets: 3, reps: 10)
+                    presetChip(label: "4×8", sets: 4, reps: 8)
+                    presetChip(label: "4×12", sets: 4, reps: 12)
+                    presetChip(label: "2×15", sets: 2, reps: 15)
+                }
+                .padding(.horizontal, 16)
+
+                List {
+                    ForEach(filtered) { def in
+                        let accent = EmberTheme.muscleColor(def.muscle, scheme: scheme)
+                        Button {
+                            onSelect(def, def.isWarmup ? 2 : targetSets, def.isWarmup ? 15 : targetReps)
+                        } label: {
+                            HStack(spacing: 12) {
+                                OfflinePosterView(exerciseID: def.id, mediaStore: store.mediaStore, width: 56, height: 42, cornerRadius: 10)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(def.name)
+                                        .font(.subheadline.weight(.bold))
+                                        .foregroundStyle(Color.primary)
+                                    HStack(spacing: 6) {
+                                        Text(def.subRegion.isEmpty ? def.muscle.title : "\(def.muscle.title) · \(def.subRegion)")
+                                            .font(.caption2.weight(.bold))
+                                            .foregroundStyle(accent)
+                                        Text("· \(def.equipmentSummary)")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                }
+                                Spacer()
+                                Image(systemName: "plus.circle.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(EmberTheme.ember)
+                            }
+                        }
+                        .accessibilityIdentifier("picker-exercise-\(def.id)")
+                    }
+                }
+                .listStyle(.plain)
+            }
+            .padding(.top, 8)
+            .navigationTitle("添加训练动作")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("关闭") { dismiss() }
+                        .accessibilityIdentifier("add-exercise-close")
+                }
+            }
+        }
+    }
+
+    private func musclePill(title: String, muscle: MuscleGroup?) -> some View {
+        let active = selectedMuscle == muscle
+        let tint = muscle.map { EmberTheme.muscleColor($0, scheme: scheme) } ?? EmberTheme.ember
+        return Button(title) {
+            selectedMuscle = muscle
+        }
+        .font(.caption.weight(.bold))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .foregroundStyle(active ? Color.white : Color.primary)
+        .background(active ? tint : EmberTheme.elevated(scheme), in: Capsule())
+        .buttonStyle(.plain)
+    }
+
+    private func presetChip(label: String, sets: Int, reps: Int) -> some View {
+        let active = targetSets == sets && targetReps == reps
+        return Button(label) {
+            targetSets = sets
+            targetReps = reps
+        }
+        .font(.caption2.weight(.bold).monospacedDigit())
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .foregroundStyle(active ? Color.white : Color.primary)
+        .background(active ? EmberTheme.ember : EmberTheme.elevated(scheme), in: Capsule())
+        .buttonStyle(.plain)
     }
 }
 

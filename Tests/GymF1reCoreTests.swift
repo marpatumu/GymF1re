@@ -3,8 +3,9 @@ import XCTest
 
 final class GymF1reCoreTests: XCTestCase {
     func testExerciseCatalogAndTemplateIntegrity() {
-        XCTAssertEqual(ScientificProgram.exercises.count, 26)
-        XCTAssertEqual(Set(ScientificProgram.exercises.map(\.id)).count, 26)
+        XCTAssertGreaterThanOrEqual(ScientificProgram.exercises.count, 26)
+        XCTAssertEqual(ScientificProgram.requiredTemplateExerciseIDs.count, 26)
+        XCTAssertEqual(Set(ScientificProgram.exercises.map(\.id)).count, ScientificProgram.exercises.count)
         XCTAssertEqual(ScientificProgram.mesocycleTemplates.count, 24)
 
         for phase in 0..<4 {
@@ -340,6 +341,191 @@ final class GymF1reCoreTests: XCTestCase {
 
         // Invalid payload throws unsupportedBackup
         XCTAssertThrowsError(try BackupImporter.merge(bytes: Data("{\"foo\":1}".utf8), into: &targetDB))
+    }
+
+    func testDataDrivenCatalogValidationMergeAndMediaManifestSafety() throws {
+        // 1. Validation rejects missing required template exercise IDs
+        let subsetDoc = ExerciseCatalogDocument(exercises: Array(ExerciseCatalog.bundled.exercises.prefix(3)))
+        XCTAssertThrowsError(try subsetDoc.validate(requiredExerciseIDs: ScientificProgram.requiredTemplateExerciseIDs))
+
+        // 2. Validation rejects duplicate exercise IDs
+        if let first = ExerciseCatalog.bundled.exercises.first {
+            let dupDoc = ExerciseCatalogDocument(exercises: [first, first])
+            XCTAssertThrowsError(try dupDoc.validate())
+            // Yet ExerciseCatalog(exercises:) handles duplicates safely without crashing
+            let safeCatalog = ExerciseCatalog(exercises: [first, first])
+            XCTAssertEqual(safeCatalog.exercises.count, 1)
+        }
+
+        // 3. Explicit loadMode decouples bodyweight from MuscleGroup.abs (e.g. chest push-up)
+        let pushup = ExerciseDefinition(
+            id: "chest-bodyweight-pushup",
+            name: "标准俯卧撑",
+            muscle: .chest,
+            secondaryMuscles: [.triceps, .shoulders],
+            equipment: ["徒手"],
+            role: "复合辅助",
+            movementPattern: "horizontal-press",
+            loadMode: .bodyweight,
+            weightStepHalfKg: 5,
+            defaultRestSeconds: 90,
+            technique: "核心收紧身体成一条直线，慢下快推。",
+            recordingRule: "徒手动作外加重量记 0 kg",
+            alternativeIDs: ["chest-smith-flat-press"],
+            volumeContributions: [
+                VolumeContribution(bucket: "胸", weight: 1.0, isDirect: true),
+                VolumeContribution(bucket: "三头", weight: 0.5, isDirect: false),
+            ]
+        )
+        XCTAssertTrue(pushup.isBodyweight)
+        let overlay = ExerciseCatalogDocument(contentVersion: 2, exercises: [pushup])
+        let merged = ExerciseCatalog.bundled.merging(overlay: overlay)
+        XCTAssertEqual(merged.contentVersion, 2)
+        XCTAssertEqual(merged.exercises.count, ExerciseCatalog.bundled.exercises.count + 1)
+        XCTAssertEqual(merged.exercise("chest-bodyweight-pushup")?.isBodyweight, true)
+        XCTAssertEqual(merged.alternatives(for: "chest-bodyweight-pushup").first?.id, "chest-smith-flat-press")
+
+        // 4. MediaManifest safety: rejects path traversal and invalid hashes
+        let badAsset = MediaAssetFile(sha256: String(repeating: "a", count: 64), byteCount: 1024, path: "../escape.mp4")
+        let badManifest = MediaManifestDocument(entries: [
+            MediaManifestEntry(exerciseID: "chest-smith-flat-press", video: badAsset, poster: nil)
+        ])
+        XCTAssertThrowsError(try badManifest.validate())
+
+        let goodVideo = MediaAssetFile(sha256: String(repeating: "b", count: 64), byteCount: 2048, path: "v/\(String(repeating: "b", count: 64)).mp4")
+        let goodPoster = MediaAssetFile(sha256: String(repeating: "c", count: 64), byteCount: 1024, path: "p/\(String(repeating: "c", count: 64)).jpg")
+        let goodManifest = MediaManifestDocument(entries: [
+            MediaManifestEntry(exerciseID: "chest-smith-flat-press", video: goodVideo, poster: goodPoster)
+        ])
+        XCTAssertNoThrow(try goodManifest.validate())
+        // Duplicate entries in MediaManifestIndex never crash
+        let dupIndex = MediaManifestIndex(entries: [goodManifest.entries[0], goodManifest.entries[0]])
+        XCTAssertEqual(dupIndex.entries.count, 1)
+    }
+
+    private func warmup(_ id: String, for muscles: [MuscleGroup], region: String = "", status: ExerciseStatus = .active) -> ExerciseDefinition {
+        ExerciseDefinition(
+            id: id, name: "弹力带外旋", muscle: .warmup, equipment: ["弹力带"], role: "激活",
+            defaultRestSeconds: 30, technique: "肘部贴身", recordingRule: "每侧计次",
+            status: status, subRegion: region, aliases: ["Band External Rotation"],
+            setupSteps: ["固定弹力带"], commonMistakes: ["耸肩"], unilateral: true,
+            difficulty: .beginner, warmupForMuscles: muscles, tags: ["动态拉伸"]
+        )
+    }
+
+    func testWarmupsRankTargetsBeforeGeneralAndExcludeUnrelated() {
+        XCTAssertEqual(MuscleGroup.warmup.englishTag, "WARMUP")
+        for name in ["热身", "激活", "拉伸"] {
+            XCTAssertEqual(MuscleGroup.fromChinese(name), .warmup)
+        }
+        for muscle in MuscleGroup.allCases {
+            XCTAssertEqual(MuscleGroup.fromChinese(muscle.title), muscle)
+        }
+        let catalog = ExerciseCatalog(exercises: [
+            warmup("general", for: []), warmup("back", for: [.back]),
+            warmup("shoulder", for: [.shoulders]), warmup("cuff", for: [.chest, .shoulders]),
+            warmup("retired", for: [.chest], status: .deprecated)
+        ])
+        XCTAssertEqual(catalog.warmups(for: .chest).map(\.id), ["cuff", "general"])
+        XCTAssertEqual(catalog.warmups(for: [.chest, .shoulders, .chest]).map(\.id), ["cuff", "shoulder", "general"])
+        XCTAssertTrue(catalog.warmups(for: []).isEmpty)
+    }
+
+    func testCatalogV2RoundTripAndV1Defaults() throws {
+        let exercise = warmup("cuff", for: [.chest, .shoulders], region: "肩袖热身")
+        XCTAssertTrue(exercise.isWarmup)
+        XCTAssertTrue(exercise.volumeContributions.isEmpty)
+        XCTAssertEqual(ExerciseDifficulty.allCases.map(\.title), ["入门", "进阶", "高阶"])
+        let doc = ExerciseCatalogDocument(schemaVersion: 2, exercises: [exercise])
+        let decoded = try JSONDecoder().decode(ExerciseCatalogDocument.self, from: JSONEncoder().encode(doc))
+        try decoded.validate()
+        XCTAssertEqual(decoded, doc)
+        XCTAssertThrowsError(try ExerciseCatalogDocument(schemaVersion: 3, exercises: [exercise]).validate())
+
+        let legacy = Data("""
+        {"format":"gymf1re-exercise-catalog","schemaVersion":1,"contentVersion":1,"minAppVersion":"1.5.0",
+         "exercises":[{"id":"press","name":"卧推","muscle":"胸","role":"主项","defaultRestSeconds":90,
+                       "technique":"稳定肩胛","recordingRule":"总重"}]}
+        """.utf8)
+        let old = try JSONDecoder().decode(ExerciseCatalogDocument.self, from: legacy)
+        try old.validate()
+        let press = try XCTUnwrap(old.exercises.first)
+        XCTAssertEqual(press.subRegion, "")
+        XCTAssertTrue(press.aliases.isEmpty && press.setupSteps.isEmpty && press.commonMistakes.isEmpty)
+        XCTAssertFalse(press.unilateral || press.isWarmup)
+        XCTAssertEqual(press.difficulty, .intermediate)
+        XCTAssertTrue(press.warmupForMuscles.isEmpty && press.tags.isEmpty)
+        XCTAssertEqual(press.volumeContributions, [VolumeContribution(bucket: "胸", weight: 1, isDirect: true)])
+    }
+
+    func testExerciseSearchAndFilters() {
+        let cuff = warmup("cuff", for: [.chest], region: "肩袖热身")
+        let catalog = ExerciseCatalog(exercises: [
+            cuff, warmup("second", for: [], region: "肩袖热身"), warmup("general", for: []),
+            warmup("wrist", for: [.biceps], region: "手腕"), warmup("old", for: [], region: "旧", status: .deprecated)
+        ])
+        for query in ["外旋", " eXterNAL ", "力带", "肩袖", "热身", "激活", "动态", "胸", " "] {
+            XCTAssertTrue(catalog.matchesSearch(cuff, query: query), query)
+        }
+        XCTAssertFalse(catalog.matchesSearch(cuff, query: "哑铃"))
+        XCTAssertEqual(catalog.subRegions(for: .warmup), ["肩袖热身", "手腕"])
+        XCTAssertEqual(catalog.exercises(in: nil, subRegion: "肩袖热身", equipment: "弹力带", query: "胸"), [cuff])
+        XCTAssertTrue(catalog.exercises(in: .chest, query: "胸").isEmpty)
+        XCTAssertTrue(catalog.exercises(in: .warmup, equipment: "杠铃").isEmpty)
+    }
+
+    func testFavoritesDecodeMissingFieldAndPreserveOrderInBackup() throws {
+        var preferences = try JSONDecoder().decode(UserPreferences.self, from: Data(#"{"reminderHour":8}"#.utf8))
+        XCTAssertTrue(preferences.favoriteExerciseIDs.isEmpty)
+        XCTAssertEqual(preferences.reminderHour, 8)
+        preferences.favoriteExerciseIDs = ["cuff", "chest-smith-flat-press"]
+        let database = GymF1reDatabase(preferences: preferences)
+        XCTAssertEqual(try GymF1reDatabase.decode(database.encoded()).preferences, preferences)
+    }
+
+    func testWarmupExcludedFromPlannedAndRecordedVolume() {
+        let exercise = warmup("chest-smith-flat-press", for: [.chest])
+        let catalog = ExerciseCatalog(exercises: [exercise])
+        let audit = FractionalVolumeAudit(phaseIndex: 0, scheduleMode: .weeklySixDay, catalog: catalog)
+        XCTAssertEqual(audit.totalBlockSets, 80 - 3)
+        XCTAssertTrue(audit.metrics.allSatisfy { $0.effectiveWeeklySets == 0 })
+        let log = ExerciseLog(exerciseID: exercise.id, exerciseName: exercise.name, muscle: .warmup,
+                              targetSets: 1, targetReps: 10, restSeconds: 30,
+                              sets: [SetEntry(index: 1, weightHalfKg: 10, reps: 10, isCompleted: true)])
+        let active = ActiveWorkout(day: Day(), templateID: "test", title: "热身", subtitle: "", phaseIndex: 0, exercises: [log])
+        XCTAssertEqual(active.totalTargetSets, 0)
+        XCTAssertEqual(active.completedSetsCount, 0)
+        XCTAssertEqual(active.totalTonnageHalfKg, 0)
+    }
+
+    func testTextOnlyAndPosterOnlyEntriesDoNotCountAsVideos() {
+        let poster = MediaAssetFile(sha256: String(repeating: "a", count: 64), byteCount: 10, path: "p/demo.jpg")
+        let index = MediaManifestIndex(entries: [
+            MediaManifestEntry(exerciseID: "text", video: nil, poster: nil),
+            MediaManifestEntry(exerciseID: "poster", video: nil, poster: poster)
+        ])
+        XCTAssertNil(index.entry(for: "missing"))
+        XCTAssertEqual(index.videoCount, 0)
+        XCTAssertEqual(index.totalVideoBytes, 0)
+
+        // Incremental manifest overlay must preserve unrelated existing entries
+        let video = MediaAssetFile(sha256: String(repeating: "b", count: 64), byteCount: 2048, path: "v/demo.mp4")
+        let overlay = MediaManifestDocument(contentVersion: 2, entries: [
+            MediaManifestEntry(exerciseID: "added", video: video, poster: poster)
+        ])
+        let merged = index.merging(overlay: overlay)
+        XCTAssertEqual(merged.contentVersion, 2)
+        XCTAssertEqual(merged.entries.count, 3)
+        XCTAssertNotNil(merged.entry(for: "poster"))
+        XCTAssertNotNil(merged.entry(for: "added")?.video)
+    }
+
+    func testMultiMuscleWarmupsBalanceSecondaryTargets() {
+        let backWarmups = (1...5).map { warmup("back-\($0)", for: [.back]) }
+        let bicepWarmup = warmup("bicep-1", for: [.biceps])
+        let catalog = ExerciseCatalog(exercises: backWarmups + [bicepWarmup])
+        let top6 = Array(catalog.warmups(for: [.back, .biceps]).prefix(6))
+        XCTAssertTrue(top6.contains(where: { $0.id == "bicep-1" }), "Secondary muscle warmup should be included in top-6 recommendation")
     }
 
     private func makeWorkout(day: Day, template: WorkoutTemplate, weightHalfKg: Int) -> CompletedWorkout {

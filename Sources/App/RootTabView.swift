@@ -21,10 +21,21 @@ struct RootTabView: View {
         .fullScreenCover(item: $store.videoRequest) { request in
             CinemaVideoSheet(
                 exercise: request.exercise,
-                catalog: store.mediaCatalog,
+                mediaStore: store.mediaStore,
                 defaultMuted: store.database.preferences.videoMutedByDefault,
                 onClose: { store.videoRequest = nil }
             )
+        }
+        .alert(
+            "历史数据保护提示",
+            isPresented: Binding(
+                get: { store.databaseRecoveryWarning != nil },
+                set: { if !$0 { store.databaseRecoveryWarning = nil } }
+            )
+        ) {
+            Button("我知道了", role: .cancel) { store.databaseRecoveryWarning = nil }
+        } message: {
+            Text(store.databaseRecoveryWarning ?? "")
         }
         .overlay(alignment: .top) {
             if let toast = store.toastMessage {

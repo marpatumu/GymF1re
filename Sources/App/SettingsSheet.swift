@@ -141,7 +141,7 @@ struct SettingsSheet: View {
                     }
                 }
 
-                if store.mediaStore.offlineVideoCount > 0 {
+                if store.mediaStore.offlineVideoCount > 0 || store.mediaStore.offlineVideoBytes > 0 {
                     Button(role: .destructive) {
                         confirmingClearOffline = true
                     } label: {

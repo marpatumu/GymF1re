@@ -215,14 +215,14 @@ final class GymF1reUITests: XCTestCase {
         let pickerSearch = app.textFields["add-exercise-search"].firstMatch
         XCTAssertTrue(pickerSearch.waitForExistence(timeout: 6))
         pickerSearch.tap()
-        // Pure alias search ("抗旋推举" does not appear in exercise name "龙门架帕洛夫推举")
-        pickerSearch.typeText("抗旋推举")
-        let pallof = app.buttons["picker-exercise-abs-pallof-press"].firstMatch
-        XCTAssertTrue(pallof.waitForExistence(timeout: 5), "Alias search should locate Pallof Press")
+        // Pure alias search ("空中自行车" does not appear in exercise name "仰卧蹬车", LEGACY_26 guaranteed active)
+        pickerSearch.typeText("空中自行车")
+        let bicycle = app.buttons["picker-exercise-abs-bicycle-crunch"].firstMatch
+        XCTAssertTrue(bicycle.waitForExistence(timeout: 5), "Alias search should locate Bicycle Crunch")
         capture("20-Add-Exercise")
-        pallof.tap()
+        bicycle.tap()
         XCTAssertTrue(pickerSearch.waitForNonExistence(timeout: 5))
-        let addedCard = app.buttons["active-video-abs-pallof-press"].firstMatch
+        let addedCard = app.buttons["active-video-abs-bicycle-crunch"].firstMatch
         for _ in 0..<4 where !addedCard.exists {
             app.swipeUp()
         }

@@ -467,39 +467,49 @@ final class AppStore {
     }
 
     func addExerciseToActiveWorkout(_ def: ExerciseDefinition, sets: Int = 3, reps: Int = 10) {
+        let resolved = exerciseCatalog.exercise(def.id) ?? def
+        guard resolved.status == .active else {
+            showToast("「\(resolved.name)」已下线，无法加入训练")
+            return
+        }
         guard var active = database.activeWorkout else { return }
-        if let existingIndex = active.exercises.firstIndex(where: { $0.exerciseID == def.id }) {
+        if let existingIndex = active.exercises.firstIndex(where: { $0.exerciseID == resolved.id }) {
             let last = active.exercises[existingIndex].sets.last
             let nextNum = active.exercises[existingIndex].sets.count + 1
             let extra = SetEntry(
                 index: nextNum,
                 weightHalfKg: last?.weightHalfKg ?? 0,
                 reps: last?.reps ?? max(1, min(100, reps)),
-                isWarmup: def.isWarmup,
+                isWarmup: resolved.isWarmup,
                 isCompleted: false
             )
             active.exercises[existingIndex].sets.append(extra)
             var updated = database
             updated.activeWorkout = active
             guard saveWorkoutChange(updated) else { return }
-            showToast("「\(def.name)」已在训练中，已追加 1 组")
+            showToast("「\(resolved.name)」已在训练中，已追加 1 组")
             return
         }
-        active.exercises.append(exerciseLog(for: def, on: active.day, sets: sets, reps: reps))
+        active.exercises.append(exerciseLog(for: resolved, on: active.day, sets: sets, reps: reps))
         var updated = database
         updated.activeWorkout = active
         guard saveWorkoutChange(updated) else { return }
-        showToast("已添加「\(def.name)」")
+        showToast("已添加「\(resolved.name)」")
     }
 
     func swapExercise(at exerciseIndex: Int, with replacement: ExerciseDefinition) {
+        let resolved = exerciseCatalog.exercise(replacement.id) ?? replacement
+        guard resolved.status == .active else {
+            showToast("「\(resolved.name)」已下线，无法替换为该动作")
+            return
+        }
         guard var active = database.activeWorkout,
               active.exercises.indices.contains(exerciseIndex) else { return }
         let current = active.exercises[exerciseIndex]
-        active.exercises[exerciseIndex] = exerciseLog(for: replacement, on: active.day, sets: current.targetSets, reps: current.targetReps)
+        active.exercises[exerciseIndex] = exerciseLog(for: resolved, on: active.day, sets: current.targetSets, reps: current.targetReps)
         database.activeWorkout = active
         persist()
-        showToast("已替换为「\(replacement.name)」")
+        showToast("已替换为「\(resolved.name)」")
     }
 
     @discardableResult

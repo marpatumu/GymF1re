@@ -528,6 +528,175 @@ final class GymF1reCoreTests: XCTestCase {
         XCTAssertTrue(top6.contains(where: { $0.id == "bicep-1" }), "Secondary muscle warmup should be included in top-6 recommendation")
     }
 
+    func testDeprecatedExerciseHidingAndHistoryLookupSafety() {
+        let activeMain = ExerciseDefinition(
+            id: "chest-active-main",
+            name: "史密斯平板卧推",
+            muscle: .chest,
+            equipment: ["史密斯架"],
+            role: "主项复合",
+            movementPattern: "horizontal-press",
+            defaultRestSeconds: 120,
+            technique: "稳定肩胛",
+            recordingRule: "总重",
+            alternativeIDs: ["chest-retired-press", "chest-active-alt"]
+        )
+        let activeAlt = ExerciseDefinition(
+            id: "chest-active-alt",
+            name: "哑铃平板卧推",
+            muscle: .chest,
+            equipment: ["哑铃"],
+            role: "复合辅助",
+            movementPattern: "horizontal-press",
+            defaultRestSeconds: 90,
+            technique: "控制下放",
+            recordingRule: "单只哑铃重量"
+        )
+        let retired = ExerciseDefinition(
+            id: "chest-retired-press",
+            name: "已下线悍马推胸",
+            muscle: .chest,
+            equipment: ["悍马机"],
+            role: "复合辅助",
+            movementPattern: "horizontal-press",
+            defaultRestSeconds: 90,
+            technique: "沉肩推起",
+            recordingRule: "单侧挂片",
+            status: .deprecated
+        )
+
+        let catalog = ExerciseCatalog(exercises: [activeMain, activeAlt, retired], contentVersion: 3)
+        XCTAssertEqual(catalog.activeExercises.map(\.id), ["chest-active-main", "chest-active-alt"])
+        XCTAssertEqual(catalog.exercises(in: .chest).map(\.id), ["chest-active-main", "chest-active-alt"])
+        XCTAssertTrue(catalog.exercises(in: nil, query: "悍马").isEmpty)
+        XCTAssertEqual(catalog.alternatives(for: "chest-active-main").map(\.id), ["chest-active-alt"])
+        // Historical workouts referencing deprecated IDs still resolve safely
+        XCTAssertEqual(catalog.exercise("chest-retired-press")?.status, .deprecated)
+        XCTAssertEqual(catalog.exercise("chest-retired-press")?.name, "已下线悍马推胸")
+    }
+
+    func testManifestTombstoneDecodingAndActiveOnlyVideoCounts() throws {
+        let shaA = String(repeating: "a", count: 64)
+        let shaB = String(repeating: "b", count: 64)
+        let shaPoster = String(repeating: "c", count: 64)
+
+        let activeEx = ExerciseDefinition(
+            id: "chest-active",
+            name: "活跃卧推",
+            muscle: .chest,
+            role: "主项",
+            defaultRestSeconds: 90,
+            technique: "稳定肩胛",
+            recordingRule: "总重",
+            status: .active
+        )
+        let deprecatedEx = ExerciseDefinition(
+            id: "chest-deprecated",
+            name: "已下线动作",
+            muscle: .chest,
+            role: "辅助",
+            defaultRestSeconds: 90,
+            technique: "稳定肩胛",
+            recordingRule: "总重",
+            status: .deprecated
+        )
+        let catalog = ExerciseCatalog(exercises: [activeEx, deprecatedEx], contentVersion: 3)
+
+        // Active-only video counts ignore deprecated entries even if manifest still carries a video
+        let preTombstoneManifest = MediaManifestIndex(entries: [
+            MediaManifestEntry(
+                exerciseID: "chest-active",
+                video: MediaAssetFile(sha256: shaA, byteCount: 1000, path: "v/\(shaA).mp4"),
+                poster: MediaAssetFile(sha256: shaPoster, byteCount: 200, path: "p/\(shaPoster).jpg")
+            ),
+            MediaManifestEntry(
+                exerciseID: "chest-deprecated",
+                video: MediaAssetFile(sha256: shaB, byteCount: 5000, path: "v/\(shaB).mp4"),
+                poster: nil
+            ),
+        ], contentVersion: 2)
+        XCTAssertEqual(preTombstoneManifest.videoCount, 2)
+        XCTAssertEqual(preTombstoneManifest.videoCount(in: catalog), 1)
+        XCTAssertEqual(preTombstoneManifest.totalVideoBytes(in: catalog), 1000)
+        XCTAssertEqual(preTombstoneManifest.activeVideoSHAs(in: catalog), [shaA])
+        XCTAssertEqual(preTombstoneManifest.activePosterSHAs(in: catalog), [shaPoster])
+
+        // Tombstone JSON with all required non-optional metadata decodes cleanly and clears deprecated video
+        let tombstoneJSON = Data("""
+        {
+          "format": "gymf1re-media-manifest",
+          "schemaVersion": 2,
+          "contentVersion": 3,
+          "minAppVersion": "1.6.0",
+          "entries": [
+            {
+              "exerciseID": "chest-deprecated",
+              "video": null,
+              "poster": null,
+              "author": "",
+              "sourceURL": "",
+              "sourceStart": 0,
+              "sourceEnd": 0
+            }
+          ]
+        }
+        """.utf8)
+        let tombstoneDoc = try MediaManifestIndex.decodeSafe(tombstoneJSON)
+        let merged = preTombstoneManifest.merging(overlay: tombstoneDoc)
+        XCTAssertEqual(merged.contentVersion, 3)
+        XCTAssertNil(merged.entry(for: "chest-deprecated")?.video)
+        XCTAssertNil(merged.entry(for: "chest-deprecated")?.poster)
+        XCTAssertEqual(merged.videoCount, 1)
+        XCTAssertEqual(merged.videoCount(in: catalog), 1)
+
+        // Tombstone missing required metadata fields must fail decoding
+        let incompleteTombstoneJSON = Data("""
+        {
+          "format": "gymf1re-media-manifest",
+          "schemaVersion": 2,
+          "contentVersion": 3,
+          "minAppVersion": "1.6.0",
+          "entries": [
+            { "exerciseID": "chest-deprecated", "video": null, "poster": null }
+          ]
+        }
+        """.utf8)
+        XCTAssertThrowsError(try MediaManifestIndex.decodeSafe(incompleteTombstoneJSON))
+    }
+
+    func testWarmupAlternativesScopeToSubRegionAndTargetMuscles() {
+        let wristPrimary = ExerciseDefinition(
+            id: "warmup-wrist-1",
+            name: "腕关节热身",
+            muscle: .warmup,
+            equipment: ["徒手"],
+            role: "激活",
+            movementPattern: "wrist-mobility",
+            defaultRestSeconds: 30,
+            technique: "轻柔绕环",
+            recordingRule: "每侧计次",
+            alternativeIDs: ["warmup-wrist-retired"],
+            status: .active,
+            subRegion: "手腕热身",
+            warmupForMuscles: [.biceps]
+        )
+        let wristRetired = warmup("warmup-wrist-retired", for: [.biceps], region: "手腕热身", status: .deprecated)
+        let wristSameRegion = warmup("warmup-wrist-2", for: [.biceps, .chest], region: "手腕热身")
+        let bicepOtherRegion = warmup("warmup-bicep-band", for: [.biceps], region: "肘部热身")
+        let unrelatedAbs = warmup("warmup-abs-deadbug", for: [.abs], region: "核心激活")
+
+        let catalog = ExerciseCatalog(exercises: [
+            wristPrimary, wristRetired, wristSameRegion, bicepOtherRegion, unrelatedAbs
+        ])
+        let alts = catalog.alternatives(for: "warmup-wrist-1")
+        XCTAssertEqual(alts.map(\.id), ["warmup-wrist-2", "warmup-bicep-band"])
+        XCTAssertFalse(alts.contains(where: { $0.id == "warmup-wrist-retired" }))
+        XCTAssertFalse(alts.contains(where: { $0.id == "warmup-abs-deadbug" }))
+
+        // Isolated body-part warmup does not recommend unrelated body-part warmups
+        XCTAssertTrue(catalog.alternatives(for: "warmup-abs-deadbug").isEmpty)
+    }
+
     private func makeWorkout(day: Day, template: WorkoutTemplate, weightHalfKg: Int) -> CompletedWorkout {
         let logs: [ExerciseLog] = template.exercises.map { planned in
             let def = ScientificProgram.exercise(planned.exerciseID)!

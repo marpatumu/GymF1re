@@ -24,7 +24,7 @@ struct ExerciseDetailSheet: View {
         let accent = EmberTheme.muscleColor(ex.muscle, scheme: scheme)
         let isFav = store.isFavoriteExercise(ex.id)
         let vState = store.mediaStore.videoState(for: ex.id)
-        let alternatives = Array(store.alternatives(for: ex.id).prefix(6))
+        let alternatives = Array(store.alternatives(for: ex.id).filter { $0.status == .active }.prefix(6))
         let lastLog = OverloadAdvisor.lastLog(for: ex.id, before: store.today.adding(1), in: store.database.workouts)
         let bestHalfKg = store.database.workouts
             .flatMap(\.exercises)
@@ -216,6 +216,9 @@ struct ExerciseDetailSheet: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
+                    if exercise.status == .deprecated {
+                        EmberBadge(text: "已下线动作", foreground: Color.secondary, background: EmberTheme.elevated(scheme))
+                    }
                     EmberBadge(text: exercise.difficulty.title, foreground: accent, background: accent.opacity(0.14))
                     EmberBadge(text: exercise.role, foreground: Color.primary, background: EmberTheme.elevated(scheme))
                     if exercise.unilateral {
@@ -386,8 +389,10 @@ struct ExerciseDetailSheet: View {
                 HStack(spacing: 10) {
                     ForEach(alternatives) { alt in
                         Button {
+                            let resolved = store.exercise(alt.id) ?? alt
+                            guard resolved.status == .active else { return }
                             withAnimation(.easeInOut(duration: 0.2)) {
-                                currentExercise = alt
+                                currentExercise = resolved
                             }
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
@@ -420,9 +425,9 @@ struct ExerciseDetailSheet: View {
     // MARK: - Sticky Bottom Action Bar
 
     private func bottomActionBar(exercise: ExerciseDefinition, videoState: VideoItemState) -> some View {
-        let hasActiveWorkout = store.database.activeWorkout != nil
+        let canAddToWorkout = store.database.activeWorkout != nil && exercise.status == .active
         return HStack(spacing: 10) {
-            if !videoState.isPlayableLocally && videoState != .noVideo {
+            if exercise.status == .active && !videoState.isPlayableLocally && videoState != .noVideo {
                 Button {
                     Task { _ = await store.mediaStore.downloadVideo(for: exercise.id, pinOffline: true) }
                 } label: {
@@ -441,11 +446,11 @@ struct ExerciseDetailSheet: View {
                     .font(.subheadline.weight(.bold))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .gymGlassButton(prominent: !hasActiveWorkout)
+            .gymGlassButton(prominent: !canAddToWorkout)
             .tint(EmberTheme.ember)
             .accessibilityIdentifier("detail-play-video")
 
-            if hasActiveWorkout {
+            if canAddToWorkout {
                 Button {
                     if let onAddToWorkout {
                         onAddToWorkout(exercise)

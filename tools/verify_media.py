@@ -86,11 +86,16 @@ def verify_catalog(catalog_path: Path | zipfile.Path) -> set[str]:
     assert len(exercises) >= 26, f"Expected >=26 exercises, got {len(exercises)}"
 
     ids: set[str] = set()
+    active_ids: set[str] = set()
     muscles = {"胸", "肩", "背", "三头", "二头", "腹", "热身"}
     for ex in exercises:
         eid = ex["id"]
         assert eid not in ids, f"Duplicate exercise ID: {eid}"
         ids.add(eid)
+        status = ex.get("status")
+        assert status in ("active", "deprecated"), f"Invalid status on {eid}: {status!r}"
+        if status == "active":
+            active_ids.add(eid)
         assert ex.get("muscle") in muscles, f"Invalid muscle on {eid}"
         assert all(target in muscles for target in ex.get("warmupForMuscles", [])), f"Invalid warmup target on {eid}"
         assert ex.get("difficulty", "intermediate") in ("beginner", "intermediate", "advanced"), f"Invalid difficulty on {eid}"
@@ -101,6 +106,8 @@ def verify_catalog(catalog_path: Path | zipfile.Path) -> set[str]:
 
     missing_legacy = LEGACY_26_IDS - ids
     assert not missing_legacy, f"Missing frozen legacy IDs: {sorted(missing_legacy)}"
+    inactive_legacy = LEGACY_26_IDS - active_ids
+    assert not inactive_legacy, f"Frozen legacy IDs must remain active: {sorted(inactive_legacy)}"
     return ids
 
 
@@ -118,10 +125,19 @@ def verify_manifest(manifest_path: Path | zipfile.Path, exercise_ids: set[str] |
         assert eid not in seen, f"Duplicate manifest entry: {eid}"
         seen.add(eid)
         assert exercise_ids is None or eid in exercise_ids, f"Manifest references unknown exerciseID: {eid}"
+        # Swift MediaManifestEntry requires non-optional Codable metadata fields even on tombstones.
+        assert isinstance(entry.get("author"), str), f"Missing or non-string author for {eid}"
+        assert isinstance(entry.get("sourceURL"), str), f"Missing or non-string sourceURL for {eid}"
+        for numeric_field in ("sourceStart", "sourceEnd"):
+            val = entry.get(numeric_field)
+            assert isinstance(val, (int, float)) and not isinstance(val, bool), (
+                f"Missing or non-numeric {numeric_field} for {eid}: {val!r}"
+            )
         for kind in ("video", "poster"):
             asset = entry.get(kind)
             if asset is None:
                 continue
+            assert isinstance(asset, dict), f"Invalid {kind} object for {eid}"
             assert is_sha256(asset["sha256"]), f"Invalid {kind} SHA-256 for {eid}"
             assert type(asset["byteCount"]) is int and asset["byteCount"] > 0, f"Invalid {kind} byteCount for {eid}"
             rel = asset["path"]
@@ -135,7 +151,7 @@ def verify_bundled_posters(entries: list[dict], posters_dir: Path | zipfile.Path
     for entry in entries:
         eid = entry["exerciseID"]
         poster = entry.get("poster")
-        if not poster:
+        if poster is None:
             continue
         sha = poster["sha256"]
         path = posters_dir / f"{sha}.jpg"

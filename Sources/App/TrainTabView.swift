@@ -1152,7 +1152,7 @@ private struct AddExercisePickerSheet: View {
                     Image(systemName: "magnifyingglass")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
-                    TextField("搜索 100 个动作、俗称或器械", text: $searchText)
+                    TextField("搜索 \(store.exerciseCatalog.activeExercises.count) 个动作、俗称或器械", text: $searchText)
                         .font(.subheadline)
                         .textInputAutocapitalization(.never)
                         .disableAutocorrection(true)

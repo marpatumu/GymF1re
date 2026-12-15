@@ -1,7 +1,7 @@
 {
   "format": "gymf1re-exercise-catalog",
   "schemaVersion": 2,
-  "contentVersion": 2,
+  "contentVersion": 3,
   "minAppVersion": "1.6.0",
   "exercises": [
     {
@@ -26,8 +26,7 @@
       "alternativeIDs": [
         "chest-dumbbell-flat-press",
         "chest-machine-incline-press",
-        "chest-barbell-flat-press",
-        "chest-hammer-flat-press"
+        "chest-barbell-flat-press"
       ],
       "volumeContributions": [
         {
@@ -46,7 +45,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.douyin.com/video/7667176928184454436",
+      "sourceURL": "https://www.bilibili.com/video/BV1FEBxY3E4c",
       "status": "active",
       "subRegion": "中胸",
       "aliases": [
@@ -94,8 +93,7 @@
       "alternativeIDs": [
         "chest-machine-incline-press",
         "chest-dumbbell-flat-press",
-        "chest-smith-incline-press",
-        "chest-hammer-incline-press"
+        "chest-smith-incline-press"
       ],
       "volumeContributions": [
         {
@@ -114,7 +112,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.douyin.com/video/7667176928184454436",
+      "sourceURL": "https://www.bilibili.com/video/BV1aa4y1o7XA",
       "status": "active",
       "subRegion": "上胸",
       "aliases": [
@@ -157,8 +155,7 @@
       "recordingRule": "按同一器械标示记录",
       "alternativeIDs": [
         "chest-high-cable-fly",
-        "chest-low-cable-fly",
-        "chest-dumbbell-incline-fly"
+        "chest-low-cable-fly"
       ],
       "volumeContributions": [
         {
@@ -215,7 +212,6 @@
       "alternativeIDs": [
         "chest-dumbbell-incline-press",
         "chest-smith-flat-press",
-        "chest-hammer-incline-press",
         "chest-smith-incline-press"
       ],
       "volumeContributions": [
@@ -283,8 +279,7 @@
       "alternativeIDs": [
         "chest-smith-flat-press",
         "chest-dumbbell-incline-press",
-        "chest-barbell-flat-press",
-        "chest-hammer-flat-press"
+        "chest-barbell-flat-press"
       ],
       "volumeContributions": [
         {
@@ -402,8 +397,7 @@
       "alternativeIDs": [
         "back-neutral-close-lat-pulldown",
         "back-pronated-cable-row",
-        "back-wide-pullup",
-        "back-hammer-lat-pulldown"
+        "back-wide-pullup"
       ],
       "volumeContributions": [
         {
@@ -422,7 +416,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
+      "sourceURL": "https://www.douyin.com/video/7600619216958695537",
       "status": "active",
       "subRegion": "背阔肌宽度",
       "aliases": [
@@ -469,7 +463,6 @@
       "alternativeIDs": [
         "back-pronated-cable-row",
         "back-neutral-close-lat-pulldown",
-        "back-hammer-dy-row",
         "back-single-arm-dumbbell-row"
       ],
       "volumeContributions": [
@@ -489,7 +482,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
+      "sourceURL": "https://www.douyin.com/video/7551409947079216430",
       "status": "active",
       "subRegion": "背阔肌下段",
       "aliases": [
@@ -532,8 +525,7 @@
       "recordingRule": "按同一器械标示记录",
       "alternativeIDs": [
         "back-neutral-close-lat-pulldown",
-        "back-single-arm-cable-pulldown",
-        "back-dumbbell-pullover"
+        "back-single-arm-cable-pulldown"
       ],
       "volumeContributions": [
         {
@@ -542,7 +534,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
+      "sourceURL": "https://www.douyin.com/video/7660908141084871976",
       "status": "active",
       "subRegion": "背阔肌孤立",
       "aliases": [
@@ -609,7 +601,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
+      "sourceURL": "https://www.douyin.com/video/7600619216958695537",
       "status": "active",
       "subRegion": "背阔肌下段",
       "aliases": [
@@ -655,9 +647,8 @@
       "recordingRule": "按同一器械标示记录",
       "alternativeIDs": [
         "back-neutral-close-cable-row",
-        "back-pronated-wide-lat-pulldown",
-        "back-wide-elbow-cable-row",
-        "back-chest-supported-seal-row"
+        "back-t-bar-row",
+        "back-bent-over-barbell-row"
       ],
       "volumeContributions": [
         {
@@ -721,9 +712,8 @@
       "technique": "高靠背坐稳核心收紧，大臂置于肩胛平面（略前倾约 30°），下放至耳侧垂直推起。",
       "recordingRule": "哑铃记录单只重量",
       "alternativeIDs": [
-        "shoulder-dumbbell-lateral-raise",
-        "shoulder-machine-press",
-        "shoulder-arnold-press"
+        "shoulder-smith-seated-press",
+        "shoulder-dumbbell-lateral-raise"
       ],
       "volumeContributions": [
         {
@@ -785,8 +775,7 @@
       "recordingRule": "哑铃记录单只重量",
       "alternativeIDs": [
         "shoulder-single-cable-lateral-raise",
-        "shoulder-cable-y-raise",
-        "shoulder-machine-lateral-raise"
+        "shoulder-cable-y-raise"
       ],
       "volumeContributions": [
         {
@@ -838,8 +827,7 @@
       "recordingRule": "记录单侧标示负重（每侧完成目标次数）",
       "alternativeIDs": [
         "shoulder-dumbbell-lateral-raise",
-        "shoulder-cable-y-raise",
-        "shoulder-machine-lateral-raise"
+        "shoulder-cable-y-raise"
       ],
       "volumeContributions": [
         {
@@ -891,7 +879,6 @@
       "recordingRule": "按同一器械标示记录",
       "alternativeIDs": [
         "shoulder-standing-rope-face-pull",
-        "shoulder-cable-cross-rear-fly",
         "shoulder-bent-over-dumbbell-rear-fly"
       ],
       "volumeContributions": [
@@ -946,7 +933,7 @@
       "recordingRule": "按同一器械标示记录",
       "alternativeIDs": [
         "shoulder-reverse-pec-deck",
-        "shoulder-cable-cross-rear-fly"
+        "shoulder-bent-over-dumbbell-rear-fly"
       ],
       "volumeContributions": [
         {
@@ -1057,8 +1044,7 @@
       "recordingRule": "记录单侧标示负重（每侧完成目标组次）",
       "alternativeIDs": [
         "triceps-rope-pushdown",
-        "triceps-overhead-rope-extension",
-        "triceps-reverse-grip-pushdown"
+        "triceps-overhead-rope-extension"
       ],
       "volumeContributions": [
         {
@@ -1322,7 +1308,6 @@
       "recordingRule": "徒手动作外加重量记 0 kg（每侧 10 次）",
       "alternativeIDs": [
         "abs-bicycle-crunch",
-        "abs-cable-woodchopper",
         "abs-side-plank"
       ],
       "volumeContributions": [
@@ -1480,7 +1465,6 @@
       "recordingRule": "徒手动作外加重量记 0 kg（每侧 10 次）",
       "alternativeIDs": [
         "abs-alternating-heel-touch",
-        "abs-cable-woodchopper",
         "abs-side-plank"
       ],
       "volumeContributions": [
@@ -1563,8 +1547,7 @@
       ],
       "alternativeIDs": [
         "chest-smith-flat-press",
-        "chest-dumbbell-flat-press",
-        "chest-hammer-flat-press"
+        "chest-dumbbell-flat-press"
       ],
       "volumeContributions": [
         {
@@ -1583,7 +1566,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1ra411d7y4",
+      "sourceURL": "https://www.bilibili.com/video/BV1kx4y1U714",
       "status": "active"
     },
     {
@@ -1629,8 +1612,7 @@
       ],
       "alternativeIDs": [
         "chest-smith-incline-press",
-        "chest-dumbbell-incline-press",
-        "chest-hammer-incline-press"
+        "chest-dumbbell-incline-press"
       ],
       "volumeContributions": [
         {
@@ -1649,7 +1631,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1di42197hF",
+      "sourceURL": "https://www.bilibili.com/video/BV1u1421D7jk",
       "status": "active"
     },
     {
@@ -1696,7 +1678,6 @@
       ],
       "alternativeIDs": [
         "chest-dumbbell-incline-press",
-        "chest-hammer-incline-press",
         "chest-barbell-incline-press"
       ],
       "volumeContributions": [
@@ -1784,7 +1765,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1AUiRYxEPp",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "chest-hammer-incline-press",
@@ -1851,7 +1832,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV14q4PeEE5F",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "chest-seated-machine-press",
@@ -1895,8 +1876,9 @@
         "力竭友好"
       ],
       "alternativeIDs": [
-        "chest-hammer-flat-press",
-        "chest-smith-flat-press"
+        "chest-smith-flat-press",
+        "chest-dumbbell-flat-press",
+        "chest-machine-incline-press"
       ],
       "volumeContributions": [
         {
@@ -1915,7 +1897,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1Zf4y1T7QA",
+      "sourceURL": "https://www.bilibili.com/video/BV1AC411x7np",
       "status": "active"
     },
     {
@@ -2028,8 +2010,9 @@
         "恒定张力"
       ],
       "alternativeIDs": [
-        "chest-dumbbell-incline-fly",
-        "chest-pec-deck-fly"
+        "chest-pec-deck-fly",
+        "chest-high-cable-fly",
+        "chest-dumbbell-incline-press"
       ],
       "volumeContributions": [
         {
@@ -2043,7 +2026,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1Ws4y1B78V",
+      "sourceURL": "https://www.bilibili.com/video/BV1Gibgz6EhM",
       "status": "active"
     },
     {
@@ -2097,7 +2080,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV19a4y1q7dg",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "chest-standard-pushup",
@@ -2162,7 +2145,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1Ra4y177vh",
+      "sourceURL": "https://www.bilibili.com/video/BV1Ta411K72v",
       "status": "active"
     },
     {
@@ -2228,7 +2211,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1x54y127H4",
+      "sourceURL": "https://www.bilibili.com/video/BV1tf421Q7th",
       "status": "active"
     },
     {
@@ -2293,7 +2276,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV16T4y1a7Wh",
+      "sourceURL": "https://www.douyin.com/video/7660908141084871976",
       "status": "active"
     },
     {
@@ -2478,7 +2461,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1NLpuzCEYd",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "back-bent-over-barbell-row",
@@ -2523,8 +2506,7 @@
       ],
       "alternativeIDs": [
         "back-t-bar-row",
-        "back-single-arm-dumbbell-row",
-        "back-hammer-dy-row"
+        "back-single-arm-dumbbell-row"
       ],
       "volumeContributions": [
         {
@@ -2543,7 +2525,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1s3X8YaESd",
+      "sourceURL": "https://www.bilibili.com/video/BV1YG411S7o9",
       "status": "active"
     },
     {
@@ -2589,8 +2571,9 @@
         "背阔厚度"
       ],
       "alternativeIDs": [
-        "back-hammer-dy-row",
-        "back-neutral-close-cable-row"
+        "back-neutral-close-cable-row",
+        "back-t-bar-row",
+        "back-bent-over-barbell-row"
       ],
       "volumeContributions": [
         {
@@ -2609,7 +2592,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1kwiQBzEyZ",
+      "sourceURL": "https://www.bilibili.com/video/BV1Vh411775b",
       "status": "active"
     },
     {
@@ -2656,8 +2639,9 @@
         "大重量友好"
       ],
       "alternativeIDs": [
-        "back-chest-supported-seal-row",
-        "back-bent-over-barbell-row"
+        "back-bent-over-barbell-row",
+        "back-pronated-cable-row",
+        "back-single-arm-dumbbell-row"
       ],
       "volumeContributions": [
         {
@@ -2743,7 +2727,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1e44y117GC",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "back-hammer-dy-row",
@@ -2803,7 +2787,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1SV1YzrEYZ",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "back-hammer-high-row",
@@ -2868,7 +2852,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV13r421x7pZ",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "back-wide-elbow-cable-row",
@@ -2933,7 +2917,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1srj26UEYG",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "back-dumbbell-pullover",
@@ -2994,7 +2978,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1Umtm6XE2q",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "shoulder-standing-barbell-ohp",
@@ -3062,7 +3046,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1gT411Q7Cb",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "shoulder-machine-press",
@@ -3127,7 +3111,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1b34y1G7rq",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "shoulder-arnold-press",
@@ -3192,7 +3176,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV11s4y1Q7R6",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "shoulder-smith-seated-press",
@@ -3235,8 +3219,8 @@
         "大重量友好"
       ],
       "alternativeIDs": [
-        "shoulder-machine-press",
-        "shoulder-seated-dumbbell-press"
+        "shoulder-seated-dumbbell-press",
+        "shoulder-dumbbell-lateral-raise"
       ],
       "volumeContributions": [
         {
@@ -3307,7 +3291,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1mL411r7kh",
+      "sourceURL": "https://www.bilibili.com/video/BV17hNXz6Exv",
       "status": "active"
     },
     {
@@ -3360,7 +3344,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV11qRpYEEYs",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "shoulder-bent-over-dumbbell-rear-fly",
@@ -3404,7 +3388,7 @@
       ],
       "alternativeIDs": [
         "shoulder-reverse-pec-deck",
-        "shoulder-cable-cross-rear-fly"
+        "shoulder-standing-rope-face-pull"
       ],
       "volumeContributions": [
         {
@@ -3413,7 +3397,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1US4y1C7fN",
+      "sourceURL": "https://www.bilibili.com/video/BV1Sy421i79H",
       "status": "active"
     },
     {
@@ -3468,7 +3452,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1ceD1BsEN8",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "shoulder-dumbbell-shrug",
@@ -3526,7 +3510,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1dv411k7yd",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "triceps-overhead-rope-extension",
@@ -3633,7 +3617,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1a1qAY8Ehm",
+      "sourceURL": "https://www.douyin.com/video/7637824322236662715",
       "status": "active"
     },
     {
@@ -3729,7 +3713,7 @@
       ],
       "alternativeIDs": [
         "triceps-rope-pushdown",
-        "triceps-reverse-grip-pushdown"
+        "triceps-single-cable-kickback"
       ],
       "volumeContributions": [
         {
@@ -3791,7 +3775,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV12L4y1j777",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "triceps-seated-dumbbell-overhead",
@@ -3843,7 +3827,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1TUa9zwE5r",
+      "sourceURL": "https://www.xiaohongshu.com/explore/68772bd0000000001c03682d",
       "status": "active"
     },
     {
@@ -3890,7 +3874,8 @@
       ],
       "alternativeIDs": [
         "triceps-ez-bar-skull-crusher",
-        "triceps-bench-dip"
+        "triceps-dumbbell-skull-crusher",
+        "triceps-rope-pushdown"
       ],
       "volumeContributions": [
         {
@@ -3909,7 +3894,7 @@
           "isDirect": false
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1FR4y1a7WE",
+      "sourceURL": "https://www.bilibili.com/video/BV1LEsZeVEyp",
       "status": "active"
     },
     {
@@ -3971,7 +3956,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1Ft4y197JS",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "biceps-incline-dumbbell-curl",
@@ -4023,7 +4008,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1Kz4y1m7Bo",
+      "sourceURL": "https://www.douyin.com/video/7648931004442846193",
       "status": "active"
     },
     {
@@ -4120,8 +4105,9 @@
         "小红书热门"
       ],
       "alternativeIDs": [
-        "biceps-hammer-machine-curl",
-        "biceps-concentration-curl"
+        "biceps-ez-bar-curl",
+        "biceps-seated-dumbbell-curl",
+        "biceps-cable-straight-bar-curl"
       ],
       "volumeContributions": [
         {
@@ -4183,7 +4169,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1He411971F",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "biceps-dumbbell-hammer-curl",
@@ -4286,7 +4272,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1AC4y1278s",
+      "sourceURL": "https://www.bilibili.com/video/BV1sw4m1k7JV",
       "status": "active"
     },
     {
@@ -4338,7 +4324,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1et4y1u7EJ",
+      "sourceURL": "https://www.bilibili.com/video/BV1vm421p749",
       "status": "active"
     },
     {
@@ -4392,7 +4378,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1Qg4y1272p",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "abs-kneeling-cable-crunch",
@@ -4445,7 +4431,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1ffUcYwE78",
+      "sourceURL": "https://www.bilibili.com/video/BV16EdAYXErg",
       "status": "active"
     },
     {
@@ -4545,8 +4531,9 @@
         "小红书热门"
       ],
       "alternativeIDs": [
+        "abs-standard-plank",
         "abs-kneeling-cable-crunch",
-        "abs-pallof-press"
+        "abs-hanging-leg-raise"
       ],
       "volumeContributions": [
         {
@@ -4555,7 +4542,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1Q4411y7iG",
+      "sourceURL": "https://www.bilibili.com/video/BV1FGCRYiEyj",
       "status": "active"
     },
     {
@@ -4608,7 +4595,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1syutzbEkn",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "abs-cable-woodchopper",
@@ -4660,7 +4647,7 @@
         }
       ],
       "sourceURL": "https://www.bilibili.com/video/BV1EHM2zPECm",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "abs-side-plank",
@@ -4703,8 +4690,9 @@
         "腰椎保护"
       ],
       "alternativeIDs": [
-        "abs-pallof-press",
-        "abs-alternating-heel-touch"
+        "abs-standard-plank",
+        "abs-alternating-heel-touch",
+        "abs-bicycle-crunch"
       ],
       "volumeContributions": [
         {
@@ -4713,7 +4701,7 @@
           "isDirect": true
         }
       ],
-      "sourceURL": "https://www.bilibili.com/video/BV1eF3tzjEMk",
+      "sourceURL": "https://www.xiaohongshu.com/explore/6a217c490000000006033529",
       "status": "active"
     },
     {
@@ -4760,11 +4748,10 @@
         "动态打开"
       ],
       "alternativeIDs": [
-        "warmup-doorframe-pec-dynamic",
-        "warmup-wall-angels"
+        "warmup-doorframe-pec-dynamic"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1eg4y1y7RP",
+      "sourceURL": "https://www.bilibili.com/video/BV1KndFYREYc",
       "status": "active"
     },
     {
@@ -4859,11 +4846,11 @@
         "胸椎灵活度"
       ],
       "alternativeIDs": [
-        "warmup-quadruped-thread-needle",
-        "warmup-cat-cow-spine"
+        "warmup-band-dislocate",
+        "warmup-doorframe-pec-dynamic"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1UihXz4Eec",
+      "sourceURL": "https://www.xiaohongshu.com/explore/687a5b1c000000000b02c2cf",
       "status": "active"
     },
     {
@@ -4912,7 +4899,7 @@
         "warmup-band-dislocate"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1rb4y1K78X",
+      "sourceURL": "https://www.bilibili.com/video/BV1D7tLe9En1",
       "status": "active"
     },
     {
@@ -4961,7 +4948,7 @@
         "warmup-band-dislocate"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1KndFYREYc",
+      "sourceURL": "https://www.bilibili.com/video/BV1bER4B4EtS",
       "status": "active"
     },
     {
@@ -5007,11 +4994,11 @@
         "百搭神动作"
       ],
       "alternativeIDs": [
-        "warmup-band-face-pull-activation",
-        "warmup-ytwl-activation"
+        "warmup-cat-cow-spine",
+        "warmup-quadruped-thread-needle"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1m8gDzcEPz",
+      "sourceURL": "https://www.bilibili.com/video/BV1CqXhYYESY",
       "status": "active"
     },
     {
@@ -5057,11 +5044,10 @@
         "零器械"
       ],
       "alternativeIDs": [
-        "warmup-quadruped-thread-needle",
-        "warmup-open-book-thoracic"
+        "warmup-quadruped-thread-needle"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1mE411B7YS",
+      "sourceURL": "https://www.xiaohongshu.com/explore/6a3271f00000000016024265",
       "status": "active"
     },
     {
@@ -5107,11 +5093,10 @@
         "小红书热门"
       ],
       "alternativeIDs": [
-        "warmup-open-book-thoracic",
         "warmup-cat-cow-spine"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1hadcYKEvV",
+      "sourceURL": "https://www.xiaohongshu.com/explore/693123c9000000000d03c7c7",
       "status": "active"
     },
     {
@@ -5160,7 +5145,7 @@
         "warmup-band-pull-apart"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1x54y127H4",
+      "sourceURL": "https://www.bilibili.com/video/BV1Qh411m7wy",
       "status": "active"
     },
     {
@@ -5207,7 +5192,7 @@
         "warmup-band-pull-apart"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1bT411L7t4",
+      "sourceURL": "https://www.bilibili.com/video/BV1hQxMehEKi",
       "status": "active"
     },
     {
@@ -5256,7 +5241,7 @@
         "warmup-band-face-pull-activation"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1NxBAB2ERM",
+      "sourceURL": "https://www.xiaohongshu.com/explore/68027e19000000001200fbed",
       "status": "active"
     },
     {
@@ -5308,7 +5293,7 @@
         "warmup-wall-angels"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1MP411j71F",
+      "sourceURL": "https://www.xiaohongshu.com/explore/6aced90e000000001500d6d3",
       "status": "active"
     },
     {
@@ -5359,7 +5344,7 @@
         "warmup-scarecrow-rotation"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1ys4y1o7vT",
+      "sourceURL": "https://www.xiaohongshu.com/explore/69cb9278000000001a0356e4",
       "status": "active"
     },
     {
@@ -5405,11 +5390,10 @@
         "零器械"
       ],
       "alternativeIDs": [
-        "warmup-wall-angels",
-        "warmup-band-pull-apart"
+        "warmup-wall-angels"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1t38XzDEWS",
+      "sourceURL": "https://www.xiaohongshu.com/explore/6a1ab7e2000000003701d4fc",
       "status": "active"
     },
     {
@@ -5454,11 +5438,10 @@
         "ALEX推荐"
       ],
       "alternativeIDs": [
-        "warmup-band-external-rotation",
-        "warmup-band-pull-apart"
+        "warmup-band-external-rotation"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV13z421z7Gf",
+      "sourceURL": "https://www.bilibili.com/video/BV1zi7ZzREtB",
       "status": "active"
     },
     {
@@ -5505,10 +5488,11 @@
         "全上肢通用"
       ],
       "alternativeIDs": [
-        "warmup-elbow-band-pump"
+        "warmup-dead-bug-core",
+        "warmup-bird-dog-core"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1wZSuYfEMx",
+      "sourceURL": "https://www.bilibili.com/video/BV1Zm4y1F7Kn",
       "status": "active"
     },
     {
@@ -5557,7 +5541,7 @@
       ],
       "volumeContributions": [],
       "sourceURL": "https://www.bilibili.com/video/BV1pE411v7JD",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "warmup-band-bicep-activation",
@@ -5605,7 +5589,7 @@
       ],
       "volumeContributions": [],
       "sourceURL": "https://www.bilibili.com/video/BV1zv411v7qt",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "id": "warmup-dead-bug-core",
@@ -5650,11 +5634,10 @@
         "零器械"
       ],
       "alternativeIDs": [
-        "warmup-bird-dog-core",
-        "warmup-cat-cow-spine"
+        "warmup-bird-dog-core"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1y1Gqz8E8m",
+      "sourceURL": "https://www.xiaohongshu.com/explore/682c4c12000000002002a26c",
       "status": "active"
     },
     {
@@ -5699,11 +5682,67 @@
         "零器械"
       ],
       "alternativeIDs": [
-        "warmup-dead-bug-core",
-        "warmup-cat-cow-spine"
+        "warmup-dead-bug-core"
       ],
       "volumeContributions": [],
-      "sourceURL": "https://www.bilibili.com/video/BV1ne411W7MV",
+      "sourceURL": "https://www.xiaohongshu.com/explore/697f57ed000000001a022e29",
+      "status": "active"
+    },
+    {
+      "id": "abs-standard-plank",
+      "name": "标准平板支撑",
+      "muscle": "腹",
+      "subRegion": "核心抗伸展",
+      "secondaryMuscles": [
+        "肩"
+      ],
+      "equipment": [
+        "自重"
+      ],
+      "role": "核心稳定",
+      "movementPattern": "anti-extension",
+      "loadMode": "bodyweight",
+      "weightStepHalfKg": 2,
+      "defaultRestSeconds": 60,
+      "technique": "肘撑于肩正下方，收紧腹肌与臀部并微骨盆后倾，头肩髋踝呈直线，避免塌腰或撅臀，匀速呼吸保持高张力 30–60 秒。",
+      "recordingRule": "自重等长保持，次数栏记录单组保持秒数（如 45 或 60 秒）",
+      "aliases": [
+        "平板支撑",
+        "肘撑平板",
+        "Plank",
+        "Forearm Plank"
+      ],
+      "setupSteps": [
+        "俯卧位双肘撑地，肘关节垂直位于肩关节正下方，前臂平行或轻握拳",
+        "双脚前脚掌踩地，收紧臀部并主动骨盆微后倾，消除下背反弓",
+        "肩胛轻度前引撑满上背、下巴微收，保持均匀腹式呼吸 30–60 秒"
+      ],
+      "commonMistakes": [
+        "核心失力导致腰椎下塌，压力全部转移至腰椎小关节",
+        "臀部撅得过高或憋气硬撑，削弱腹横肌与腹直肌等长张力"
+      ],
+      "unilateral": false,
+      "difficulty": "beginner",
+      "warmupForMuscles": [],
+      "tags": [
+        "自重",
+        "核心抗伸展",
+        "新手友好",
+        "热门"
+      ],
+      "alternativeIDs": [
+        "abs-ab-wheel-rollout",
+        "abs-side-plank",
+        "abs-kneeling-cable-crunch"
+      ],
+      "volumeContributions": [
+        {
+          "bucket": "腹",
+          "weight": 1.0,
+          "isDirect": true
+        }
+      ],
+      "sourceURL": "https://www.xiaohongshu.com/explore/6a39df040000000008032371",
       "status": "active"
     }
   ]

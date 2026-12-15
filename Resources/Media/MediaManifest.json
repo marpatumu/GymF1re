@@ -1,42 +1,42 @@
 {
   "format": "gymf1re-media-manifest",
   "schemaVersion": 2,
-  "contentVersion": 2,
-  "minAppVersion": "1.5.0",
+  "contentVersion": 3,
+  "minAppVersion": "1.6.0",
   "entries": [
     {
       "exerciseID": "chest-smith-flat-press",
       "video": {
-        "sha256": "87f5529968c22c2c1f25a08d162153fd1420eb41e50efcd840dfe33024c12c96",
-        "byteCount": 2874074,
-        "path": "v/87f5529968c22c2c1f25a08d162153fd1420eb41e50efcd840dfe33024c12c96.mp4"
+        "sha256": "3a97194f172aa95b71c81c5fd28d377ab28d1668ef2e8de439c304ebd6b55c25",
+        "byteCount": 787939,
+        "path": "v/3a97194f172aa95b71c81c5fd28d377ab28d1668ef2e8de439c304ebd6b55c25.mp4"
       },
       "poster": {
-        "sha256": "424a31d83478a880ccb40816fdd4a8d2a0802297b98d97754292c4a542c23ad3",
-        "byteCount": 30049,
-        "path": "p/424a31d83478a880ccb40816fdd4a8d2a0802297b98d97754292c4a542c23ad3.jpg"
+        "sha256": "f0f919a710fbdda57a31410b4d130c43bc177fb9a7cd62b3d0a08217783700d8",
+        "byteCount": 38295,
+        "path": "p/f0f919a710fbdda57a31410b4d130c43bc177fb9a7cd62b3d0a08217783700d8.jpg"
       },
-      "author": "张亦赫",
-      "sourceURL": "https://www.douyin.com/video/7667176928184454436",
-      "sourceStart": 21.0,
-      "sourceEnd": 45.8
+      "author": "ALEX健身频道",
+      "sourceURL": "https://www.bilibili.com/video/BV1FEBxY3E4c",
+      "sourceStart": 262.0,
+      "sourceEnd": 278.0
     },
     {
       "exerciseID": "chest-dumbbell-incline-press",
       "video": {
-        "sha256": "a41617b2d41dd9e8cafb483627285b95e58933ce57be7bcc74fa4f5a4273b4f9",
-        "byteCount": 1600569,
-        "path": "v/a41617b2d41dd9e8cafb483627285b95e58933ce57be7bcc74fa4f5a4273b4f9.mp4"
+        "sha256": "e72f1a976c9a0d209886009a2db7895198fba96527cd42ec0319bc0ae276ee44",
+        "byteCount": 1234919,
+        "path": "v/e72f1a976c9a0d209886009a2db7895198fba96527cd42ec0319bc0ae276ee44.mp4"
       },
       "poster": {
-        "sha256": "5db0bbf317b3538e55ab73a98408e338a4f9d8a2429f33143558a885e65a1d02",
-        "byteCount": 42333,
-        "path": "p/5db0bbf317b3538e55ab73a98408e338a4f9d8a2429f33143558a885e65a1d02.jpg"
+        "sha256": "4305e164fe30923a66a79a9b8f68d002e6e344f2f6dd4abb9669f4d0bee5df90",
+        "byteCount": 35120,
+        "path": "p/4305e164fe30923a66a79a9b8f68d002e6e344f2f6dd4abb9669f4d0bee5df90.jpg"
       },
-      "author": "张亦赫",
-      "sourceURL": "https://www.douyin.com/video/7667176928184454436",
-      "sourceStart": 45.0,
-      "sourceEnd": 57.8
+      "author": "凯圣王",
+      "sourceURL": "https://www.bilibili.com/video/BV1aa4y1o7XA",
+      "sourceStart": 593.0,
+      "sourceEnd": 609.0
     },
     {
       "exerciseID": "chest-pec-deck-fly",
@@ -56,123 +56,140 @@
       "sourceEnd": 672
     },
     {
-      "exerciseID": "triceps-rope-pushdown",
+      "exerciseID": "chest-machine-incline-press",
       "video": {
-        "sha256": "ed46ce5ebcc39e977e44ededd6e0fcfc987ff25b30c4c068e62b3c158d025c30",
-        "byteCount": 2757205,
-        "path": "v/ed46ce5ebcc39e977e44ededd6e0fcfc987ff25b30c4c068e62b3c158d025c30.mp4"
+        "sha256": "bb9c9eec7f8cc31d69f048c4fc9bcd618be6f19f3049fb3884841ebcb7e8224b",
+        "byteCount": 3793122,
+        "path": "v/bb9c9eec7f8cc31d69f048c4fc9bcd618be6f19f3049fb3884841ebcb7e8224b.mp4"
       },
       "poster": {
-        "sha256": "fd39f9f570b6579e19c56cc14a3b5a5285cd7650c411c49056c582e3fa1985b5",
-        "byteCount": 33149,
-        "path": "p/fd39f9f570b6579e19c56cc14a3b5a5285cd7650c411c49056c582e3fa1985b5.jpg"
+        "sha256": "73b5429bffa79925f4719e3a93310fcad3531f33a30ff9709d86c828658bbab0",
+        "byteCount": 31715,
+        "path": "p/73b5429bffa79925f4719e3a93310fcad3531f33a30ff9709d86c828658bbab0.jpg"
       },
-      "author": "大志真的很努力",
-      "sourceURL": "https://www.douyin.com/video/7637824322236662715",
-      "sourceStart": 27.0,
-      "sourceEnd": 71.467
+      "author": "RRRoy",
+      "sourceURL": "https://www.douyin.com/video/7640892819325930761",
+      "sourceStart": 480,
+      "sourceEnd": 504
     },
     {
-      "exerciseID": "abs-knee-reach-crunch",
+      "exerciseID": "chest-dumbbell-flat-press",
       "video": {
-        "sha256": "f44af62a7bec35ce4617cccbb2f2a6b1c7dd5cce4985c0e0df06cbfbddafd00d",
-        "byteCount": 890844,
-        "path": "v/f44af62a7bec35ce4617cccbb2f2a6b1c7dd5cce4985c0e0df06cbfbddafd00d.mp4"
+        "sha256": "60b7890b57602fe771331f58b89207e8b5675e1412d62dc304318e3a8fa53cf3",
+        "byteCount": 3874564,
+        "path": "v/60b7890b57602fe771331f58b89207e8b5675e1412d62dc304318e3a8fa53cf3.mp4"
       },
       "poster": {
-        "sha256": "684752abc905db5ce9aba2dbffccb2c98bb98e3741b674bc36a1dc0e6b6d4aad",
-        "byteCount": 14686,
-        "path": "p/684752abc905db5ce9aba2dbffccb2c98bb98e3741b674bc36a1dc0e6b6d4aad.jpg"
+        "sha256": "3b7ddcdb4413231e47189b056cc3ac0699c84c7fac0ac260ae07bf6c5294ecfd",
+        "byteCount": 38671,
+        "path": "p/3b7ddcdb4413231e47189b056cc3ac0699c84c7fac0ac260ae07bf6c5294ecfd.jpg"
       },
-      "author": "西奇i健身",
-      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
-      "sourceStart": 18,
-      "sourceEnd": 38
+      "author": "RRRoy",
+      "sourceURL": "https://www.douyin.com/video/7640892819325930761",
+      "sourceStart": 324,
+      "sourceEnd": 345
+    },
+    {
+      "exerciseID": "chest-high-cable-fly",
+      "video": {
+        "sha256": "fc9492f39f7b451cfa02a0d928af0a89204c147dd41c2a326dd75ce78ee1c0fd",
+        "byteCount": 1680835,
+        "path": "v/fc9492f39f7b451cfa02a0d928af0a89204c147dd41c2a326dd75ce78ee1c0fd.mp4"
+      },
+      "poster": {
+        "sha256": "6836c887bd30cfbdffa5681b43ac26543bef1b358d2ca9d2325c7871a65d74b0",
+        "byteCount": 51095,
+        "path": "p/6836c887bd30cfbdffa5681b43ac26543bef1b358d2ca9d2325c7871a65d74b0.jpg"
+      },
+      "author": "金牌赵教练（教学版）",
+      "sourceURL": "https://www.douyin.com/video/7646413042896724473",
+      "sourceStart": 31.5,
+      "sourceEnd": 42.3
     },
     {
       "exerciseID": "back-pronated-wide-lat-pulldown",
       "video": {
-        "sha256": "aea2fe6d383c7c22cf4858f1ecef971935d210afe0e7fd5ce07bc18fd4b9f382",
-        "byteCount": 1556778,
-        "path": "v/aea2fe6d383c7c22cf4858f1ecef971935d210afe0e7fd5ce07bc18fd4b9f382.mp4"
+        "sha256": "476d39818890fade5f56075c2a7a3f855733026d7f422a9911a2a14d9193c8af",
+        "byteCount": 2989961,
+        "path": "v/476d39818890fade5f56075c2a7a3f855733026d7f422a9911a2a14d9193c8af.mp4"
       },
       "poster": {
-        "sha256": "126335859e86b243de6893749ff1919f1424b879380ab9d70839c25168fff554",
-        "byteCount": 31195,
-        "path": "p/126335859e86b243de6893749ff1919f1424b879380ab9d70839c25168fff554.jpg"
+        "sha256": "860212abde36ddfcd9914c6a0dc63fbfa827ce1c97addac248c509a0520143c5",
+        "byteCount": 97975,
+        "path": "p/860212abde36ddfcd9914c6a0dc63fbfa827ce1c97addac248c509a0520143c5.jpg"
       },
-      "author": "糖醋排骨",
-      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
-      "sourceStart": 1.4,
-      "sourceEnd": 15.4
+      "author": "谭成义",
+      "sourceURL": "https://www.douyin.com/video/7600619216958695537",
+      "sourceStart": 1274.0,
+      "sourceEnd": 1290.0
     },
     {
       "exerciseID": "back-neutral-close-cable-row",
       "video": {
-        "sha256": "69c2f5e81a64cd1dd0d5bf85fba05c0ff5d19aa9ad6dcbd962c329f725a796ca",
-        "byteCount": 1175507,
-        "path": "v/69c2f5e81a64cd1dd0d5bf85fba05c0ff5d19aa9ad6dcbd962c329f725a796ca.mp4"
+        "sha256": "9ae0508588bdd874ace7f187211226a8ea21df31819a4c1c6f320c1eff2f2429",
+        "byteCount": 2079333,
+        "path": "v/9ae0508588bdd874ace7f187211226a8ea21df31819a4c1c6f320c1eff2f2429.mp4"
       },
       "poster": {
-        "sha256": "8ecb3a39329c39963af41fafd3bb9e7cdabbd6415e13182cca0700af0ac4f02a",
-        "byteCount": 31096,
-        "path": "p/8ecb3a39329c39963af41fafd3bb9e7cdabbd6415e13182cca0700af0ac4f02a.jpg"
+        "sha256": "24183e1f1e06a9289e4f709a78c0074f11667d1061059da0cf4baebaa9fb35a6",
+        "byteCount": 81230,
+        "path": "p/24183e1f1e06a9289e4f709a78c0074f11667d1061059da0cf4baebaa9fb35a6.jpg"
       },
-      "author": "糖醋排骨",
-      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
-      "sourceStart": 14.6,
-      "sourceEnd": 28.0
+      "author": "RRRoy",
+      "sourceURL": "https://www.douyin.com/video/7551409947079216430",
+      "sourceStart": 480.0,
+      "sourceEnd": 493.5
     },
     {
       "exerciseID": "back-straight-arm-pulldown",
       "video": {
-        "sha256": "48d3e8254a32736484e5b2cf8cd3efaeb2e63735662bc4a76ab91703a8cbd85c",
-        "byteCount": 1106825,
-        "path": "v/48d3e8254a32736484e5b2cf8cd3efaeb2e63735662bc4a76ab91703a8cbd85c.mp4"
+        "sha256": "b318e9636534cf305bdd5419b8318ca972cd3310eaf028f844e559bb81c404b0",
+        "byteCount": 4686121,
+        "path": "v/b318e9636534cf305bdd5419b8318ca972cd3310eaf028f844e559bb81c404b0.mp4"
       },
       "poster": {
-        "sha256": "90b0869b5c94ded88f72828d64513be29d18afef5ca54a7fe2108d8dd1463e36",
-        "byteCount": 33195,
-        "path": "p/90b0869b5c94ded88f72828d64513be29d18afef5ca54a7fe2108d8dd1463e36.jpg"
+        "sha256": "8cae4c748d280901da7898cf9e4970dfe51e5c188ba0685d16ff546a9ea924f8",
+        "byteCount": 161951,
+        "path": "p/8cae4c748d280901da7898cf9e4970dfe51e5c188ba0685d16ff546a9ea924f8.jpg"
       },
-      "author": "糖醋排骨",
-      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
-      "sourceStart": 40.0,
-      "sourceEnd": 53.104
+      "author": "RRRoy",
+      "sourceURL": "https://www.douyin.com/video/7660908141084871976",
+      "sourceStart": 718.0,
+      "sourceEnd": 734.0
     },
     {
-      "exerciseID": "biceps-seated-dumbbell-curl",
+      "exerciseID": "back-neutral-close-lat-pulldown",
       "video": {
-        "sha256": "ccf1cd3ad27a684eec5dbb1da70bdd8a1cde1a09b936fc56a9376055ae210357",
-        "byteCount": 2888396,
-        "path": "v/ccf1cd3ad27a684eec5dbb1da70bdd8a1cde1a09b936fc56a9376055ae210357.mp4"
+        "sha256": "a9d71dee5d16e3293ff43bdaed34d821ab037296574fa5459758ee04c698174c",
+        "byteCount": 3699565,
+        "path": "v/a9d71dee5d16e3293ff43bdaed34d821ab037296574fa5459758ee04c698174c.mp4"
       },
       "poster": {
-        "sha256": "2ddbced36ec21e1b7e840f770ff94d03aa4b7235396f3a35539a2a1a88fca0c3",
-        "byteCount": 55491,
-        "path": "p/2ddbced36ec21e1b7e840f770ff94d03aa4b7235396f3a35539a2a1a88fca0c3.jpg"
+        "sha256": "a7ec54d7f4c5498278933fec3245b5facbeecf76a249258f9f156cc1417fb82f",
+        "byteCount": 102753,
+        "path": "p/a7ec54d7f4c5498278933fec3245b5facbeecf76a249258f9f156cc1417fb82f.jpg"
       },
-      "author": "龙门罗教练",
-      "sourceURL": "https://www.douyin.com/video/7516507151537753344",
-      "sourceStart": 3.0,
-      "sourceEnd": 21.3
+      "author": "谭成义",
+      "sourceURL": "https://www.douyin.com/video/7600619216958695537",
+      "sourceStart": 555.0,
+      "sourceEnd": 571.0
     },
     {
-      "exerciseID": "abs-alternating-heel-touch",
+      "exerciseID": "back-pronated-cable-row",
       "video": {
-        "sha256": "0b46dc3a3664233a5d6e4076e26bae52a65473793f9cea8b6edf2a8609bc0ed8",
-        "byteCount": 698495,
-        "path": "v/0b46dc3a3664233a5d6e4076e26bae52a65473793f9cea8b6edf2a8609bc0ed8.mp4"
+        "sha256": "143df3c2dcb5e3b090fe868183243b78076e25f26c37a23ebaa1c8f659c10e9a",
+        "byteCount": 3204931,
+        "path": "v/143df3c2dcb5e3b090fe868183243b78076e25f26c37a23ebaa1c8f659c10e9a.mp4"
       },
       "poster": {
-        "sha256": "047218ed065c9ca3b63a3418b480a92b377c9bd1fba25c2e9ac0c55a8f34d350",
-        "byteCount": 14885,
-        "path": "p/047218ed065c9ca3b63a3418b480a92b377c9bd1fba25c2e9ac0c55a8f34d350.jpg"
+        "sha256": "29dc98e47d704eb90ee806b7be45462931216db760ea3e1194c45b5cb2b53360",
+        "byteCount": 36830,
+        "path": "p/29dc98e47d704eb90ee806b7be45462931216db760ea3e1194c45b5cb2b53360.jpg"
       },
-      "author": "西奇i健身",
-      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
-      "sourceStart": 183,
-      "sourceEnd": 199
+      "author": "谭成义",
+      "sourceURL": "https://www.douyin.com/video/7600619216958695537",
+      "sourceStart": 689,
+      "sourceEnd": 706
     },
     {
       "exerciseID": "shoulder-seated-dumbbell-press",
@@ -209,6 +226,23 @@
       "sourceEnd": 149
     },
     {
+      "exerciseID": "shoulder-single-cable-lateral-raise",
+      "video": {
+        "sha256": "764280fb5e89333d487deea249e3bf9112a6170abc83f2fd6bf70e4889af07df",
+        "byteCount": 4184902,
+        "path": "v/764280fb5e89333d487deea249e3bf9112a6170abc83f2fd6bf70e4889af07df.mp4"
+      },
+      "poster": {
+        "sha256": "1a355fc2d7992734bd8e3a68e5fc85e0fe468c625d649e7a1be261911f830942",
+        "byteCount": 44204,
+        "path": "p/1a355fc2d7992734bd8e3a68e5fc85e0fe468c625d649e7a1be261911f830942.jpg"
+      },
+      "author": "RRRoy",
+      "sourceURL": "https://www.douyin.com/video/7573393996026842431",
+      "sourceStart": 301,
+      "sourceEnd": 331
+    },
+    {
       "exerciseID": "shoulder-reverse-pec-deck",
       "video": {
         "sha256": "8f734d277f50eaa5af78e83a2f14abb467df6e00c44a755e1c1a68da7566089c",
@@ -243,72 +277,21 @@
       "sourceEnd": 72.74
     },
     {
-      "exerciseID": "abs-hammer-crunch",
+      "exerciseID": "triceps-rope-pushdown",
       "video": {
-        "sha256": "3a2eaba63486daa570b1adf936263660a12bb0d1a5a901a14c92b4124030f0ec",
-        "byteCount": 930795,
-        "path": "v/3a2eaba63486daa570b1adf936263660a12bb0d1a5a901a14c92b4124030f0ec.mp4"
+        "sha256": "ed46ce5ebcc39e977e44ededd6e0fcfc987ff25b30c4c068e62b3c158d025c30",
+        "byteCount": 2757205,
+        "path": "v/ed46ce5ebcc39e977e44ededd6e0fcfc987ff25b30c4c068e62b3c158d025c30.mp4"
       },
       "poster": {
-        "sha256": "15adf6922cf7a3b75796dd034bc8db1dec2c67e39d38a0c8dee78dfe05567552",
-        "byteCount": 14820,
-        "path": "p/15adf6922cf7a3b75796dd034bc8db1dec2c67e39d38a0c8dee78dfe05567552.jpg"
+        "sha256": "fd39f9f570b6579e19c56cc14a3b5a5285cd7650c411c49056c582e3fa1985b5",
+        "byteCount": 33149,
+        "path": "p/fd39f9f570b6579e19c56cc14a3b5a5285cd7650c411c49056c582e3fa1985b5.jpg"
       },
-      "author": "西奇i健身",
-      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
-      "sourceStart": 453,
-      "sourceEnd": 473
-    },
-    {
-      "exerciseID": "chest-dumbbell-flat-press",
-      "video": {
-        "sha256": "60b7890b57602fe771331f58b89207e8b5675e1412d62dc304318e3a8fa53cf3",
-        "byteCount": 3874564,
-        "path": "v/60b7890b57602fe771331f58b89207e8b5675e1412d62dc304318e3a8fa53cf3.mp4"
-      },
-      "poster": {
-        "sha256": "3b7ddcdb4413231e47189b056cc3ac0699c84c7fac0ac260ae07bf6c5294ecfd",
-        "byteCount": 38671,
-        "path": "p/3b7ddcdb4413231e47189b056cc3ac0699c84c7fac0ac260ae07bf6c5294ecfd.jpg"
-      },
-      "author": "RRRoy",
-      "sourceURL": "https://www.douyin.com/video/7640892819325930761",
-      "sourceStart": 324,
-      "sourceEnd": 345
-    },
-    {
-      "exerciseID": "chest-machine-incline-press",
-      "video": {
-        "sha256": "bb9c9eec7f8cc31d69f048c4fc9bcd618be6f19f3049fb3884841ebcb7e8224b",
-        "byteCount": 3793122,
-        "path": "v/bb9c9eec7f8cc31d69f048c4fc9bcd618be6f19f3049fb3884841ebcb7e8224b.mp4"
-      },
-      "poster": {
-        "sha256": "73b5429bffa79925f4719e3a93310fcad3531f33a30ff9709d86c828658bbab0",
-        "byteCount": 31715,
-        "path": "p/73b5429bffa79925f4719e3a93310fcad3531f33a30ff9709d86c828658bbab0.jpg"
-      },
-      "author": "RRRoy",
-      "sourceURL": "https://www.douyin.com/video/7640892819325930761",
-      "sourceStart": 480,
-      "sourceEnd": 504
-    },
-    {
-      "exerciseID": "chest-high-cable-fly",
-      "video": {
-        "sha256": "fc9492f39f7b451cfa02a0d928af0a89204c147dd41c2a326dd75ce78ee1c0fd",
-        "byteCount": 1680835,
-        "path": "v/fc9492f39f7b451cfa02a0d928af0a89204c147dd41c2a326dd75ce78ee1c0fd.mp4"
-      },
-      "poster": {
-        "sha256": "6836c887bd30cfbdffa5681b43ac26543bef1b358d2ca9d2325c7871a65d74b0",
-        "byteCount": 51095,
-        "path": "p/6836c887bd30cfbdffa5681b43ac26543bef1b358d2ca9d2325c7871a65d74b0.jpg"
-      },
-      "author": "金牌赵教练（教学版）",
-      "sourceURL": "https://www.douyin.com/video/7646413042896724473",
-      "sourceStart": 31.5,
-      "sourceEnd": 42.3
+      "author": "大志真的很努力",
+      "sourceURL": "https://www.douyin.com/video/7637824322236662715",
+      "sourceStart": 27.0,
+      "sourceEnd": 71.467
     },
     {
       "exerciseID": "triceps-single-cable-kickback",
@@ -328,55 +311,21 @@
       "sourceEnd": 68.567
     },
     {
-      "exerciseID": "abs-supine-leg-raise",
+      "exerciseID": "biceps-seated-dumbbell-curl",
       "video": {
-        "sha256": "c315d9823616948ebe817a86a3f4fc9185d2905917a656e34931fbc1f0ec8bc5",
-        "byteCount": 1013301,
-        "path": "v/c315d9823616948ebe817a86a3f4fc9185d2905917a656e34931fbc1f0ec8bc5.mp4"
+        "sha256": "ccf1cd3ad27a684eec5dbb1da70bdd8a1cde1a09b936fc56a9376055ae210357",
+        "byteCount": 2888396,
+        "path": "v/ccf1cd3ad27a684eec5dbb1da70bdd8a1cde1a09b936fc56a9376055ae210357.mp4"
       },
       "poster": {
-        "sha256": "ead142e91a2cd68ee9c8648092ea6a1c49126ba2837ac2aef33cb3fe87293ea6",
-        "byteCount": 15798,
-        "path": "p/ead142e91a2cd68ee9c8648092ea6a1c49126ba2837ac2aef33cb3fe87293ea6.jpg"
+        "sha256": "2ddbced36ec21e1b7e840f770ff94d03aa4b7235396f3a35539a2a1a88fca0c3",
+        "byteCount": 55491,
+        "path": "p/2ddbced36ec21e1b7e840f770ff94d03aa4b7235396f3a35539a2a1a88fca0c3.jpg"
       },
-      "author": "西奇i健身",
-      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
-      "sourceStart": 213,
-      "sourceEnd": 233
-    },
-    {
-      "exerciseID": "back-neutral-close-lat-pulldown",
-      "video": {
-        "sha256": "16f981e4d0a853c5507e3b61b1693931a2f645829ad1703af4c41ef5560a6732",
-        "byteCount": 1335941,
-        "path": "v/16f981e4d0a853c5507e3b61b1693931a2f645829ad1703af4c41ef5560a6732.mp4"
-      },
-      "poster": {
-        "sha256": "be9ce03eebdc54f2527f603e80d0ae0fa8db40b08f15a08fb10ea06be5fcdbf9",
-        "byteCount": 32014,
-        "path": "p/be9ce03eebdc54f2527f603e80d0ae0fa8db40b08f15a08fb10ea06be5fcdbf9.jpg"
-      },
-      "author": "糖醋排骨",
-      "sourceURL": "https://www.douyin.com/video/7671541012209406373",
-      "sourceStart": 27.2,
-      "sourceEnd": 40.8
-    },
-    {
-      "exerciseID": "back-pronated-cable-row",
-      "video": {
-        "sha256": "143df3c2dcb5e3b090fe868183243b78076e25f26c37a23ebaa1c8f659c10e9a",
-        "byteCount": 3204931,
-        "path": "v/143df3c2dcb5e3b090fe868183243b78076e25f26c37a23ebaa1c8f659c10e9a.mp4"
-      },
-      "poster": {
-        "sha256": "29dc98e47d704eb90ee806b7be45462931216db760ea3e1194c45b5cb2b53360",
-        "byteCount": 36830,
-        "path": "p/29dc98e47d704eb90ee806b7be45462931216db760ea3e1194c45b5cb2b53360.jpg"
-      },
-      "author": "谭成义",
-      "sourceURL": "https://www.douyin.com/video/7600619216958695537",
-      "sourceStart": 689,
-      "sourceEnd": 706
+      "author": "龙门罗教练",
+      "sourceURL": "https://www.douyin.com/video/7516507151537753344",
+      "sourceStart": 3.0,
+      "sourceEnd": 21.3
     },
     {
       "exerciseID": "biceps-standing-rope-hammer-curl",
@@ -386,9 +335,9 @@
         "path": "v/1ee4a925f15a402f4960a5b3c23e7a8da5a0bd77e6c07697367eace4624ec1df.mp4"
       },
       "poster": {
-        "sha256": "3e50804b1b600115a257240ade2c7e5d9353ee511254ba894fd432d8be9880aa",
-        "byteCount": 7804,
-        "path": "p/3e50804b1b600115a257240ade2c7e5d9353ee511254ba894fd432d8be9880aa.jpg"
+        "sha256": "dfd7ace7c6443513bc0a4d709a1a9720be37201efef17e14bf352ca9c954df61",
+        "byteCount": 42852,
+        "path": "p/dfd7ace7c6443513bc0a4d709a1a9720be37201efef17e14bf352ca9c954df61.jpg"
       },
       "author": "光头健身说",
       "sourceURL": "https://www.douyin.com/video/7641931461406248238",
@@ -396,38 +345,55 @@
       "sourceEnd": 91.8
     },
     {
-      "exerciseID": "abs-bicycle-crunch",
+      "exerciseID": "abs-knee-reach-crunch",
       "video": {
-        "sha256": "6c7b5aa48551310f4bd12b6dd25201fb5a4ac654bcb7d4c23caf80f00fb68294",
-        "byteCount": 1087417,
-        "path": "v/6c7b5aa48551310f4bd12b6dd25201fb5a4ac654bcb7d4c23caf80f00fb68294.mp4"
+        "sha256": "f44af62a7bec35ce4617cccbb2f2a6b1c7dd5cce4985c0e0df06cbfbddafd00d",
+        "byteCount": 890844,
+        "path": "v/f44af62a7bec35ce4617cccbb2f2a6b1c7dd5cce4985c0e0df06cbfbddafd00d.mp4"
       },
       "poster": {
-        "sha256": "6db5bdf1974ae237cf5faf37fda18fe96affd60c39717292b70f47bb3500f8d2",
-        "byteCount": 14637,
-        "path": "p/6db5bdf1974ae237cf5faf37fda18fe96affd60c39717292b70f47bb3500f8d2.jpg"
+        "sha256": "684752abc905db5ce9aba2dbffccb2c98bb98e3741b674bc36a1dc0e6b6d4aad",
+        "byteCount": 14686,
+        "path": "p/684752abc905db5ce9aba2dbffccb2c98bb98e3741b674bc36a1dc0e6b6d4aad.jpg"
       },
       "author": "西奇i健身",
       "sourceURL": "https://www.douyin.com/video/7270744287271210255",
-      "sourceStart": 378,
-      "sourceEnd": 398
+      "sourceStart": 18,
+      "sourceEnd": 38
     },
     {
-      "exerciseID": "shoulder-single-cable-lateral-raise",
+      "exerciseID": "abs-hammer-crunch",
       "video": {
-        "sha256": "764280fb5e89333d487deea249e3bf9112a6170abc83f2fd6bf70e4889af07df",
-        "byteCount": 4184902,
-        "path": "v/764280fb5e89333d487deea249e3bf9112a6170abc83f2fd6bf70e4889af07df.mp4"
+        "sha256": "3a2eaba63486daa570b1adf936263660a12bb0d1a5a901a14c92b4124030f0ec",
+        "byteCount": 930795,
+        "path": "v/3a2eaba63486daa570b1adf936263660a12bb0d1a5a901a14c92b4124030f0ec.mp4"
       },
       "poster": {
-        "sha256": "1a355fc2d7992734bd8e3a68e5fc85e0fe468c625d649e7a1be261911f830942",
-        "byteCount": 44204,
-        "path": "p/1a355fc2d7992734bd8e3a68e5fc85e0fe468c625d649e7a1be261911f830942.jpg"
+        "sha256": "15adf6922cf7a3b75796dd034bc8db1dec2c67e39d38a0c8dee78dfe05567552",
+        "byteCount": 14820,
+        "path": "p/15adf6922cf7a3b75796dd034bc8db1dec2c67e39d38a0c8dee78dfe05567552.jpg"
       },
-      "author": "RRRoy",
-      "sourceURL": "https://www.douyin.com/video/7573393996026842431",
-      "sourceStart": 301,
-      "sourceEnd": 331
+      "author": "西奇i健身",
+      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
+      "sourceStart": 453,
+      "sourceEnd": 473
+    },
+    {
+      "exerciseID": "abs-alternating-heel-touch",
+      "video": {
+        "sha256": "0b46dc3a3664233a5d6e4076e26bae52a65473793f9cea8b6edf2a8609bc0ed8",
+        "byteCount": 698495,
+        "path": "v/0b46dc3a3664233a5d6e4076e26bae52a65473793f9cea8b6edf2a8609bc0ed8.mp4"
+      },
+      "poster": {
+        "sha256": "047218ed065c9ca3b63a3418b480a92b377c9bd1fba25c2e9ac0c55a8f34d350",
+        "byteCount": 14885,
+        "path": "p/047218ed065c9ca3b63a3418b480a92b377c9bd1fba25c2e9ac0c55a8f34d350.jpg"
+      },
+      "author": "西奇i健身",
+      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
+      "sourceStart": 183,
+      "sourceEnd": 199
     },
     {
       "exerciseID": "abs-seated-v-crunch",
@@ -447,38 +413,72 @@
       "sourceEnd": 158
     },
     {
-      "exerciseID": "chest-barbell-flat-press",
+      "exerciseID": "abs-supine-leg-raise",
       "video": {
-        "sha256": "8e3bd1575511bd3940109251d5f3d39c34951f508da2980b3c2603866b787f56",
-        "byteCount": 386941,
-        "path": "v/8e3bd1575511bd3940109251d5f3d39c34951f508da2980b3c2603866b787f56.mp4"
+        "sha256": "c315d9823616948ebe817a86a3f4fc9185d2905917a656e34931fbc1f0ec8bc5",
+        "byteCount": 1013301,
+        "path": "v/c315d9823616948ebe817a86a3f4fc9185d2905917a656e34931fbc1f0ec8bc5.mp4"
       },
       "poster": {
-        "sha256": "95067f5ba29fa72cc701392beb356555a7c4a2eb313f680bb8b9388c0ba7142a",
-        "byteCount": 34407,
-        "path": "p/95067f5ba29fa72cc701392beb356555a7c4a2eb313f680bb8b9388c0ba7142a.jpg"
+        "sha256": "ead142e91a2cd68ee9c8648092ea6a1c49126ba2837ac2aef33cb3fe87293ea6",
+        "byteCount": 15798,
+        "path": "p/ead142e91a2cd68ee9c8648092ea6a1c49126ba2837ac2aef33cb3fe87293ea6.jpg"
       },
-      "author": "刘圣雄Shorts",
-      "sourceURL": "https://www.bilibili.com/video/BV1ra411d7y4",
-      "sourceStart": 57.68,
-      "sourceEnd": 70.68
+      "author": "西奇i健身",
+      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
+      "sourceStart": 213,
+      "sourceEnd": 233
+    },
+    {
+      "exerciseID": "abs-bicycle-crunch",
+      "video": {
+        "sha256": "6c7b5aa48551310f4bd12b6dd25201fb5a4ac654bcb7d4c23caf80f00fb68294",
+        "byteCount": 1087417,
+        "path": "v/6c7b5aa48551310f4bd12b6dd25201fb5a4ac654bcb7d4c23caf80f00fb68294.mp4"
+      },
+      "poster": {
+        "sha256": "6db5bdf1974ae237cf5faf37fda18fe96affd60c39717292b70f47bb3500f8d2",
+        "byteCount": 14637,
+        "path": "p/6db5bdf1974ae237cf5faf37fda18fe96affd60c39717292b70f47bb3500f8d2.jpg"
+      },
+      "author": "西奇i健身",
+      "sourceURL": "https://www.douyin.com/video/7270744287271210255",
+      "sourceStart": 378,
+      "sourceEnd": 398
+    },
+    {
+      "exerciseID": "chest-barbell-flat-press",
+      "video": {
+        "sha256": "0e991640590b52872efeeb3f2115e21760ca92aaaf184fe3b733cbe0fdc9525f",
+        "byteCount": 924217,
+        "path": "v/0e991640590b52872efeeb3f2115e21760ca92aaaf184fe3b733cbe0fdc9525f.mp4"
+      },
+      "poster": {
+        "sha256": "510fbd25ee62f067867ec7de1ad2d5f299efac9d3220c8527d536f57dbe51212",
+        "byteCount": 42939,
+        "path": "p/510fbd25ee62f067867ec7de1ad2d5f299efac9d3220c8527d536f57dbe51212.jpg"
+      },
+      "author": "凯圣王",
+      "sourceURL": "https://www.bilibili.com/video/BV1kx4y1U714",
+      "sourceStart": 377.0,
+      "sourceEnd": 390.5
     },
     {
       "exerciseID": "chest-barbell-incline-press",
       "video": {
-        "sha256": "efdb02b084c104023b4c69ad901b8f87cd2a7eaf692bbc0b06a22cd18669c5a8",
-        "byteCount": 651530,
-        "path": "v/efdb02b084c104023b4c69ad901b8f87cd2a7eaf692bbc0b06a22cd18669c5a8.mp4"
+        "sha256": "dbb723dc8e1fbbb5fac8c152cae2b5b0c9372cc068366e83d4cdea0b34e65b58",
+        "byteCount": 993762,
+        "path": "v/dbb723dc8e1fbbb5fac8c152cae2b5b0c9372cc068366e83d4cdea0b34e65b58.mp4"
       },
       "poster": {
-        "sha256": "cedca00dd7f6abd827d625ef62d0d4d2d634ee0cb15b38638a00e475a406a8eb",
-        "byteCount": 54573,
-        "path": "p/cedca00dd7f6abd827d625ef62d0d4d2d634ee0cb15b38638a00e475a406a8eb.jpg"
+        "sha256": "bce300a88385c64c31293b38cf9b697af79cb5c4b781db3cecec95495b088338",
+        "byteCount": 57776,
+        "path": "p/bce300a88385c64c31293b38cf9b697af79cb5c4b781db3cecec95495b088338.jpg"
       },
-      "author": "ALEX健身频道",
-      "sourceURL": "https://www.bilibili.com/video/BV1di42197hF",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "author": "凯圣王",
+      "sourceURL": "https://www.bilibili.com/video/BV1u1421D7jk",
+      "sourceStart": 260.0,
+      "sourceEnd": 273.0
     },
     {
       "exerciseID": "chest-smith-incline-press",
@@ -499,547 +499,427 @@
     },
     {
       "exerciseID": "chest-hammer-flat-press",
-      "video": {
-        "sha256": "0312b30070455cea27a3fcc34cf05a5c410d7cf59d44cb0a96161ab3ef21bd33",
-        "byteCount": 633144,
-        "path": "v/0312b30070455cea27a3fcc34cf05a5c410d7cf59d44cb0a96161ab3ef21bd33.mp4"
-      },
-      "poster": {
-        "sha256": "7c1ab872dba1454790565f6d6ac042d96178ffbcbd27f1f4f745496253566997",
-        "byteCount": 42305,
-        "path": "p/7c1ab872dba1454790565f6d6ac042d96178ffbcbd27f1f4f745496253566997.jpg"
-      },
-      "author": "波CZB",
-      "sourceURL": "https://www.bilibili.com/video/BV1AUiRYxEPp",
-      "sourceStart": 37.08,
-      "sourceEnd": 50.08
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "chest-hammer-incline-press",
-      "video": {
-        "sha256": "c1de5ee22de07d830bae782aa04777a153b46bb5bb08bacf74c1ccc505394386",
-        "byteCount": 880711,
-        "path": "v/c1de5ee22de07d830bae782aa04777a153b46bb5bb08bacf74c1ccc505394386.mp4"
-      },
-      "poster": {
-        "sha256": "d3647531f0c6c5d2b93999f8aaa61e8e8a389f31d12b4d10e6ec20b47a366587",
-        "byteCount": 68419,
-        "path": "p/d3647531f0c6c5d2b93999f8aaa61e8e8a389f31d12b4d10e6ec20b47a366587.jpg"
-      },
-      "author": "健身器械找七七",
-      "sourceURL": "https://www.bilibili.com/video/BV14q4PeEE5F",
-      "sourceStart": 10.62,
-      "sourceEnd": 23.62
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "chest-seated-machine-press",
       "video": {
-        "sha256": "112c29d83ff9dc0e3193e9c2335731e0d761d76602c54a4b901d8867f04d8461",
-        "byteCount": 419082,
-        "path": "v/112c29d83ff9dc0e3193e9c2335731e0d761d76602c54a4b901d8867f04d8461.mp4"
+        "sha256": "094b77aab723b7b0688466ab16eec5298ac7fa4755e8864c99f5808942f94aa5",
+        "byteCount": 785425,
+        "path": "v/094b77aab723b7b0688466ab16eec5298ac7fa4755e8864c99f5808942f94aa5.mp4"
       },
       "poster": {
-        "sha256": "93f7f58341bea95935588a6003c6c959994b5d3d5abc857f302279b8b1c63f8f",
-        "byteCount": 52471,
-        "path": "p/93f7f58341bea95935588a6003c6c959994b5d3d5abc857f302279b8b1c63f8f.jpg"
+        "sha256": "772531c55c31372e8dde03b118fc14958e15f5bd7a2cd0a78100355c6894dad2",
+        "byteCount": 50561,
+        "path": "p/772531c55c31372e8dde03b118fc14958e15f5bd7a2cd0a78100355c6894dad2.jpg"
       },
-      "author": "倪华香Yoki",
-      "sourceURL": "https://www.bilibili.com/video/BV1Zf4y1T7QA",
-      "sourceStart": 28.27,
-      "sourceEnd": 41.27
+      "author": "ALEX健身频道",
+      "sourceURL": "https://www.bilibili.com/video/BV1AC411x7np",
+      "sourceStart": 258.0,
+      "sourceEnd": 274.0
     },
     {
       "exerciseID": "chest-parallel-bar-dip",
       "video": {
-        "sha256": "7440c12f7db95defa93d90bd4e73c4e4f50739642ab499b5c748fc30d7d4ab56",
-        "byteCount": 918193,
-        "path": "v/7440c12f7db95defa93d90bd4e73c4e4f50739642ab499b5c748fc30d7d4ab56.mp4"
+        "sha256": "7827938cad9c01d7b6c27afc3e001d1ff5e62c37f2687320d85b87b3b844884c",
+        "byteCount": 1120732,
+        "path": "v/7827938cad9c01d7b6c27afc3e001d1ff5e62c37f2687320d85b87b3b844884c.mp4"
       },
       "poster": {
-        "sha256": "18dad894e79835822d707ce570858e4738c7ee0f69ace74045e53ab711145cc5",
-        "byteCount": 53048,
-        "path": "p/18dad894e79835822d707ce570858e4738c7ee0f69ace74045e53ab711145cc5.jpg"
+        "sha256": "a940ca7cc6c8563939a9d83e0cb6acdffb7f21eaff14231c3df53635cf3d7d1a",
+        "byteCount": 54330,
+        "path": "p/a940ca7cc6c8563939a9d83e0cb6acdffb7f21eaff14231c3df53635cf3d7d1a.jpg"
       },
       "author": "凯圣王",
       "sourceURL": "https://www.bilibili.com/video/BV1Nu4m1A7yJ",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "sourceStart": 277.0,
+      "sourceEnd": 292.0
     },
     {
       "exerciseID": "chest-low-cable-fly",
       "video": {
-        "sha256": "6e9cbb2df16e1c8b0698b12bc5ad5044a59c3a1f49e1bd69f74c067eea4d1642",
-        "byteCount": 595526,
-        "path": "v/6e9cbb2df16e1c8b0698b12bc5ad5044a59c3a1f49e1bd69f74c067eea4d1642.mp4"
+        "sha256": "b085ee84ea9678b693bce5af9e67441dae3d3636193c3bd0bd6583eec09f61d9",
+        "byteCount": 812677,
+        "path": "v/b085ee84ea9678b693bce5af9e67441dae3d3636193c3bd0bd6583eec09f61d9.mp4"
       },
       "poster": {
-        "sha256": "4fc3c18d1526f17397853cd1c29c79dac7165c87d15ecb9b9310a5c763fce768",
-        "byteCount": 25498,
-        "path": "p/4fc3c18d1526f17397853cd1c29c79dac7165c87d15ecb9b9310a5c763fce768.jpg"
+        "sha256": "a6b2c3c40d48ed9d1c951b1b164fb73c634f6e17b4c4f3528e80211415e76815",
+        "byteCount": 59750,
+        "path": "p/a6b2c3c40d48ed9d1c951b1b164fb73c634f6e17b4c4f3528e80211415e76815.jpg"
       },
-      "author": "账号已注销",
-      "sourceURL": "https://www.bilibili.com/video/BV1Ws4y1B78V",
-      "sourceStart": 19.69,
-      "sourceEnd": 32.69
+      "author": "ALEX健身频道",
+      "sourceURL": "https://www.bilibili.com/video/BV1Gibgz6EhM",
+      "sourceStart": 200.0,
+      "sourceEnd": 215.0
     },
     {
       "exerciseID": "chest-dumbbell-incline-fly",
-      "video": {
-        "sha256": "04a5585e4240c57d59d3563c50d9b661752ea729280680d517d16c9b591fc14d",
-        "byteCount": 589097,
-        "path": "v/04a5585e4240c57d59d3563c50d9b661752ea729280680d517d16c9b591fc14d.mp4"
-      },
-      "poster": {
-        "sha256": "361d8b609f6248cbf0eb6d78cf0e2a7e72c3a14eb6ca4a2717884e6549af479b",
-        "byteCount": 57212,
-        "path": "p/361d8b609f6248cbf0eb6d78cf0e2a7e72c3a14eb6ca4a2717884e6549af479b.jpg"
-      },
-      "author": "ALEX健身频道",
-      "sourceURL": "https://www.bilibili.com/video/BV19a4y1q7dg",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "chest-standard-pushup",
       "video": {
-        "sha256": "4f76201f153ddbb8521db883103f1309d02d9aa29d34c469040a1c0c6a6bbdf9",
-        "byteCount": 422065,
-        "path": "v/4f76201f153ddbb8521db883103f1309d02d9aa29d34c469040a1c0c6a6bbdf9.mp4"
+        "sha256": "a225191462c36d193dceb2aaa34208755cd45443e51008a43d3ece674cad50e2",
+        "byteCount": 544097,
+        "path": "v/a225191462c36d193dceb2aaa34208755cd45443e51008a43d3ece674cad50e2.mp4"
       },
       "poster": {
-        "sha256": "97b5de96ff1a80f1f99a89dbe9fe3b70dd2caae632dc960d4e3f632c8b0a615b",
-        "byteCount": 25502,
-        "path": "p/97b5de96ff1a80f1f99a89dbe9fe3b70dd2caae632dc960d4e3f632c8b0a615b.jpg"
+        "sha256": "38a4bdc976de70ffc76430dd4f08350d12c00c30b4b53fd9517615bd8ce73088",
+        "byteCount": 24620,
+        "path": "p/38a4bdc976de70ffc76430dd4f08350d12c00c30b4b53fd9517615bd8ce73088.jpg"
       },
-      "author": "YouTube精选字幕组",
-      "sourceURL": "https://www.bilibili.com/video/BV1Ra4y177vh",
-      "sourceStart": 52.16,
-      "sourceEnd": 65.16
+      "author": "帅soserious",
+      "sourceURL": "https://www.bilibili.com/video/BV1Ta411K72v",
+      "sourceStart": 318.0,
+      "sourceEnd": 332.0
     },
     {
       "exerciseID": "back-wide-pullup",
       "video": {
-        "sha256": "b8bf83321a5427a20d5ac771911bbaf8eb138a3880b66ffa6ca2c6daccd0614b",
-        "byteCount": 1197215,
-        "path": "v/b8bf83321a5427a20d5ac771911bbaf8eb138a3880b66ffa6ca2c6daccd0614b.mp4"
+        "sha256": "83f5b53df727669629f57a452d76c17bea14446b0757bfb177f0345278bb5b4a",
+        "byteCount": 1268461,
+        "path": "v/83f5b53df727669629f57a452d76c17bea14446b0757bfb177f0345278bb5b4a.mp4"
       },
       "poster": {
-        "sha256": "0148242899627b9d2e2c112639ab043ef14c00f93906e8b00a2bc7e15ee9514c",
-        "byteCount": 43369,
-        "path": "p/0148242899627b9d2e2c112639ab043ef14c00f93906e8b00a2bc7e15ee9514c.jpg"
+        "sha256": "bd93e6f260c28bcf9c3f3201824b92fc2d00eac72db021541646024213de7a49",
+        "byteCount": 53393,
+        "path": "p/bd93e6f260c28bcf9c3f3201824b92fc2d00eac72db021541646024213de7a49.jpg"
       },
-      "author": "MuscleUp街头健身",
-      "sourceURL": "https://www.bilibili.com/video/BV1x54y127H4",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "author": "凯圣王",
+      "sourceURL": "https://www.bilibili.com/video/BV1tf421Q7th",
+      "sourceStart": 362.0,
+      "sourceEnd": 376.0
     },
     {
       "exerciseID": "back-assisted-pullup",
       "video": {
-        "sha256": "e616d165aed749879d0d08ad21556f4e38ba971e8aaef4818d5051772984b019",
-        "byteCount": 581983,
-        "path": "v/e616d165aed749879d0d08ad21556f4e38ba971e8aaef4818d5051772984b019.mp4"
+        "sha256": "6ab088f5d2bd41015c01bfa1f435a3ecd998df56e121126cab5a695abf5c7e8e",
+        "byteCount": 3761283,
+        "path": "v/6ab088f5d2bd41015c01bfa1f435a3ecd998df56e121126cab5a695abf5c7e8e.mp4"
       },
       "poster": {
-        "sha256": "bd4098bcde0afec3d3a7eeae83a37534ba5f49289b045d2b5bce9875869cfffc",
-        "byteCount": 39037,
-        "path": "p/bd4098bcde0afec3d3a7eeae83a37534ba5f49289b045d2b5bce9875869cfffc.jpg"
+        "sha256": "f1cbf9029d5ea69f38be6f8dcb30b051429b61d6f795fdc05be4fa308bb6a7a7",
+        "byteCount": 125833,
+        "path": "p/f1cbf9029d5ea69f38be6f8dcb30b051429b61d6f795fdc05be4fa308bb6a7a7.jpg"
       },
-      "author": "Oh是Connie呀",
-      "sourceURL": "https://www.bilibili.com/video/BV16T4y1a7Wh",
-      "sourceStart": 29.91,
-      "sourceEnd": 42.91
+      "author": "RRRoy",
+      "sourceURL": "https://www.douyin.com/video/7660908141084871976",
+      "sourceStart": 374.0,
+      "sourceEnd": 390.0
     },
     {
       "exerciseID": "back-supinated-lat-pulldown",
       "video": {
-        "sha256": "8fccd43365c5c1d8d0ba4b079fdeb542dc22b05b7dfe04e641fd688bc78974e6",
-        "byteCount": 608178,
-        "path": "v/8fccd43365c5c1d8d0ba4b079fdeb542dc22b05b7dfe04e641fd688bc78974e6.mp4"
+        "sha256": "99dc354717f5ebc39075bbecbe811452b02a687edcb4f1fb923f33cc1b82415c",
+        "byteCount": 632337,
+        "path": "v/99dc354717f5ebc39075bbecbe811452b02a687edcb4f1fb923f33cc1b82415c.mp4"
       },
       "poster": {
-        "sha256": "374c32c2fbcff117e61dcf53e5b1b37fb8f7c55464bb5503a7a953a380627498",
-        "byteCount": 63099,
-        "path": "p/374c32c2fbcff117e61dcf53e5b1b37fb8f7c55464bb5503a7a953a380627498.jpg"
+        "sha256": "1d6140dd0dc21de1361efb7b3118033781966fbfec10ac3101974d4e60f112eb",
+        "byteCount": 61565,
+        "path": "p/1d6140dd0dc21de1361efb7b3118033781966fbfec10ac3101974d4e60f112eb.jpg"
       },
       "author": "ALEX健身频道",
       "sourceURL": "https://www.bilibili.com/video/BV1gZXBYAEMU",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "sourceStart": 86.0,
+      "sourceEnd": 101.0
     },
     {
       "exerciseID": "back-single-arm-cable-pulldown",
       "video": {
-        "sha256": "8f23b7370870545466c28163896a0442a94b630e5b4b63a4f3baaba0fcf18088",
-        "byteCount": 881479,
-        "path": "v/8f23b7370870545466c28163896a0442a94b630e5b4b63a4f3baaba0fcf18088.mp4"
+        "sha256": "ed5d896146b7b6ca9a59ccaab1e9a60c54291035a27abaf74118339ec9e519a1",
+        "byteCount": 806104,
+        "path": "v/ed5d896146b7b6ca9a59ccaab1e9a60c54291035a27abaf74118339ec9e519a1.mp4"
       },
       "poster": {
-        "sha256": "bc372cb2017b500e3301d35da93f62512c914485133186eea2bead05df6eb20f",
-        "byteCount": 42369,
-        "path": "p/bc372cb2017b500e3301d35da93f62512c914485133186eea2bead05df6eb20f.jpg"
+        "sha256": "cc0ec6615efecc82e37be9260d843fbae76eb113aeb85984c46cbe6dee55103b",
+        "byteCount": 48599,
+        "path": "p/cc0ec6615efecc82e37be9260d843fbae76eb113aeb85984c46cbe6dee55103b.jpg"
       },
       "author": "体德健身教练培训",
       "sourceURL": "https://www.bilibili.com/video/BV1BDec6REDJ",
-      "sourceStart": 30.18,
-      "sourceEnd": 43.18
+      "sourceStart": 88.0,
+      "sourceEnd": 103.0
     },
     {
       "exerciseID": "back-hammer-lat-pulldown",
-      "video": {
-        "sha256": "ab90bde2c6663a6aeb55c2d3a996d11ac8fc0aa8d34f3887c9cd02fe8f0ed656",
-        "byteCount": 725895,
-        "path": "v/ab90bde2c6663a6aeb55c2d3a996d11ac8fc0aa8d34f3887c9cd02fe8f0ed656.mp4"
-      },
-      "poster": {
-        "sha256": "0023c21d4bee4f6b8a4f3342fec40d0edef067cebde0293a2150004c7fe026f0",
-        "byteCount": 26857,
-        "path": "p/0023c21d4bee4f6b8a4f3342fec40d0edef067cebde0293a2150004c7fe026f0.jpg"
-      },
-      "author": "H从小就很瘦",
-      "sourceURL": "https://www.bilibili.com/video/BV1NLpuzCEYd",
-      "sourceStart": 17.16,
-      "sourceEnd": 30.16
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "back-bent-over-barbell-row",
       "video": {
-        "sha256": "7fedfe87bb529127d7130720704295cb89998ab88f1aa111a197ca8def5f5e8f",
-        "byteCount": 527185,
-        "path": "v/7fedfe87bb529127d7130720704295cb89998ab88f1aa111a197ca8def5f5e8f.mp4"
+        "sha256": "90223d3b99f2b972479c79182697a032876b587646f075e9b5e861272c49e9b3",
+        "byteCount": 901233,
+        "path": "v/90223d3b99f2b972479c79182697a032876b587646f075e9b5e861272c49e9b3.mp4"
       },
       "poster": {
-        "sha256": "4390e180fc43f416fb5e37d9100fbffe12d84b9cbde08c5961cfb0dffba1b064",
-        "byteCount": 51343,
-        "path": "p/4390e180fc43f416fb5e37d9100fbffe12d84b9cbde08c5961cfb0dffba1b064.jpg"
+        "sha256": "578c0bcdafab9c10931200af3b6a7ecd70e6960ed605da444e9916ab99fc322c",
+        "byteCount": 56929,
+        "path": "p/578c0bcdafab9c10931200af3b6a7ecd70e6960ed605da444e9916ab99fc322c.jpg"
       },
-      "author": "毅起练",
-      "sourceURL": "https://www.bilibili.com/video/BV1s3X8YaESd",
-      "sourceStart": 16.15,
-      "sourceEnd": 29.15
+      "author": "凯圣王",
+      "sourceURL": "https://www.bilibili.com/video/BV1YG411S7o9",
+      "sourceStart": 491.0,
+      "sourceEnd": 504.5
     },
     {
       "exerciseID": "back-single-arm-dumbbell-row",
       "video": {
-        "sha256": "d75a32c771b053657be2070a99fab0102399de69fe1a8c6889a917f74cf3ab34",
-        "byteCount": 653401,
-        "path": "v/d75a32c771b053657be2070a99fab0102399de69fe1a8c6889a917f74cf3ab34.mp4"
+        "sha256": "eb0a25a0dae76eeae6c04d62b35c9bb9be8c3159c0de38d3846bc247794bcecb",
+        "byteCount": 415387,
+        "path": "v/eb0a25a0dae76eeae6c04d62b35c9bb9be8c3159c0de38d3846bc247794bcecb.mp4"
       },
       "poster": {
-        "sha256": "1acfd7087e8ae71cf0145a975ef49c49157a9cfd8373acea79dd6c9a73b169fc",
-        "byteCount": 47583,
-        "path": "p/1acfd7087e8ae71cf0145a975ef49c49157a9cfd8373acea79dd6c9a73b169fc.jpg"
+        "sha256": "619cec79dbf511d2ffa7161c6b634617a8041cf29dd655164367d5a996de59c4",
+        "byteCount": 32219,
+        "path": "p/619cec79dbf511d2ffa7161c6b634617a8041cf29dd655164367d5a996de59c4.jpg"
       },
-      "author": "自由力量",
-      "sourceURL": "https://www.bilibili.com/video/BV1kwiQBzEyZ",
-      "sourceStart": 3.65,
-      "sourceEnd": 16.65
+      "author": "Gandy__",
+      "sourceURL": "https://www.bilibili.com/video/BV1Vh411775b",
+      "sourceStart": 133.0,
+      "sourceEnd": 148.0
     },
     {
       "exerciseID": "back-t-bar-row",
       "video": {
-        "sha256": "7adc37f6515cfef6f67b3799c3c25d6b0ed37fe8efe0dee3fee84e8c8ce8c55a",
-        "byteCount": 638863,
-        "path": "v/7adc37f6515cfef6f67b3799c3c25d6b0ed37fe8efe0dee3fee84e8c8ce8c55a.mp4"
+        "sha256": "d4970778857ec62192a38cc437a985c9791c5121c0bf733634de333889f1f960",
+        "byteCount": 1107458,
+        "path": "v/d4970778857ec62192a38cc437a985c9791c5121c0bf733634de333889f1f960.mp4"
       },
       "poster": {
-        "sha256": "a3345be5fc8d29592fd49863e6cdfb58026ee2ad11e364c283e33d86838dd762",
-        "byteCount": 32597,
-        "path": "p/a3345be5fc8d29592fd49863e6cdfb58026ee2ad11e364c283e33d86838dd762.jpg"
+        "sha256": "5280e924c9e68406a671b083cacce8fbef067205847e781924625482e25c37d1",
+        "byteCount": 54161,
+        "path": "p/5280e924c9e68406a671b083cacce8fbef067205847e781924625482e25c37d1.jpg"
       },
       "author": "ALEX健身频道",
       "sourceURL": "https://www.bilibili.com/video/BV1VKCFBhEoV",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "sourceStart": 355.0,
+      "sourceEnd": 371.0
     },
     {
       "exerciseID": "back-chest-supported-seal-row",
-      "video": {
-        "sha256": "f164cbe2b1e7d0ab1a88c2d3e40fa2315e9113058680cced8a773ed04741da7d",
-        "byteCount": 1050298,
-        "path": "v/f164cbe2b1e7d0ab1a88c2d3e40fa2315e9113058680cced8a773ed04741da7d.mp4"
-      },
-      "poster": {
-        "sha256": "da3da19b10e40fd99405cfab46aa0e912e328a3fdd533a97087086b911b5e74e",
-        "byteCount": 41973,
-        "path": "p/da3da19b10e40fd99405cfab46aa0e912e328a3fdd533a97087086b911b5e74e.jpg"
-      },
-      "author": "龙猪_",
-      "sourceURL": "https://www.bilibili.com/video/BV1e44y117GC",
-      "sourceStart": 33.88,
-      "sourceEnd": 46.88
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "back-hammer-dy-row",
-      "video": {
-        "sha256": "0e24141da7bd6ec0b8aa76694b1d97e1d24bacc67f2b6794b473aac9fa67ff22",
-        "byteCount": 515940,
-        "path": "v/0e24141da7bd6ec0b8aa76694b1d97e1d24bacc67f2b6794b473aac9fa67ff22.mp4"
-      },
-      "poster": {
-        "sha256": "9bc1483d578bf0aac7d97275794864e66e4e9045f5a91331ced5cf453ae89125",
-        "byteCount": 49292,
-        "path": "p/9bc1483d578bf0aac7d97275794864e66e4e9045f5a91331ced5cf453ae89125.jpg"
-      },
-      "author": "健美-阿协",
-      "sourceURL": "https://www.bilibili.com/video/BV1SV1YzrEYZ",
-      "sourceStart": 32.35,
-      "sourceEnd": 45.35
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "back-hammer-high-row",
-      "video": {
-        "sha256": "1008211cfb1bddcad8b58ccd89ac72857b4dddba3894ca4d5b0f07e5a330b70d",
-        "byteCount": 1054516,
-        "path": "v/1008211cfb1bddcad8b58ccd89ac72857b4dddba3894ca4d5b0f07e5a330b70d.mp4"
-      },
-      "poster": {
-        "sha256": "31602822f48ddbcefff10bf00388d0885f4c99704e738912ab5d63fc6e359322",
-        "byteCount": 49196,
-        "path": "p/31602822f48ddbcefff10bf00388d0885f4c99704e738912ab5d63fc6e359322.jpg"
-      },
-      "author": "正经人儿彭彬",
-      "sourceURL": "https://www.bilibili.com/video/BV13r421x7pZ",
-      "sourceStart": 25.48,
-      "sourceEnd": 38.48
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "back-wide-elbow-cable-row",
-      "video": {
-        "sha256": "bf3adb7f3c70878cb728cda8676cf50058982e3fe9bf910d99a51fb370e41ee8",
-        "byteCount": 735243,
-        "path": "v/bf3adb7f3c70878cb728cda8676cf50058982e3fe9bf910d99a51fb370e41ee8.mp4"
-      },
-      "poster": {
-        "sha256": "2edab001285781ea19839d86c2c6360bfa36640eb27a7ddea4ab67b008ae48ae",
-        "byteCount": 51925,
-        "path": "p/2edab001285781ea19839d86c2c6360bfa36640eb27a7ddea4ab67b008ae48ae.jpg"
-      },
-      "author": "健美大飞哥",
-      "sourceURL": "https://www.bilibili.com/video/BV1srj26UEYG",
-      "sourceStart": 28.26,
-      "sourceEnd": 41.26
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "back-dumbbell-pullover",
-      "video": {
-        "sha256": "1a1a2c4eb4aa42afe33425d1e68dbc2514d43d96e34f8781f3347d02fd8f30fa",
-        "byteCount": 458432,
-        "path": "v/1a1a2c4eb4aa42afe33425d1e68dbc2514d43d96e34f8781f3347d02fd8f30fa.mp4"
-      },
-      "poster": {
-        "sha256": "76f3d962561c0e9d23117b9ce7c931768a7417b17cef0e8d3e654a51d3b7539d",
-        "byteCount": 14746,
-        "path": "p/76f3d962561c0e9d23117b9ce7c931768a7417b17cef0e8d3e654a51d3b7539d.jpg"
-      },
-      "author": "蛙哥讲健身",
-      "sourceURL": "https://www.bilibili.com/video/BV1Umtm6XE2q",
-      "sourceStart": 10.0,
-      "sourceEnd": 23.0
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "shoulder-standing-barbell-ohp",
-      "video": {
-        "sha256": "5bc1fa71805507bac9ce43fa9e482f0cf33f381cffc731c0d99a4f58e3da2e1a",
-        "byteCount": 400254,
-        "path": "v/5bc1fa71805507bac9ce43fa9e482f0cf33f381cffc731c0d99a4f58e3da2e1a.mp4"
-      },
-      "poster": {
-        "sha256": "92b6ad3b02e24cb0c6f8f923c5345963520dce9c9f07b18f8a73078571fcff03",
-        "byteCount": 26499,
-        "path": "p/92b6ad3b02e24cb0c6f8f923c5345963520dce9c9f07b18f8a73078571fcff03.jpg"
-      },
-      "author": "Gandy__",
-      "sourceURL": "https://www.bilibili.com/video/BV1gT411Q7Cb",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "shoulder-machine-press",
-      "video": {
-        "sha256": "2369eb36d60bd50d4e9c19f852801e11b92b09e9235c6239ef444474e234269a",
-        "byteCount": 902878,
-        "path": "v/2369eb36d60bd50d4e9c19f852801e11b92b09e9235c6239ef444474e234269a.mp4"
-      },
-      "poster": {
-        "sha256": "f8d5681ef3b3b523bd302c645c4a1e85f5499d5a3d9b5c7dd6058efb07dfeb4f",
-        "byteCount": 55314,
-        "path": "p/f8d5681ef3b3b523bd302c645c4a1e85f5499d5a3d9b5c7dd6058efb07dfeb4f.jpg"
-      },
-      "author": "ALEX健身频道",
-      "sourceURL": "https://www.bilibili.com/video/BV1b34y1G7rq",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "shoulder-arnold-press",
-      "video": {
-        "sha256": "f4d9bf26de65e53c6cffa0fe026cecbdfe16f6549d551b3b1a3866c06f7e2bf2",
-        "byteCount": 1090168,
-        "path": "v/f4d9bf26de65e53c6cffa0fe026cecbdfe16f6549d551b3b1a3866c06f7e2bf2.mp4"
-      },
-      "poster": {
-        "sha256": "fe04c5cfcb524b97634b313ef1398b9c49b09fa458129577025ce4d14581c7be",
-        "byteCount": 58958,
-        "path": "p/fe04c5cfcb524b97634b313ef1398b9c49b09fa458129577025ce4d14581c7be.jpg"
-      },
-      "author": "ALEX健身频道",
-      "sourceURL": "https://www.bilibili.com/video/BV11s4y1Q7R6",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "shoulder-smith-seated-press",
       "video": {
-        "sha256": "a3befb14632f77f8747ca6c0433033d049a59a341e7e72a024141e43bc92c246",
-        "byteCount": 475625,
-        "path": "v/a3befb14632f77f8747ca6c0433033d049a59a341e7e72a024141e43bc92c246.mp4"
+        "sha256": "5c4c83946ffb519460169a80aab7ecb73efd4df5c84caaba0bdf3516161f53ab",
+        "byteCount": 533613,
+        "path": "v/5c4c83946ffb519460169a80aab7ecb73efd4df5c84caaba0bdf3516161f53ab.mp4"
       },
       "poster": {
-        "sha256": "e7d96d19a63a1eac04fad95c4bd7799e5e1ad3508f4d11e6472e84af575d1d34",
-        "byteCount": 51552,
-        "path": "p/e7d96d19a63a1eac04fad95c4bd7799e5e1ad3508f4d11e6472e84af575d1d34.jpg"
+        "sha256": "56fa82056c418e9aa6181886e17d88e8bfbf031c0f98dae77d2420bbffc21855",
+        "byteCount": 52218,
+        "path": "p/56fa82056c418e9aa6181886e17d88e8bfbf031c0f98dae77d2420bbffc21855.jpg"
       },
       "author": "大志的健身课堂",
       "sourceURL": "https://www.bilibili.com/video/BV161WqzSESo",
-      "sourceStart": 44.53,
-      "sourceEnd": 57.53
+      "sourceStart": 142.0,
+      "sourceEnd": 157.0
     },
     {
       "exerciseID": "shoulder-cable-y-raise",
       "video": {
-        "sha256": "567eb8f7af22f59bdab2d5816430a408e749d27f2010e4b38705debf573d7f0f",
-        "byteCount": 307331,
-        "path": "v/567eb8f7af22f59bdab2d5816430a408e749d27f2010e4b38705debf573d7f0f.mp4"
+        "sha256": "10693a7ad09dad9f6724170b591158d8b2259bd8001db2425ddac6be03acdd2c",
+        "byteCount": 765216,
+        "path": "v/10693a7ad09dad9f6724170b591158d8b2259bd8001db2425ddac6be03acdd2c.mp4"
       },
       "poster": {
-        "sha256": "9ee180636d1d20bb38467d99094c0d61e8035699c0bb568ffbcc240f712cd1d2",
-        "byteCount": 29487,
-        "path": "p/9ee180636d1d20bb38467d99094c0d61e8035699c0bb568ffbcc240f712cd1d2.jpg"
+        "sha256": "7b8d2e9d76fbeed3476044e9f1615c7f1f78b599f8c1054747c49d221998eaa0",
+        "byteCount": 48352,
+        "path": "p/7b8d2e9d76fbeed3476044e9f1615c7f1f78b599f8c1054747c49d221998eaa0.jpg"
       },
-      "author": "业余爱好者70",
-      "sourceURL": "https://www.bilibili.com/video/BV1mL411r7kh",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "author": "凯圣王",
+      "sourceURL": "https://www.bilibili.com/video/BV17hNXz6Exv",
+      "sourceStart": 1264.0,
+      "sourceEnd": 1279.0
     },
     {
       "exerciseID": "shoulder-machine-lateral-raise",
-      "video": {
-        "sha256": "0f21f241c712878cfc7b33827557d8d5d1ac1c2de229f806e2ddc861ef53df5a",
-        "byteCount": 605630,
-        "path": "v/0f21f241c712878cfc7b33827557d8d5d1ac1c2de229f806e2ddc861ef53df5a.mp4"
-      },
-      "poster": {
-        "sha256": "8d790217ffe5efa574f537b36430f72fbc0fe4ab16a8f644c53fdb4b0bf06a29",
-        "byteCount": 51634,
-        "path": "p/8d790217ffe5efa574f537b36430f72fbc0fe4ab16a8f644c53fdb4b0bf06a29.jpg"
-      },
-      "author": "人民的健身教练",
-      "sourceURL": "https://www.bilibili.com/video/BV11qRpYEEYs",
-      "sourceStart": 14.01,
-      "sourceEnd": 27.01
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "shoulder-bent-over-dumbbell-rear-fly",
       "video": {
-        "sha256": "00bc22064f3ce0cfee759ea6737ac0e8cd66e7e9e858fa9f1eba169054e68a11",
-        "byteCount": 928154,
-        "path": "v/00bc22064f3ce0cfee759ea6737ac0e8cd66e7e9e858fa9f1eba169054e68a11.mp4"
+        "sha256": "85d188bf5efa29562b8b1dd518b1b86c0cf6cabe15d34b802cbacb640bb36fd9",
+        "byteCount": 732647,
+        "path": "v/85d188bf5efa29562b8b1dd518b1b86c0cf6cabe15d34b802cbacb640bb36fd9.mp4"
       },
       "poster": {
-        "sha256": "8113b8c199fdc0631603667570a0047b10177fb3afc16f75952009e4ef975b68",
-        "byteCount": 35928,
-        "path": "p/8113b8c199fdc0631603667570a0047b10177fb3afc16f75952009e4ef975b68.jpg"
+        "sha256": "5b6d296ce75f43fa4124d47ab5f4e7efff4582ba2581ace68403f9a4337276e1",
+        "byteCount": 54301,
+        "path": "p/5b6d296ce75f43fa4124d47ab5f4e7efff4582ba2581ace68403f9a4337276e1.jpg"
       },
-      "author": "UP健身",
-      "sourceURL": "https://www.bilibili.com/video/BV1US4y1C7fN",
-      "sourceStart": 50.16,
-      "sourceEnd": 63.16
+      "author": "ALEX健身频道",
+      "sourceURL": "https://www.bilibili.com/video/BV1Sy421i79H",
+      "sourceStart": 174.0,
+      "sourceEnd": 189.0
     },
     {
       "exerciseID": "shoulder-cable-cross-rear-fly",
-      "video": {
-        "sha256": "97219212e30f1ffb977028f2ef5c6af304b0e0c48d33652fe18bc7c0e7d1a9a7",
-        "byteCount": 597434,
-        "path": "v/97219212e30f1ffb977028f2ef5c6af304b0e0c48d33652fe18bc7c0e7d1a9a7.mp4"
-      },
-      "poster": {
-        "sha256": "386c210b1968c36831723bbb43f257b8a69a6e2d57c5fd79326ab4e25e62ee11",
-        "byteCount": 41029,
-        "path": "p/386c210b1968c36831723bbb43f257b8a69a6e2d57c5fd79326ab4e25e62ee11.jpg"
-      },
-      "author": "自然健身MighT",
-      "sourceURL": "https://www.bilibili.com/video/BV1ceD1BsEN8",
-      "sourceStart": 28.84,
-      "sourceEnd": 41.84
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "shoulder-dumbbell-shrug",
-      "video": {
-        "sha256": "eb1a5d65b6e721e6585ca16764dfbc86f30aceb988d81a4c6e9ef69d03d8bbf2",
-        "byteCount": 808523,
-        "path": "v/eb1a5d65b6e721e6585ca16764dfbc86f30aceb988d81a4c6e9ef69d03d8bbf2.mp4"
-      },
-      "poster": {
-        "sha256": "5b14fec5ba10517cf69e1c06cf588aa5132f17dd87c7c0c6f5a3e5e08995e0e0",
-        "byteCount": 44252,
-        "path": "p/5b14fec5ba10517cf69e1c06cf588aa5132f17dd87c7c0c6f5a3e5e08995e0e0.jpg"
-      },
-      "author": "体态矫正99",
-      "sourceURL": "https://www.bilibili.com/video/BV1dv411k7yd",
-      "sourceStart": 1.59,
-      "sourceEnd": 14.59
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "triceps-overhead-rope-extension",
       "video": {
-        "sha256": "e51a76d350256c253adb7d00996718ff26c9abc3292a51db9faea261c388cea9",
-        "byteCount": 1094407,
-        "path": "v/e51a76d350256c253adb7d00996718ff26c9abc3292a51db9faea261c388cea9.mp4"
+        "sha256": "b804b862ea3c457d767b14d23c20727be9486b697f522d8be02fe8aaea442e4b",
+        "byteCount": 995364,
+        "path": "v/b804b862ea3c457d767b14d23c20727be9486b697f522d8be02fe8aaea442e4b.mp4"
       },
       "poster": {
-        "sha256": "6656812f6b0824b97398770f463ac01e7c4ce723736fcab04f8f11ed102e1c96",
-        "byteCount": 55686,
-        "path": "p/6656812f6b0824b97398770f463ac01e7c4ce723736fcab04f8f11ed102e1c96.jpg"
+        "sha256": "c23bb365eddd91ca489ff4b3fdf8d7b4278cc65f74626fd3afed994b1c4d3ca4",
+        "byteCount": 51135,
+        "path": "p/c23bb365eddd91ca489ff4b3fdf8d7b4278cc65f74626fd3afed994b1c4d3ca4.jpg"
       },
       "author": "ALEX健身频道",
       "sourceURL": "https://www.bilibili.com/video/BV1wm6dBFEd8",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "sourceStart": 271.0,
+      "sourceEnd": 286.0
     },
     {
       "exerciseID": "triceps-ez-bar-skull-crusher",
       "video": {
-        "sha256": "dd6d307158f4481c4c1df42afb3df72f9d125cd6dce0ee2f4d34ac8dfe086450",
-        "byteCount": 959492,
-        "path": "v/dd6d307158f4481c4c1df42afb3df72f9d125cd6dce0ee2f4d34ac8dfe086450.mp4"
+        "sha256": "85679941904aadba943c1018624c42419ff70cb1fd605d306e8aae0c73399007",
+        "byteCount": 1613430,
+        "path": "v/85679941904aadba943c1018624c42419ff70cb1fd605d306e8aae0c73399007.mp4"
       },
       "poster": {
-        "sha256": "33b090cb23cf038a20d1fe4f12000fb3118e56d297e402cbb263af3fce262188",
-        "byteCount": 54031,
-        "path": "p/33b090cb23cf038a20d1fe4f12000fb3118e56d297e402cbb263af3fce262188.jpg"
+        "sha256": "69dd7e7f29e8f3716b3f4632f7e5d50241ef2d78d0af7aaf54a5ab5f81ef2f0a",
+        "byteCount": 140013,
+        "path": "p/69dd7e7f29e8f3716b3f4632f7e5d50241ef2d78d0af7aaf54a5ab5f81ef2f0a.jpg"
       },
-      "author": "ALEX健身频道",
-      "sourceURL": "https://www.bilibili.com/video/BV1a1qAY8Ehm",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "author": "大志真的很努力",
+      "sourceURL": "https://www.douyin.com/video/7637824322236662715",
+      "sourceStart": 11.0,
+      "sourceEnd": 26.0
     },
     {
       "exerciseID": "triceps-dumbbell-skull-crusher",
       "video": {
-        "sha256": "94dbbce6608a966785ca0976c902a038212e4d84e40e9c237930097cad779a26",
-        "byteCount": 912634,
-        "path": "v/94dbbce6608a966785ca0976c902a038212e4d84e40e9c237930097cad779a26.mp4"
+        "sha256": "de8febbf0bcfe27a9baff5b55c7165c6f147c0d85002676134f0932c22f1a39c",
+        "byteCount": 1131035,
+        "path": "v/de8febbf0bcfe27a9baff5b55c7165c6f147c0d85002676134f0932c22f1a39c.mp4"
       },
       "poster": {
-        "sha256": "f6a0e0089169d88fb6d3f0704d1b50d25098da5ad5fc55cfea7cbdb6575def52",
-        "byteCount": 46070,
-        "path": "p/f6a0e0089169d88fb6d3f0704d1b50d25098da5ad5fc55cfea7cbdb6575def52.jpg"
+        "sha256": "6df6e53d4555beb7aa28f0fb2461d505b101f380f32b03b963e5382deb5716fc",
+        "byteCount": 41278,
+        "path": "p/6df6e53d4555beb7aa28f0fb2461d505b101f380f32b03b963e5382deb5716fc.jpg"
       },
       "author": "凯圣王",
       "sourceURL": "https://www.bilibili.com/video/BV1Cz421i79n",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "sourceStart": 122.0,
+      "sourceEnd": 136.0
     },
     {
       "exerciseID": "triceps-straight-bar-pushdown",
@@ -1060,88 +940,72 @@
     },
     {
       "exerciseID": "triceps-reverse-grip-pushdown",
-      "video": {
-        "sha256": "dbc7b814b9c1c452d063792ba95a137fa9b9bb494e3736baf2b4afa45a859071",
-        "byteCount": 1148880,
-        "path": "v/dbc7b814b9c1c452d063792ba95a137fa9b9bb494e3736baf2b4afa45a859071.mp4"
-      },
-      "poster": {
-        "sha256": "06e7ed932ce1f687667110fca7479047a28938f976b98df6d07956603404919d",
-        "byteCount": 40409,
-        "path": "p/06e7ed932ce1f687667110fca7479047a28938f976b98df6d07956603404919d.jpg"
-      },
-      "author": "Rockywu健美圈",
-      "sourceURL": "https://www.bilibili.com/video/BV12L4y1j777",
-      "sourceStart": 13.17,
-      "sourceEnd": 26.17
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "triceps-seated-dumbbell-overhead",
       "video": {
-        "sha256": "48dd1ef6d6addb8e335ca79ed65a5634ae7e1d5467fb6f23a94464cf329e9f55",
-        "byteCount": 669578,
-        "path": "v/48dd1ef6d6addb8e335ca79ed65a5634ae7e1d5467fb6f23a94464cf329e9f55.mp4"
+        "sha256": "b98eb461211cae25fc297a9adc56ea1be5f52d80f2eeb0aa29aa489dd2f37837",
+        "byteCount": 1471752,
+        "path": "v/b98eb461211cae25fc297a9adc56ea1be5f52d80f2eeb0aa29aa489dd2f37837.mp4"
       },
       "poster": {
-        "sha256": "cb1a582e5238b4bfa41cf90477fd6da3e4e913ef95e97ec6dda32544f8dda322",
-        "byteCount": 44677,
-        "path": "p/cb1a582e5238b4bfa41cf90477fd6da3e4e913ef95e97ec6dda32544f8dda322.jpg"
+        "sha256": "049782d88843983ab321175994e463349e47fc93853b73494243e9df65ac27ce",
+        "byteCount": 178992,
+        "path": "p/049782d88843983ab321175994e463349e47fc93853b73494243e9df65ac27ce.jpg"
       },
-      "author": "H从小就很瘦",
-      "sourceURL": "https://www.bilibili.com/video/BV1TUa9zwE5r",
-      "sourceStart": 18.81,
-      "sourceEnd": 31.81
+      "author": "雯雯在增肌",
+      "sourceURL": "https://www.xiaohongshu.com/explore/68772bd0000000001c03682d",
+      "sourceStart": 0.0,
+      "sourceEnd": 13.4
     },
     {
       "exerciseID": "triceps-close-grip-bench-press",
       "video": {
-        "sha256": "6b1aa8a549214eea9d68ba6ce3b28b5f63bbe5c955e9d283cf6654967b7a1fd1",
-        "byteCount": 568668,
-        "path": "v/6b1aa8a549214eea9d68ba6ce3b28b5f63bbe5c955e9d283cf6654967b7a1fd1.mp4"
+        "sha256": "44b13c013fbc7a52248528e5e3174d19c8b6545fe6ac37d2689b27547ad59165",
+        "byteCount": 716864,
+        "path": "v/44b13c013fbc7a52248528e5e3174d19c8b6545fe6ac37d2689b27547ad59165.mp4"
       },
       "poster": {
-        "sha256": "12859d1440d91f26c7bff3d103a4ff98897ef2c5d3e39fbae2bf252331196d9a",
-        "byteCount": 37021,
-        "path": "p/12859d1440d91f26c7bff3d103a4ff98897ef2c5d3e39fbae2bf252331196d9a.jpg"
+        "sha256": "83a8c37b780b77051b887fcec1b1b323c89d823302d34f22221acf18aa23f1d0",
+        "byteCount": 47514,
+        "path": "p/83a8c37b780b77051b887fcec1b1b323c89d823302d34f22221acf18aa23f1d0.jpg"
       },
-      "author": "狮子王鑫的健身课堂",
-      "sourceURL": "https://www.bilibili.com/video/BV1FR4y1a7WE",
-      "sourceStart": 32.2,
-      "sourceEnd": 45.2
+      "author": "体德健身教练培训",
+      "sourceURL": "https://www.bilibili.com/video/BV1LEsZeVEyp",
+      "sourceStart": 41.0,
+      "sourceEnd": 53.0
     },
     {
       "exerciseID": "triceps-bench-dip",
-      "video": {
-        "sha256": "b1acc31b6dfcced2ea05bfd9e59c8992aa19f1d7defc3e8feb32a17e843635e7",
-        "byteCount": 481165,
-        "path": "v/b1acc31b6dfcced2ea05bfd9e59c8992aa19f1d7defc3e8feb32a17e843635e7.mp4"
-      },
-      "poster": {
-        "sha256": "a0f58dabdebf89cd0d972dadde4f65771a699196a45cb33fc31c24896fe0260e",
-        "byteCount": 43564,
-        "path": "p/a0f58dabdebf89cd0d972dadde4f65771a699196a45cb33fc31c24896fe0260e.jpg"
-      },
-      "author": "Super小武_",
-      "sourceURL": "https://www.bilibili.com/video/BV1Ft4y197JS",
-      "sourceStart": 43.34,
-      "sourceEnd": 56.34
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "biceps-incline-dumbbell-curl",
       "video": {
-        "sha256": "d5c53aa1c7ceec6c0b2a538d61894da62a40d7a191995e53e729387b1f98ab7d",
-        "byteCount": 740513,
-        "path": "v/d5c53aa1c7ceec6c0b2a538d61894da62a40d7a191995e53e729387b1f98ab7d.mp4"
+        "sha256": "823bcd90743fe9afd6d0bae4a197305da43ef4be63e5190fc6c5636ba131690d",
+        "byteCount": 2989057,
+        "path": "v/823bcd90743fe9afd6d0bae4a197305da43ef4be63e5190fc6c5636ba131690d.mp4"
       },
       "poster": {
-        "sha256": "86dd77c09476ec0afa77a91550c30c45f526c2786c27925ea86b0a5c620ec379",
-        "byteCount": 49808,
-        "path": "p/86dd77c09476ec0afa77a91550c30c45f526c2786c27925ea86b0a5c620ec379.jpg"
+        "sha256": "be642e3db1f275b111a0d35f07aec3c9b7ff03aaf565ba19939566550170999e",
+        "byteCount": 125419,
+        "path": "p/be642e3db1f275b111a0d35f07aec3c9b7ff03aaf565ba19939566550170999e.jpg"
       },
-      "author": "教练陈小超",
-      "sourceURL": "https://www.bilibili.com/video/BV1Kz4y1m7Bo",
-      "sourceStart": 10.0,
-      "sourceEnd": 23.0
+      "author": "谭成义",
+      "sourceURL": "https://www.douyin.com/video/7648931004442846193",
+      "sourceStart": 1420.0,
+      "sourceEnd": 1436.0
     },
     {
       "exerciseID": "biceps-ez-bar-curl",
@@ -1163,36 +1027,28 @@
     {
       "exerciseID": "biceps-preacher-curl",
       "video": {
-        "sha256": "0f3b0b1652a85ec0e08e7c58a8194d09ceccc6094c2ab729156ef452dd2f2352",
-        "byteCount": 835417,
-        "path": "v/0f3b0b1652a85ec0e08e7c58a8194d09ceccc6094c2ab729156ef452dd2f2352.mp4"
+        "sha256": "0f3bb4535cd7a0604bfc147cec9feb5b7bde75652b80e61b3657b4e05772f6d1",
+        "byteCount": 790443,
+        "path": "v/0f3bb4535cd7a0604bfc147cec9feb5b7bde75652b80e61b3657b4e05772f6d1.mp4"
       },
       "poster": {
-        "sha256": "2532ddf3cd74b2b8426734f42068baf6e47e97383f49d1d2fa0eac2c4f5d0a01",
-        "byteCount": 56484,
-        "path": "p/2532ddf3cd74b2b8426734f42068baf6e47e97383f49d1d2fa0eac2c4f5d0a01.jpg"
+        "sha256": "04ab8ffb044d3ef3c4eb2a3fec22d8ca09af7c1914a7f3eb2558ffc06eeb0964",
+        "byteCount": 46630,
+        "path": "p/04ab8ffb044d3ef3c4eb2a3fec22d8ca09af7c1914a7f3eb2558ffc06eeb0964.jpg"
       },
       "author": "ALEX健身频道",
       "sourceURL": "https://www.bilibili.com/video/BV1GN4y1Q75g",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "sourceStart": 185.0,
+      "sourceEnd": 200.0
     },
     {
       "exerciseID": "biceps-hammer-machine-curl",
-      "video": {
-        "sha256": "1334331e7a6caa0f1d160388ab20015fca69188bbd5f6c742e9332d6cf9d1be1",
-        "byteCount": 962806,
-        "path": "v/1334331e7a6caa0f1d160388ab20015fca69188bbd5f6c742e9332d6cf9d1be1.mp4"
-      },
-      "poster": {
-        "sha256": "9db8491ea7f2763db492ba3d00a8d4d1baf7d585bcd67ef729c5a9cbd9ad088e",
-        "byteCount": 44662,
-        "path": "p/9db8491ea7f2763db492ba3d00a8d4d1baf7d585bcd67ef729c5a9cbd9ad088e.jpg"
-      },
-      "author": "波CZB",
-      "sourceURL": "https://www.bilibili.com/video/BV1He411971F",
-      "sourceStart": 23.77,
-      "sourceEnd": 36.77
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "biceps-dumbbell-hammer-curl",
@@ -1214,70 +1070,62 @@
     {
       "exerciseID": "biceps-cable-straight-bar-curl",
       "video": {
-        "sha256": "3f7db46464b2546f3c4f0c1fb00fd7e6f004cdd981a07e62127b8c4bc5b6263c",
-        "byteCount": 616902,
-        "path": "v/3f7db46464b2546f3c4f0c1fb00fd7e6f004cdd981a07e62127b8c4bc5b6263c.mp4"
+        "sha256": "e380cb7c5535e16cfc27e902fa1737369c4ec7a67fff39cdc8ff3ed505fe79e1",
+        "byteCount": 1175438,
+        "path": "v/e380cb7c5535e16cfc27e902fa1737369c4ec7a67fff39cdc8ff3ed505fe79e1.mp4"
       },
       "poster": {
-        "sha256": "39c7cb6171ee2b2f39e8f92946d2a458d6f326d09d52a66e9afa58748e602578",
-        "byteCount": 61904,
-        "path": "p/39c7cb6171ee2b2f39e8f92946d2a458d6f326d09d52a66e9afa58748e602578.jpg"
+        "sha256": "449e74c99f6dbdf69238535187e378aecbd9805c2b8555a38092e0d9ef1f5f62",
+        "byteCount": 44984,
+        "path": "p/449e74c99f6dbdf69238535187e378aecbd9805c2b8555a38092e0d9ef1f5f62.jpg"
       },
-      "author": "人民的健身教练",
-      "sourceURL": "https://www.bilibili.com/video/BV1AC4y1278s",
-      "sourceStart": 15.73,
-      "sourceEnd": 28.73
+      "author": "凯圣王",
+      "sourceURL": "https://www.bilibili.com/video/BV1sw4m1k7JV",
+      "sourceStart": 388.0,
+      "sourceEnd": 404.0
     },
     {
       "exerciseID": "biceps-bayesian-cable-curl",
       "video": {
-        "sha256": "82420edb2e48ba7e9a948e301ffab33f13ef92e12cd04bc6701b3d781fb70531",
-        "byteCount": 725986,
-        "path": "v/82420edb2e48ba7e9a948e301ffab33f13ef92e12cd04bc6701b3d781fb70531.mp4"
+        "sha256": "b319fc521a900e9800455df3464724cd2032448190f7c971012a778b88ad5fc1",
+        "byteCount": 916706,
+        "path": "v/b319fc521a900e9800455df3464724cd2032448190f7c971012a778b88ad5fc1.mp4"
       },
       "poster": {
-        "sha256": "a6683b407bb1e43ffe5ea26ea0860d70b24bab2ef0ae11e7e6b0ac1945ed2833",
-        "byteCount": 43254,
-        "path": "p/a6683b407bb1e43ffe5ea26ea0860d70b24bab2ef0ae11e7e6b0ac1945ed2833.jpg"
+        "sha256": "15b43e9751edc8b6ef5968686c72b2852e0d9632290ed4dbeae543f6f52514d4",
+        "byteCount": 53347,
+        "path": "p/15b43e9751edc8b6ef5968686c72b2852e0d9632290ed4dbeae543f6f52514d4.jpg"
       },
       "author": "ALEX健身频道",
-      "sourceURL": "https://www.bilibili.com/video/BV1et4y1u7EJ",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "sourceURL": "https://www.bilibili.com/video/BV1vm421p749",
+      "sourceStart": 284.0,
+      "sourceEnd": 299.0
     },
     {
       "exerciseID": "biceps-concentration-curl",
-      "video": {
-        "sha256": "c69633db4257df15cb334f75d42936aa838cbecbdc44ffb95cb487cca329d47e",
-        "byteCount": 549414,
-        "path": "v/c69633db4257df15cb334f75d42936aa838cbecbdc44ffb95cb487cca329d47e.mp4"
-      },
-      "poster": {
-        "sha256": "a4ffdce40f0e0c46817a4bf8c18c04546a3035d880139233b582ecad565a1555",
-        "byteCount": 66332,
-        "path": "p/a4ffdce40f0e0c46817a4bf8c18c04546a3035d880139233b582ecad565a1555.jpg"
-      },
-      "author": "人民的健身教练",
-      "sourceURL": "https://www.bilibili.com/video/BV1Qg4y1272p",
-      "sourceStart": 12.11,
-      "sourceEnd": 25.11
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "abs-kneeling-cable-crunch",
       "video": {
-        "sha256": "212b816a469699a86d7621822c316fdf6e74346063c2e018064a398d162e8926",
-        "byteCount": 360799,
-        "path": "v/212b816a469699a86d7621822c316fdf6e74346063c2e018064a398d162e8926.mp4"
+        "sha256": "0dafb77d85c9e2f2b520021390e56418c6ae0daa67f05d3be75a5fb6498e282f",
+        "byteCount": 785915,
+        "path": "v/0dafb77d85c9e2f2b520021390e56418c6ae0daa67f05d3be75a5fb6498e282f.mp4"
       },
       "poster": {
-        "sha256": "5ec22884e21c9a5fb17625d9c3d0824434e469467982e5035858b174013747db",
-        "byteCount": 36553,
-        "path": "p/5ec22884e21c9a5fb17625d9c3d0824434e469467982e5035858b174013747db.jpg"
+        "sha256": "2c2727a9e4779e1a18015879aab93294499ebede500d976f9cc562ed81074ae6",
+        "byteCount": 54843,
+        "path": "p/2c2727a9e4779e1a18015879aab93294499ebede500d976f9cc562ed81074ae6.jpg"
       },
-      "author": "大志的健身课堂",
-      "sourceURL": "https://www.bilibili.com/video/BV1ffUcYwE78",
-      "sourceStart": 14.75,
-      "sourceEnd": 27.75
+      "author": "Gandy__",
+      "sourceURL": "https://www.bilibili.com/video/BV16EdAYXErg",
+      "sourceStart": 152.0,
+      "sourceEnd": 168.0
     },
     {
       "exerciseID": "abs-hanging-leg-raise",
@@ -1299,410 +1147,395 @@
     {
       "exerciseID": "abs-ab-wheel-rollout",
       "video": {
-        "sha256": "7c5ce4f5497882f55fedf005081fe2bca7319e4a18beb8f497faedb8409d2e70",
-        "byteCount": 587543,
-        "path": "v/7c5ce4f5497882f55fedf005081fe2bca7319e4a18beb8f497faedb8409d2e70.mp4"
+        "sha256": "da36cf210ff1575d1c993b0e30f5810840db1597f294901358c4cb23d3255763",
+        "byteCount": 834362,
+        "path": "v/da36cf210ff1575d1c993b0e30f5810840db1597f294901358c4cb23d3255763.mp4"
       },
       "poster": {
-        "sha256": "91b44ae69230b8f21bf85d6ae5478673a40ed51b4d4cea3641186f336ccb53c1",
-        "byteCount": 66703,
-        "path": "p/91b44ae69230b8f21bf85d6ae5478673a40ed51b4d4cea3641186f336ccb53c1.jpg"
+        "sha256": "5b414ec90bcf15f7827c12905d22740b538f2302fb282236035e4ee09578a0e9",
+        "byteCount": 34055,
+        "path": "p/5b414ec90bcf15f7827c12905d22740b538f2302fb282236035e4ee09578a0e9.jpg"
       },
-      "author": "私人健身王",
-      "sourceURL": "https://www.bilibili.com/video/BV1Q4411y7iG",
-      "sourceStart": 61.34,
-      "sourceEnd": 74.34
+      "author": "凯圣王",
+      "sourceURL": "https://www.bilibili.com/video/BV1FGCRYiEyj",
+      "sourceStart": 210.0,
+      "sourceEnd": 225.0
     },
     {
       "exerciseID": "abs-pallof-press",
-      "video": {
-        "sha256": "e6f47a9782d3078a682bf21ce260a0575f4d9178584e1c38243c2c5f6efb55e0",
-        "byteCount": 639030,
-        "path": "v/e6f47a9782d3078a682bf21ce260a0575f4d9178584e1c38243c2c5f6efb55e0.mp4"
-      },
-      "poster": {
-        "sha256": "2bfa6e3426c23992d961f2a5917f4ea9ca4c7f5acaaba60de775ef674e3b34b5",
-        "byteCount": 41744,
-        "path": "p/2bfa6e3426c23992d961f2a5917f4ea9ca4c7f5acaaba60de775ef674e3b34b5.jpg"
-      },
-      "author": "寰宇健康研究院",
-      "sourceURL": "https://www.bilibili.com/video/BV1syutzbEkn",
-      "sourceStart": 37.01,
-      "sourceEnd": 50.01
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "abs-cable-woodchopper",
-      "video": {
-        "sha256": "5878ae4a84b5da7bac52444618d8eeb47cea38632c1b885ce97fa70b8c570239",
-        "byteCount": 444601,
-        "path": "v/5878ae4a84b5da7bac52444618d8eeb47cea38632c1b885ce97fa70b8c570239.mp4"
-      },
-      "poster": {
-        "sha256": "c52381721efd41cf4c5c53fd545ee2e884631f36c5b4fb634b803cafd5c192d2",
-        "byteCount": 49469,
-        "path": "p/c52381721efd41cf4c5c53fd545ee2e884631f36c5b4fb634b803cafd5c192d2.jpg"
-      },
-      "author": "毅起练",
-      "sourceURL": "https://www.bilibili.com/video/BV1EHM2zPECm",
-      "sourceStart": 10.0,
-      "sourceEnd": 23.0
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "abs-side-plank",
       "video": {
-        "sha256": "900256ca99282182fd48fa127085424860ba5a0846891e1d74be357b028f56e9",
-        "byteCount": 304779,
-        "path": "v/900256ca99282182fd48fa127085424860ba5a0846891e1d74be357b028f56e9.mp4"
+        "sha256": "3a3e990289d2b1b3c7ded605b31f2e4ea57e8dc0156a8046b7b679b7feb8bbd1",
+        "byteCount": 1457603,
+        "path": "v/3a3e990289d2b1b3c7ded605b31f2e4ea57e8dc0156a8046b7b679b7feb8bbd1.mp4"
       },
       "poster": {
-        "sha256": "277dc527045be9e6d3ebced76a32e7ea26f5309e16f254d79e880e25c52258a5",
-        "byteCount": 34983,
-        "path": "p/277dc527045be9e6d3ebced76a32e7ea26f5309e16f254d79e880e25c52258a5.jpg"
+        "sha256": "2b3d3a25f53377421dcf29daa8f00baf6ecdd662153377e6c35b4f6e0e9901c3",
+        "byteCount": 140162,
+        "path": "p/2b3d3a25f53377421dcf29daa8f00baf6ecdd662153377e6c35b4f6e0e9901c3.jpg"
       },
-      "author": "ACE宋健鹏",
-      "sourceURL": "https://www.bilibili.com/video/BV1eF3tzjEMk",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "author": "胡小麦爱健身",
+      "sourceURL": "https://www.xiaohongshu.com/explore/6a217c490000000006033529",
+      "sourceStart": 0.0,
+      "sourceEnd": 15.2
     },
     {
       "exerciseID": "warmup-band-dislocate",
       "video": {
-        "sha256": "13c3ca84c83ad1e7cf3dc98bd32e5ca840a37b365d8940a34533d1f618b3201b",
-        "byteCount": 364415,
-        "path": "v/13c3ca84c83ad1e7cf3dc98bd32e5ca840a37b365d8940a34533d1f618b3201b.mp4"
+        "sha256": "9e749eae0b67d60a63517abc5fb92844d75cd825e2a846d608eee894c3a1171f",
+        "byteCount": 1135053,
+        "path": "v/9e749eae0b67d60a63517abc5fb92844d75cd825e2a846d608eee894c3a1171f.mp4"
       },
       "poster": {
-        "sha256": "babd120d95a6046d9125c7545313a4e0aa3120475ff45594f29afcd94feef2ea",
-        "byteCount": 29972,
-        "path": "p/babd120d95a6046d9125c7545313a4e0aa3120475ff45594f29afcd94feef2ea.jpg"
+        "sha256": "7b21e475346992f87928060fb91fc7d6585bcd000bb4136b34d73bdf64392c8c",
+        "byteCount": 67831,
+        "path": "p/7b21e475346992f87928060fb91fc7d6585bcd000bb4136b34d73bdf64392c8c.jpg"
       },
-      "author": "倪华香Yoki",
-      "sourceURL": "https://www.bilibili.com/video/BV1eg4y1y7RP",
-      "sourceStart": 39.97,
-      "sourceEnd": 52.97
+      "author": "ALEX健身频道",
+      "sourceURL": "https://www.bilibili.com/video/BV1KndFYREYc",
+      "sourceStart": 74.0,
+      "sourceEnd": 90.0
     },
     {
       "exerciseID": "warmup-doorframe-pec-dynamic",
       "video": {
-        "sha256": "7b79a2bbdd8ea95703634c2902aad9d531cb4a19ac9e8b92441ad4be8528be58",
-        "byteCount": 325559,
-        "path": "v/7b79a2bbdd8ea95703634c2902aad9d531cb4a19ac9e8b92441ad4be8528be58.mp4"
+        "sha256": "d61ab25b6afb6eb78a22d8a65cb36532102be997822d4a72c41ed50da99cbc3a",
+        "byteCount": 295624,
+        "path": "v/d61ab25b6afb6eb78a22d8a65cb36532102be997822d4a72c41ed50da99cbc3a.mp4"
       },
       "poster": {
-        "sha256": "185ab64ec43a4ea7f8a1df7928608947324399c41ca854d87a9bfd4f792abf48",
-        "byteCount": 29697,
-        "path": "p/185ab64ec43a4ea7f8a1df7928608947324399c41ca854d87a9bfd4f792abf48.jpg"
+        "sha256": "24918fd96a40738087c02e8109c64d720db5aa8531c5d255fd0851d224b724c6",
+        "byteCount": 31737,
+        "path": "p/24918fd96a40738087c02e8109c64d720db5aa8531c5d255fd0851d224b724c6.jpg"
       },
       "author": "Mia杨悠",
       "sourceURL": "https://www.bilibili.com/video/BV1Dx4y1h7rN",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "sourceStart": 253.0,
+      "sourceEnd": 268.0
     },
     {
       "exerciseID": "warmup-open-book-thoracic",
       "video": {
-        "sha256": "92478c759f75f99c4372bbfbe19a8fc8f98244a193d345475f2d22fa171726b3",
-        "byteCount": 376512,
-        "path": "v/92478c759f75f99c4372bbfbe19a8fc8f98244a193d345475f2d22fa171726b3.mp4"
+        "sha256": "7e1a230ec5bbacc92bfbd1f2bdbaa9a4cab6a10314146a2ade8e2845c99665a7",
+        "byteCount": 935497,
+        "path": "v/7e1a230ec5bbacc92bfbd1f2bdbaa9a4cab6a10314146a2ade8e2845c99665a7.mp4"
       },
       "poster": {
-        "sha256": "ea4e374c792a8d266533ad5b0a2467131a464c56df278afd9e9084638c01204f",
-        "byteCount": 37509,
-        "path": "p/ea4e374c792a8d266533ad5b0a2467131a464c56df278afd9e9084638c01204f.jpg"
+        "sha256": "9ec352618e2ce950875397da1a53acfc63fe06f08e0cf9ae789139735b39e77e",
+        "byteCount": 160227,
+        "path": "p/9ec352618e2ce950875397da1a53acfc63fe06f08e0cf9ae789139735b39e77e.jpg"
       },
-      "author": "八粒姜",
-      "sourceURL": "https://www.bilibili.com/video/BV1UihXz4Eec",
-      "sourceStart": 14.64,
-      "sourceEnd": 27.64
+      "author": "小丁超爱笑",
+      "sourceURL": "https://www.xiaohongshu.com/explore/687a5b1c000000000b02c2cf",
+      "sourceStart": 0.0,
+      "sourceEnd": 10.8
     },
     {
       "exerciseID": "warmup-scapular-pushup",
       "video": {
-        "sha256": "c9f334f5f7cdf8304f8713b579c4ef27a232523377ff0244b38e55ba63cbf959",
-        "byteCount": 790618,
-        "path": "v/c9f334f5f7cdf8304f8713b579c4ef27a232523377ff0244b38e55ba63cbf959.mp4"
+        "sha256": "fb757b2bfc211ccd02a9faf3dc2dd9d97b5750fe1c80919d15b0029f369311c5",
+        "byteCount": 764120,
+        "path": "v/fb757b2bfc211ccd02a9faf3dc2dd9d97b5750fe1c80919d15b0029f369311c5.mp4"
       },
       "poster": {
-        "sha256": "da5344c7c83dd6d6c869a071987cbc3af5c3ee282f773ac74a1dbb338abcb1f1",
-        "byteCount": 34385,
-        "path": "p/da5344c7c83dd6d6c869a071987cbc3af5c3ee282f773ac74a1dbb338abcb1f1.jpg"
+        "sha256": "335888ce61ffa45b072a7155d2babe6a757a91bbf7c02e13cd53ebb94e9a4e8b",
+        "byteCount": 34615,
+        "path": "p/335888ce61ffa45b072a7155d2babe6a757a91bbf7c02e13cd53ebb94e9a4e8b.jpg"
       },
-      "author": "街健启示录",
-      "sourceURL": "https://www.bilibili.com/video/BV1rb4y1K78X",
-      "sourceStart": 16.68,
-      "sourceEnd": 29.68
+      "author": "凯圣王",
+      "sourceURL": "https://www.bilibili.com/video/BV1D7tLe9En1",
+      "sourceStart": 433.0,
+      "sourceEnd": 446.5
     },
     {
       "exerciseID": "warmup-band-chest-activation",
       "video": {
-        "sha256": "bf843727aa5743039108db6095e9c9f08874feab0f7e14d99b1ebae9b97d9c8a",
-        "byteCount": 823346,
-        "path": "v/bf843727aa5743039108db6095e9c9f08874feab0f7e14d99b1ebae9b97d9c8a.mp4"
+        "sha256": "114a4fb32a4df78a579871237e262277d35c95fc943b11ad9a6b76f6f3a6518e",
+        "byteCount": 481509,
+        "path": "v/114a4fb32a4df78a579871237e262277d35c95fc943b11ad9a6b76f6f3a6518e.mp4"
       },
       "poster": {
-        "sha256": "09f481511b826a70306c3aed369dd1ce57a5616ed5d458f0899cf6595c860e36",
-        "byteCount": 44712,
-        "path": "p/09f481511b826a70306c3aed369dd1ce57a5616ed5d458f0899cf6595c860e36.jpg"
+        "sha256": "c5af9584c91c358297eb815389640f5d86b0d0867bcad3357e886ec17cd7b215",
+        "byteCount": 25067,
+        "path": "p/c5af9584c91c358297eb815389640f5d86b0d0867bcad3357e886ec17cd7b215.jpg"
       },
-      "author": "ALEX健身频道",
-      "sourceURL": "https://www.bilibili.com/video/BV1KndFYREYc",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "author": "卓叔增重",
+      "sourceURL": "https://www.bilibili.com/video/BV1bER4B4EtS",
+      "sourceStart": 194.0,
+      "sourceEnd": 210.0
     },
     {
       "exerciseID": "warmup-band-pull-apart",
       "video": {
-        "sha256": "894f1cf47ec8600e9953fcdfba4791baf5b685281cf2adbbd0e42b4b3f5a668e",
-        "byteCount": 400013,
-        "path": "v/894f1cf47ec8600e9953fcdfba4791baf5b685281cf2adbbd0e42b4b3f5a668e.mp4"
+        "sha256": "7d8175d46207bdb97addb118c0a238fa18066bbf21e3afea75e9f4763f3f5f9f",
+        "byteCount": 1098593,
+        "path": "v/7d8175d46207bdb97addb118c0a238fa18066bbf21e3afea75e9f4763f3f5f9f.mp4"
       },
       "poster": {
-        "sha256": "bbdc439999f138b6164115fccf5a4165ae33f9e60b52419f0dff4b72faf13363",
-        "byteCount": 52198,
-        "path": "p/bbdc439999f138b6164115fccf5a4165ae33f9e60b52419f0dff4b72faf13363.jpg"
+        "sha256": "e77de4f1e81c0933313098631e7da7870f8016d51c7e8c8a51536481c19010a8",
+        "byteCount": 60904,
+        "path": "p/e77de4f1e81c0933313098631e7da7870f8016d51c7e8c8a51536481c19010a8.jpg"
       },
-      "author": "Robin爱健身",
-      "sourceURL": "https://www.bilibili.com/video/BV1m8gDzcEPz",
-      "sourceStart": 54.4,
-      "sourceEnd": 67.4
+      "author": "ALEX健身频道",
+      "sourceURL": "https://www.bilibili.com/video/BV1CqXhYYESY",
+      "sourceStart": 80.0,
+      "sourceEnd": 96.0
     },
     {
       "exerciseID": "warmup-cat-cow-spine",
       "video": {
-        "sha256": "c07856e647d1009bf69f32b9a783c6ef3533c13e6e84550036025a44e4ac7de3",
-        "byteCount": 246528,
-        "path": "v/c07856e647d1009bf69f32b9a783c6ef3533c13e6e84550036025a44e4ac7de3.mp4"
+        "sha256": "bc99df4398ca3d74b7f76b3036a9fc04257710ee00023b80e8ea17e7a8f94669",
+        "byteCount": 869022,
+        "path": "v/bc99df4398ca3d74b7f76b3036a9fc04257710ee00023b80e8ea17e7a8f94669.mp4"
       },
       "poster": {
-        "sha256": "f55bef772a6a6c6a2ee84fa09dda8d1309a2beec4ff30dc146e7a4432c9b64e5",
-        "byteCount": 28025,
-        "path": "p/f55bef772a6a6c6a2ee84fa09dda8d1309a2beec4ff30dc146e7a4432c9b64e5.jpg"
+        "sha256": "e10adaa1722f7d04457d1fda4731feb62cc97e4c154facac906a129b84f8b28b",
+        "byteCount": 136757,
+        "path": "p/e10adaa1722f7d04457d1fda4731feb62cc97e4c154facac906a129b84f8b28b.jpg"
       },
-      "author": "墨菲瑜伽",
-      "sourceURL": "https://www.bilibili.com/video/BV1mE411B7YS",
-      "sourceStart": 33.54,
-      "sourceEnd": 46.54
+      "author": "方正方圆",
+      "sourceURL": "https://www.xiaohongshu.com/explore/6a3271f00000000016024265",
+      "sourceStart": 16.0,
+      "sourceEnd": 28.0
     },
     {
       "exerciseID": "warmup-quadruped-thread-needle",
       "video": {
-        "sha256": "bdfab995832675b59297f9a7b7ebac29b35235cb1c7df521b14290d4dc1c83e7",
-        "byteCount": 348189,
-        "path": "v/bdfab995832675b59297f9a7b7ebac29b35235cb1c7df521b14290d4dc1c83e7.mp4"
+        "sha256": "04ac3b70671a15bb69fcee47f749ade57cbb4ad80aa5f49554f94f3e5e46c582",
+        "byteCount": 1282150,
+        "path": "v/04ac3b70671a15bb69fcee47f749ade57cbb4ad80aa5f49554f94f3e5e46c582.mp4"
       },
       "poster": {
-        "sha256": "274f6c24312f100e0246ea80de8672f92768ff4f216ba04ba060dafdbebb7b88",
-        "byteCount": 24926,
-        "path": "p/274f6c24312f100e0246ea80de8672f92768ff4f216ba04ba060dafdbebb7b88.jpg"
+        "sha256": "cb17fbe5f1871f05e7adb263c43541fc8c11ae86bc1452d79729afa5eea0cf94",
+        "byteCount": 249856,
+        "path": "p/cb17fbe5f1871f05e7adb263c43541fc8c11ae86bc1452d79729afa5eea0cf94.jpg"
       },
-      "author": "Rui_0519",
-      "sourceURL": "https://www.bilibili.com/video/BV1hadcYKEvV",
-      "sourceStart": 4.52,
-      "sourceEnd": 17.52
+      "author": "Lz老师",
+      "sourceURL": "https://www.xiaohongshu.com/explore/693123c9000000000d03c7c7",
+      "sourceStart": 79.0,
+      "sourceEnd": 95.0
     },
     {
       "exerciseID": "warmup-dead-hang-scap-pull",
       "video": {
-        "sha256": "302ae6cbdcd8073e25b4ba317da0eeed4420a6328cc197f787b45f166d78544e",
-        "byteCount": 1249312,
-        "path": "v/302ae6cbdcd8073e25b4ba317da0eeed4420a6328cc197f787b45f166d78544e.mp4"
+        "sha256": "a007dc974316e1f557b8f0eb0e8d3ac8f97dcadde4188dbd4ca2a9a1f93b3de3",
+        "byteCount": 624958,
+        "path": "v/a007dc974316e1f557b8f0eb0e8d3ac8f97dcadde4188dbd4ca2a9a1f93b3de3.mp4"
       },
       "poster": {
-        "sha256": "dcdd5ba4d4f822e3fd2d41d68793067e3e167a37b5fb3891c3df2b85401550c4",
-        "byteCount": 49354,
-        "path": "p/dcdd5ba4d4f822e3fd2d41d68793067e3e167a37b5fb3891c3df2b85401550c4.jpg"
+        "sha256": "8f37667cc48517686422beec4d4f1c1749b46d61ac1b2855d4bc16b31a0b88b3",
+        "byteCount": 48362,
+        "path": "p/8f37667cc48517686422beec4d4f1c1749b46d61ac1b2855d4bc16b31a0b88b3.jpg"
       },
       "author": "MuscleUp街头健身",
-      "sourceURL": "https://www.bilibili.com/video/BV1x54y127H4",
-      "sourceStart": 100.0,
-      "sourceEnd": 113.0
+      "sourceURL": "https://www.bilibili.com/video/BV1Qh411m7wy",
+      "sourceStart": 112.0,
+      "sourceEnd": 127.0
     },
     {
       "exerciseID": "warmup-band-straight-arm-lat",
       "video": {
-        "sha256": "5b277805f04eb991c59c95f69a0b82d65afe8d831ca7df760a33b854130002d9",
-        "byteCount": 565811,
-        "path": "v/5b277805f04eb991c59c95f69a0b82d65afe8d831ca7df760a33b854130002d9.mp4"
+        "sha256": "ca7b2c1f04d1434f84100ec4c866e3b7ba2a43a94ccd9e7d103a6d302d3ec142",
+        "byteCount": 1003802,
+        "path": "v/ca7b2c1f04d1434f84100ec4c866e3b7ba2a43a94ccd9e7d103a6d302d3ec142.mp4"
       },
       "poster": {
-        "sha256": "8da1075691b209cba168f3a2cb922f8089e7b84351e8bd45d23fff5d3b2de27c",
-        "byteCount": 36859,
-        "path": "p/8da1075691b209cba168f3a2cb922f8089e7b84351e8bd45d23fff5d3b2de27c.jpg"
+        "sha256": "d4fd71b9b618ac4ecf8b92ba57d612739d8a6e280f7354dadd28c6bc090178f2",
+        "byteCount": 44354,
+        "path": "p/d4fd71b9b618ac4ecf8b92ba57d612739d8a6e280f7354dadd28c6bc090178f2.jpg"
       },
-      "author": "Min_隔壁小陈",
-      "sourceURL": "https://www.bilibili.com/video/BV1bT411L7t4",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "author": "凯圣王",
+      "sourceURL": "https://www.bilibili.com/video/BV1hQxMehEKi",
+      "sourceStart": 134.0,
+      "sourceEnd": 150.0
     },
     {
       "exerciseID": "warmup-band-external-rotation",
       "video": {
-        "sha256": "294650659f0a3d67c240e2508a603cf110117f13ab4b74a3fdf779a7166d7052",
-        "byteCount": 344421,
-        "path": "v/294650659f0a3d67c240e2508a603cf110117f13ab4b74a3fdf779a7166d7052.mp4"
+        "sha256": "43db43ab04b7ff315a00999bf27592157360d662ea4363b900602376270d9db6",
+        "byteCount": 1412488,
+        "path": "v/43db43ab04b7ff315a00999bf27592157360d662ea4363b900602376270d9db6.mp4"
       },
       "poster": {
-        "sha256": "1fadcbbac4248b6470f8af274296baf21198cd312a18a05283e34cc224716995",
-        "byteCount": 16513,
-        "path": "p/1fadcbbac4248b6470f8af274296baf21198cd312a18a05283e34cc224716995.jpg"
+        "sha256": "59c3a8a06a287398d3a7e9ccb2212fd0b93b21fbc4b48e425a6f5d4013efac9c",
+        "byteCount": 88980,
+        "path": "p/59c3a8a06a287398d3a7e9ccb2212fd0b93b21fbc4b48e425a6f5d4013efac9c.jpg"
       },
-      "author": "运动康复小树老师",
-      "sourceURL": "https://www.bilibili.com/video/BV1NxBAB2ERM",
-      "sourceStart": 15.53,
-      "sourceEnd": 28.53
+      "author": "羽球思维",
+      "sourceURL": "https://www.xiaohongshu.com/explore/68027e19000000001200fbed",
+      "sourceStart": 62.0,
+      "sourceEnd": 77.5
     },
     {
       "exerciseID": "warmup-scarecrow-rotation",
       "video": {
-        "sha256": "df8cc3fd6d8eee7babeb755a6b19c9b66bd9d1663cf126dcffbe09792e9ac60b",
-        "byteCount": 569979,
-        "path": "v/df8cc3fd6d8eee7babeb755a6b19c9b66bd9d1663cf126dcffbe09792e9ac60b.mp4"
+        "sha256": "b18e8fbddffdf300d52b0b119d4b9e132dd97bd763619f9c070f197486339600",
+        "byteCount": 931112,
+        "path": "v/b18e8fbddffdf300d52b0b119d4b9e132dd97bd763619f9c070f197486339600.mp4"
       },
       "poster": {
-        "sha256": "9994ee1fb5fa28cefac59608e383079df901dfadeabc2c54a29df6adcc4704e0",
-        "byteCount": 27099,
-        "path": "p/9994ee1fb5fa28cefac59608e383079df901dfadeabc2c54a29df6adcc4704e0.jpg"
+        "sha256": "09c06d59f3f6dfa3610b493817f0ad34f3663e8247a739a936902a2b77a23684",
+        "byteCount": 217344,
+        "path": "p/09c06d59f3f6dfa3610b493817f0ad34f3663e8247a739a936902a2b77a23684.jpg"
       },
-      "author": "德西健身教练培训学校",
-      "sourceURL": "https://www.bilibili.com/video/BV1MP411j71F",
-      "sourceStart": 27.76,
-      "sourceEnd": 40.76
+      "author": "运动医学P哥",
+      "sourceURL": "https://www.xiaohongshu.com/explore/6aced90e000000001500d6d3",
+      "sourceStart": 29.5,
+      "sourceEnd": 42.5
     },
     {
       "exerciseID": "warmup-wall-angels",
       "video": {
-        "sha256": "3a2e413b7b362fd6e66d77c1f35cddc7421d86d47e51efbe34b63e516878145d",
-        "byteCount": 600414,
-        "path": "v/3a2e413b7b362fd6e66d77c1f35cddc7421d86d47e51efbe34b63e516878145d.mp4"
+        "sha256": "7935e1d01a3259426e32bd42dabe931d6f44b376672d6fc01c3aa8e89e3feda3",
+        "byteCount": 508819,
+        "path": "v/7935e1d01a3259426e32bd42dabe931d6f44b376672d6fc01c3aa8e89e3feda3.mp4"
       },
       "poster": {
-        "sha256": "5bb9fc21394c36b585ec6c20000e2d0f425790870fdf200b6e582c3f5a679ac5",
-        "byteCount": 27861,
-        "path": "p/5bb9fc21394c36b585ec6c20000e2d0f425790870fdf200b6e582c3f5a679ac5.jpg"
+        "sha256": "ee337ac3a68b3c810763249895dd36455fb912b218b56b7dffe426a9e1b925a2",
+        "byteCount": 80813,
+        "path": "p/ee337ac3a68b3c810763249895dd36455fb912b218b56b7dffe426a9e1b925a2.jpg"
       },
-      "author": "刘元",
-      "sourceURL": "https://www.bilibili.com/video/BV1ys4y1o7vT",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "author": "小星星爱许愿",
+      "sourceURL": "https://www.xiaohongshu.com/explore/69cb9278000000001a0356e4",
+      "sourceStart": 49.5,
+      "sourceEnd": 65.5
     },
     {
       "exerciseID": "warmup-ytwl-activation",
       "video": {
-        "sha256": "5e83b5e8b666253c6c40d1eeb84dee28918c8982a5390ed2171cef40fbf91707",
-        "byteCount": 478887,
-        "path": "v/5e83b5e8b666253c6c40d1eeb84dee28918c8982a5390ed2171cef40fbf91707.mp4"
+        "sha256": "e7abf9ba3c590d24134b23560c4b6e017a94f19e7a7d2ee10977fb51e03b9626",
+        "byteCount": 1488519,
+        "path": "v/e7abf9ba3c590d24134b23560c4b6e017a94f19e7a7d2ee10977fb51e03b9626.mp4"
       },
       "poster": {
-        "sha256": "b5d6c89fedb38837ae23e7be5e2029a40bbaf6b8088781fc071da05c6a5c4480",
-        "byteCount": 34641,
-        "path": "p/b5d6c89fedb38837ae23e7be5e2029a40bbaf6b8088781fc071da05c6a5c4480.jpg"
+        "sha256": "09acad7d58034c27db93fee0249b3b15de36216d67eadf53bbcee9d5a60bdc0e",
+        "byteCount": 157856,
+        "path": "p/09acad7d58034c27db93fee0249b3b15de36216d67eadf53bbcee9d5a60bdc0e.jpg"
       },
-      "author": "人民的健身教练",
-      "sourceURL": "https://www.bilibili.com/video/BV1t38XzDEWS",
-      "sourceStart": 27.58,
-      "sourceEnd": 40.58
+      "author": "跟着明明练",
+      "sourceURL": "https://www.xiaohongshu.com/explore/6a1ab7e2000000003701d4fc",
+      "sourceStart": 6.0,
+      "sourceEnd": 22.0
     },
     {
       "exerciseID": "warmup-band-face-pull-activation",
       "video": {
-        "sha256": "1fa52c986887bf2bc787946e79b26520d45018586756caf3839dea2a5ece6d8b",
-        "byteCount": 520317,
-        "path": "v/1fa52c986887bf2bc787946e79b26520d45018586756caf3839dea2a5ece6d8b.mp4"
+        "sha256": "870d5d29704bcf77556754badde81c523e16aed214c072066ccff1d6d1aafacb",
+        "byteCount": 833956,
+        "path": "v/870d5d29704bcf77556754badde81c523e16aed214c072066ccff1d6d1aafacb.mp4"
       },
       "poster": {
-        "sha256": "91afed1ff7fcaaedc7421688bd19adb1f0d1ba1a830cdfcb5c2136819aa41d8d",
-        "byteCount": 51667,
-        "path": "p/91afed1ff7fcaaedc7421688bd19adb1f0d1ba1a830cdfcb5c2136819aa41d8d.jpg"
+        "sha256": "25e17b8f8f214bc559091abb2b0954cd445f30ccbcb9cecc9970b4bc4764e8c6",
+        "byteCount": 52192,
+        "path": "p/25e17b8f8f214bc559091abb2b0954cd445f30ccbcb9cecc9970b4bc4764e8c6.jpg"
       },
       "author": "ALEX健身频道",
-      "sourceURL": "https://www.bilibili.com/video/BV13z421z7Gf",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "sourceURL": "https://www.bilibili.com/video/BV1zi7ZzREtB",
+      "sourceStart": 30.0,
+      "sourceEnd": 46.0
     },
     {
       "exerciseID": "warmup-wrist-mobility-flow",
       "video": {
-        "sha256": "bd1325d341a3153a2738f8453019aa95980d9a3d11fe0bfcca82c97145f2d9bf",
-        "byteCount": 455893,
-        "path": "v/bd1325d341a3153a2738f8453019aa95980d9a3d11fe0bfcca82c97145f2d9bf.mp4"
+        "sha256": "6540b76fe2308a819256a94506359d594954b4149560ccc2feceb0955c5040bc",
+        "byteCount": 384644,
+        "path": "v/6540b76fe2308a819256a94506359d594954b4149560ccc2feceb0955c5040bc.mp4"
       },
       "poster": {
-        "sha256": "29214eb3c0434253e5d621024e5d0d06a0d89d639b7277fa66d97f0ccd136680",
-        "byteCount": 32607,
-        "path": "p/29214eb3c0434253e5d621024e5d0d06a0d89d639b7277fa66d97f0ccd136680.jpg"
+        "sha256": "5287f739d62ddf3335faed01ae4be603c05129cce4af902fde964c9be8707b46",
+        "byteCount": 15460,
+        "path": "p/5287f739d62ddf3335faed01ae4be603c05129cce4af902fde964c9be8707b46.jpg"
       },
-      "author": "本体在召唤",
-      "sourceURL": "https://www.bilibili.com/video/BV1wZSuYfEMx",
-      "sourceStart": 29.62,
-      "sourceEnd": 42.62
+      "author": "Mia杨悠",
+      "sourceURL": "https://www.bilibili.com/video/BV1Zm4y1F7Kn",
+      "sourceStart": 136.0,
+      "sourceEnd": 151.0
     },
     {
       "exerciseID": "warmup-elbow-band-pump",
-      "video": {
-        "sha256": "5b8094a8589d3fb0176866f54d8baeeb589cdd5e5761c009ea122d942480947c",
-        "byteCount": 663866,
-        "path": "v/5b8094a8589d3fb0176866f54d8baeeb589cdd5e5761c009ea122d942480947c.mp4"
-      },
-      "poster": {
-        "sha256": "c1ab202a85e6f1d13813473b0c934c5660ef3a1a1d0cea4287a635a7763f9c45",
-        "byteCount": 40099,
-        "path": "p/c1ab202a85e6f1d13813473b0c934c5660ef3a1a1d0cea4287a635a7763f9c45.jpg"
-      },
-      "author": "贤逊法师",
-      "sourceURL": "https://www.bilibili.com/video/BV1pE411v7JD",
-      "sourceStart": 22.53,
-      "sourceEnd": 35.53
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "warmup-band-bicep-activation",
-      "video": {
-        "sha256": "9fe0db766b7c62d947207e5e2e024354d9abdb75319547d9f322bd2c0845bf95",
-        "byteCount": 795600,
-        "path": "v/9fe0db766b7c62d947207e5e2e024354d9abdb75319547d9f322bd2c0845bf95.mp4"
-      },
-      "poster": {
-        "sha256": "24d37a44d105af3a29a1437017959f7e957e01a411f83e19cf5dc04476f2b25b",
-        "byteCount": 51442,
-        "path": "p/24d37a44d105af3a29a1437017959f7e957e01a411f83e19cf5dc04476f2b25b.jpg"
-      },
-      "author": "MuscleUp街头健身",
-      "sourceURL": "https://www.bilibili.com/video/BV1zv411v7qt",
-      "sourceStart": 65.0,
-      "sourceEnd": 78.0
+      "video": null,
+      "poster": null,
+      "author": "",
+      "sourceURL": "",
+      "sourceStart": 0,
+      "sourceEnd": 0
     },
     {
       "exerciseID": "warmup-dead-bug-core",
       "video": {
-        "sha256": "c37db57cc85b827718d5ab0b3d24ed99fd26fb5bcb51d22a2f0163410cd12b56",
-        "byteCount": 536999,
-        "path": "v/c37db57cc85b827718d5ab0b3d24ed99fd26fb5bcb51d22a2f0163410cd12b56.mp4"
+        "sha256": "32b7ca077cee000b32c13984631f918addb7edacf3aeca4b889dca198072af8d",
+        "byteCount": 1527137,
+        "path": "v/32b7ca077cee000b32c13984631f918addb7edacf3aeca4b889dca198072af8d.mp4"
       },
       "poster": {
-        "sha256": "741dbdbd6e6ced5d2a5c8dfb11010ee4e3b29c710679f43a04527ab2e9ea7921",
-        "byteCount": 27280,
-        "path": "p/741dbdbd6e6ced5d2a5c8dfb11010ee4e3b29c710679f43a04527ab2e9ea7921.jpg"
+        "sha256": "0cd0aad68c037da35fa298e1948457a22a083ed7c3c09a1e5c59ad64ee89bf02",
+        "byteCount": 180538,
+        "path": "p/0cd0aad68c037da35fa298e1948457a22a083ed7c3c09a1e5c59ad64ee89bf02.jpg"
       },
-      "author": "一般路过的阿辉-健身",
-      "sourceURL": "https://www.bilibili.com/video/BV1y1Gqz8E8m",
-      "sourceStart": 1.0,
-      "sourceEnd": 13.73
+      "author": "Kyle教练不划水",
+      "sourceURL": "https://www.xiaohongshu.com/explore/682c4c12000000002002a26c",
+      "sourceStart": 143.0,
+      "sourceEnd": 157.5
     },
     {
       "exerciseID": "warmup-bird-dog-core",
       "video": {
-        "sha256": "bc798c28744992591ac882875d261bdbc63a7c6d0d5d2347dd41e12ebc13496d",
-        "byteCount": 256196,
-        "path": "v/bc798c28744992591ac882875d261bdbc63a7c6d0d5d2347dd41e12ebc13496d.mp4"
+        "sha256": "42e7ecf2e9274c70d5c9375f02b95d6f3834131900d03e606ec99055efaa0f98",
+        "byteCount": 1451138,
+        "path": "v/42e7ecf2e9274c70d5c9375f02b95d6f3834131900d03e606ec99055efaa0f98.mp4"
       },
       "poster": {
-        "sha256": "6b5157f5fb9a7c2312783a6572a8790ca6ee22c114078d5861cee27155403397",
-        "byteCount": 25874,
-        "path": "p/6b5157f5fb9a7c2312783a6572a8790ca6ee22c114078d5861cee27155403397.jpg"
+        "sha256": "b156afbf64248b3abe3c1c9030f8fef08705aaad45a9d7fc0c689a395103756f",
+        "byteCount": 210668,
+        "path": "p/b156afbf64248b3abe3c1c9030f8fef08705aaad45a9d7fc0c689a395103756f.jpg"
       },
-      "author": "爽总是熬夜",
-      "sourceURL": "https://www.bilibili.com/video/BV1ne411W7MV",
-      "sourceStart": 32.09,
-      "sourceEnd": 45.09
+      "author": "Kyle教练不划水",
+      "sourceURL": "https://www.xiaohongshu.com/explore/697f57ed000000001a022e29",
+      "sourceStart": 98.5,
+      "sourceEnd": 113.5
+    },
+    {
+      "exerciseID": "abs-standard-plank",
+      "video": {
+        "sha256": "22ffdf87bf620404c555448a0f97b8e83533c5a30789bc91e30d6d478e226eeb",
+        "byteCount": 1342342,
+        "path": "v/22ffdf87bf620404c555448a0f97b8e83533c5a30789bc91e30d6d478e226eeb.mp4"
+      },
+      "poster": {
+        "sha256": "1b5e8bbfa7bb76bc5d32e760ca87c489ae88bda026632ab57c67118f2fdc3797",
+        "byteCount": 115782,
+        "path": "p/1b5e8bbfa7bb76bc5d32e760ca87c489ae88bda026632ab57c67118f2fdc3797.jpg"
+      },
+      "author": "胡小麦爱健身",
+      "sourceURL": "https://www.xiaohongshu.com/explore/6a39df040000000008032371",
+      "sourceStart": 6.0,
+      "sourceEnd": 22.0
     }
   ]
 }

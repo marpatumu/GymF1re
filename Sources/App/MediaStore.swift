@@ -176,6 +176,7 @@ final class MediaStore {
         prepareDirectories()
         loadPersistedCatalogAndManifest()
         cleanupStaleTempDownloads()
+        pruneOrphanedMediaFiles()
         rescanDiskInventory()
         startNetworkMonitor()
     }
@@ -187,17 +188,17 @@ final class MediaStore {
 
     // MARK: - Queries
 
-    var availableVideoCount: Int { manifest.videoCount }
+    var availableVideoCount: Int { manifest.videoCount(in: exerciseCatalog) }
 
     var offlineVideoCount: Int {
-        manifest.entries.filter { entry in
+        manifest.activeEntries(in: exerciseCatalog).filter { entry in
             guard let v = entry.video else { return false }
             return offlineVideoSHAs.contains(v.sha256) || manifest.bundledVideoURL(for: entry.exerciseID) != nil
         }.count
     }
 
     var totalCatalogVideoBytes: Int64 {
-        Int64(manifest.totalVideoBytes)
+        Int64(manifest.totalVideoBytes(in: exerciseCatalog))
     }
 
     func exercise(_ id: String) -> ExerciseDefinition? {
@@ -383,7 +384,7 @@ final class MediaStore {
     }
 
     func downloadAllOfflineVideos() {
-        let needed = manifest.entries.compactMap { entry -> String? in
+        let needed = manifest.activeEntries(in: exerciseCatalog).compactMap { entry -> String? in
             guard let video = entry.video else { return nil }
             return offlineVideoSHAs.contains(video.sha256) ? nil : entry.exerciseID
         }
@@ -444,7 +445,19 @@ final class MediaStore {
         }
     }
 
-    // MARK: - Remote Catalog & Manifest Sync (ETag + Atomic Rollback)
+    // MARK: - Remote Catalog & Manifest Sync (ETag + Atomic Paired Rollback)
+
+    private struct StagedCatalogFetch {
+        let data: Data
+        let document: ExerciseCatalogDocument
+        let etag: String?
+    }
+
+    private struct StagedManifestFetch {
+        let data: Data
+        let document: MediaManifestDocument
+        let etag: String?
+    }
 
     func syncFromCloud() async -> Result<CloudSyncSummary, Error> {
         guard !isSyncingCloud else {
@@ -452,20 +465,67 @@ final class MediaStore {
                 catalogUpdated: false,
                 manifestUpdated: false,
                 exerciseCount: exerciseCatalog.activeExercises.count,
-                videoCount: manifest.videoCount
+                videoCount: availableVideoCount
             ))
         }
         isSyncingCloud = true
         defer { isSyncingCloud = false }
 
+        let catCurrentURL = catalogDir.appendingPathComponent("current-catalog.json")
+        let catPrevURL = catalogDir.appendingPathComponent("previous-catalog.json")
+        let catETagURL = catalogDir.appendingPathComponent("etag-catalog.txt")
+        let manCurrentURL = catalogDir.appendingPathComponent("current-manifest.json")
+        let manPrevURL = catalogDir.appendingPathComponent("previous-manifest.json")
+        let manETagURL = catalogDir.appendingPathComponent("etag-manifest.txt")
+
+        let oldCatalogETag = try? String(contentsOf: catETagURL, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+        let oldManifestETag = try? String(contentsOf: manETagURL, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+
         do {
-            let catUpdated = try await fetchAndApplyCatalog()
-            let manUpdated = try await fetchAndApplyManifest()
+            // Stage 1: Fetch and validate BOTH payloads before mutating disk or in-memory state.
+            let stagedCatalog = try await fetchCatalogForSync(oldETag: oldCatalogETag)
+            let stagedManifest = try await fetchManifestForSync(oldETag: oldManifestETag)
+
+            let nextCatalog = stagedCatalog.map { ExerciseCatalog.bundled.merging(overlay: $0.document) } ?? exerciseCatalog
+            let nextManifest = stagedManifest.map { MediaManifestIndex.loadBundled().merging(overlay: $0.document) } ?? manifest
+
+            // Stage 2: Commit both payloads atomically to disk; persist ETags only after both succeed.
+            if stagedCatalog != nil || stagedManifest != nil {
+                let trackedURLs = [catCurrentURL, catPrevURL, catETagURL, manCurrentURL, manPrevURL, manETagURL]
+                let snapshots: [URL: Data?] = Dictionary(uniqueKeysWithValues: trackedURLs.map { url in
+                    (url, fm.fileExists(atPath: url.path) ? (try? Data(contentsOf: url)) : nil)
+                })
+                do {
+                    if let stagedCatalog {
+                        try atomicSwapWithBackup(data: stagedCatalog.data, current: catCurrentURL, previous: catPrevURL)
+                    }
+                    if let stagedManifest {
+                        try atomicSwapWithBackup(data: stagedManifest.data, current: manCurrentURL, previous: manPrevURL)
+                    }
+                    if let stagedCatalog, let newETag = stagedCatalog.etag {
+                        try newETag.data(using: .utf8)?.write(to: catETagURL, options: .atomic)
+                    }
+                    if let stagedManifest, let newETag = stagedManifest.etag {
+                        try newETag.data(using: .utf8)?.write(to: manETagURL, options: .atomic)
+                    }
+                } catch {
+                    restoreFileSnapshots(snapshots)
+                    throw error
+                }
+
+                exerciseCatalog = nextCatalog
+                manifest = nextManifest
+                pruneOrphanedMediaFiles()
+                rescanDiskInventory()
+            }
+
+            let catUpdated = stagedCatalog != nil
+            let manUpdated = stagedManifest != nil
             let summary = CloudSyncSummary(
                 catalogUpdated: catUpdated,
                 manifestUpdated: manUpdated,
                 exerciseCount: exerciseCatalog.activeExercises.count,
-                videoCount: manifest.videoCount
+                videoCount: availableVideoCount
             )
             if catUpdated || manUpdated {
                 lastSyncNote = "已同步至最新动作库（v\(exerciseCatalog.contentVersion)）"
@@ -479,15 +539,13 @@ final class MediaStore {
         }
     }
 
-    private func fetchAndApplyCatalog() async throws -> Bool {
-        let etagFile = catalogDir.appendingPathComponent("etag-catalog.txt")
-        let oldETag = try? String(contentsOf: etagFile, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+    private func fetchCatalogForSync(oldETag: String?) async throws -> StagedCatalogFetch? {
         guard let req = endpoint.request(for: "ExerciseCatalog.json", etag: oldETag) else {
             throw URLError(.badURL)
         }
         let (data, response) = try await urlSession.data(for: req)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        if http.statusCode == 304 { return false }
+        if http.statusCode == 304 { return nil }
         guard (200...299).contains(http.statusCode) else {
             throw NSError(domain: "GymF1reMedia", code: http.statusCode,
                           userInfo: [NSLocalizedDescriptionKey: http.statusCode == 403 ? "云端访问口令无效（403）" : "云端返回状态码 \(http.statusCode)"])
@@ -495,48 +553,52 @@ final class MediaStore {
 
         let doc = try JSONDecoder().decode(ExerciseCatalogDocument.self, from: data)
         try doc.validate(requiredExerciseIDs: ScientificProgram.requiredTemplateExerciseIDs)
-        guard doc.contentVersion >= ExerciseCatalog.bundled.contentVersion else {
-            return false
+        guard Self.isAppVersionSupported(doc.minAppVersion) else {
+            throw NSError(
+                domain: "GymF1reMedia",
+                code: 426,
+                userInfo: [NSLocalizedDescriptionKey: "云端动作库需要 App v\(doc.minAppVersion) 及以上版本，请先更新应用。"]
+            )
         }
-
-        let currentURL = catalogDir.appendingPathComponent("current-catalog.json")
-        let prevURL = catalogDir.appendingPathComponent("previous-catalog.json")
-        try atomicSwapWithBackup(data: data, current: currentURL, previous: prevURL)
-        if let newETag = http.value(forHTTPHeaderField: "ETag") {
-            try? newETag.data(using: .utf8)?.write(to: etagFile, options: .atomic)
+        let minAllowedVersion = max(ExerciseCatalog.bundled.contentVersion, exerciseCatalog.contentVersion)
+        guard doc.contentVersion >= minAllowedVersion else {
+            return nil
         }
-        exerciseCatalog = ExerciseCatalog.bundled.merging(overlay: doc)
-        return true
+        let merged = ExerciseCatalog.bundled.merging(overlay: doc)
+        for reqID in ScientificProgram.requiredTemplateExerciseIDs {
+            guard merged.exercise(reqID)?.status == .active else {
+                throw CatalogValidationError.missingRequiredTemplateExercise(reqID)
+            }
+        }
+        return StagedCatalogFetch(data: data, document: doc, etag: http.value(forHTTPHeaderField: "ETag"))
     }
 
-    private func fetchAndApplyManifest() async throws -> Bool {
-        let etagFile = catalogDir.appendingPathComponent("etag-manifest.txt")
-        let oldETag = try? String(contentsOf: etagFile, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+    private func fetchManifestForSync(oldETag: String?) async throws -> StagedManifestFetch? {
         guard let req = endpoint.request(for: "MediaManifest.json", etag: oldETag) else {
             throw URLError(.badURL)
         }
         let (data, response) = try await urlSession.data(for: req)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        if http.statusCode == 304 { return false }
+        if http.statusCode == 304 { return nil }
         guard (200...299).contains(http.statusCode) else {
             throw NSError(domain: "GymF1reMedia", code: http.statusCode,
                           userInfo: [NSLocalizedDescriptionKey: http.statusCode == 403 ? "云端访问口令无效（403）" : "云端返回状态码 \(http.statusCode)"])
         }
 
         let doc = try MediaManifestIndex.decodeSafe(data)
+        guard Self.isAppVersionSupported(doc.minAppVersion) else {
+            throw NSError(
+                domain: "GymF1reMedia",
+                code: 426,
+                userInfo: [NSLocalizedDescriptionKey: "云端媒体清单需要 App v\(doc.minAppVersion) 及以上版本，请先更新应用。"]
+            )
+        }
         let bundledManifest = MediaManifestIndex.loadBundled()
-        guard doc.contentVersion >= bundledManifest.contentVersion else {
-            return false
+        let minAllowedVersion = max(bundledManifest.contentVersion, manifest.contentVersion)
+        guard doc.contentVersion >= minAllowedVersion else {
+            return nil
         }
-        let currentURL = catalogDir.appendingPathComponent("current-manifest.json")
-        let prevURL = catalogDir.appendingPathComponent("previous-manifest.json")
-        try atomicSwapWithBackup(data: data, current: currentURL, previous: prevURL)
-        if let newETag = http.value(forHTTPHeaderField: "ETag") {
-            try? newETag.data(using: .utf8)?.write(to: etagFile, options: .atomic)
-        }
-        manifest = bundledManifest.merging(overlay: doc)
-        rescanDiskInventory()
-        return true
+        return StagedManifestFetch(data: data, document: doc, etag: http.value(forHTTPHeaderField: "ETag"))
     }
 
     // MARK: - Local Offline Media Pack Import (Files App Directory)
@@ -552,19 +614,26 @@ final class MediaStore {
            let data = try? Data(contentsOf: catFile),
            let doc = try? JSONDecoder().decode(ExerciseCatalogDocument.self, from: data),
            (try? doc.validate(requiredExerciseIDs: ScientificProgram.requiredTemplateExerciseIDs)) != nil,
-           doc.contentVersion >= exerciseCatalog.contentVersion {
-            let currentURL = catalogDir.appendingPathComponent("current-catalog.json")
-            let prevURL = catalogDir.appendingPathComponent("previous-catalog.json")
-            try? atomicSwapWithBackup(data: data, current: currentURL, previous: prevURL)
-            exerciseCatalog = ExerciseCatalog.bundled.merging(overlay: doc)
-            updatedCatalog = true
+           Self.isAppVersionSupported(doc.minAppVersion),
+           doc.contentVersion >= max(ExerciseCatalog.bundled.contentVersion, exerciseCatalog.contentVersion) {
+            let candidateCatalog = ExerciseCatalog.bundled.merging(overlay: doc)
+            if ScientificProgram.requiredTemplateExerciseIDs.allSatisfy({ candidateCatalog.exercise($0)?.status == .active }) {
+                let currentURL = catalogDir.appendingPathComponent("current-catalog.json")
+                let prevURL = catalogDir.appendingPathComponent("previous-catalog.json")
+                try? atomicSwapWithBackup(data: data, current: currentURL, previous: prevURL)
+                try? fm.removeItem(at: catalogDir.appendingPathComponent("etag-catalog.txt"))
+                exerciseCatalog = candidateCatalog
+                updatedCatalog = true
+            }
         }
 
         let manFile = folderURL.appendingPathComponent("MediaManifest.json")
+        let bundledManifest = MediaManifestIndex.loadBundled()
         if fm.fileExists(atPath: manFile.path),
            let data = try? Data(contentsOf: manFile),
            let doc = try? MediaManifestIndex.decodeSafe(data),
-           doc.contentVersion >= manifest.contentVersion {
+           Self.isAppVersionSupported(doc.minAppVersion),
+           doc.contentVersion >= max(bundledManifest.contentVersion, manifest.contentVersion) {
             let merged = manifest.merging(overlay: doc)
             let mergedDoc = MediaManifestDocument(
                 schemaVersion: doc.schemaVersion,
@@ -576,17 +645,22 @@ final class MediaStore {
                 let currentURL = catalogDir.appendingPathComponent("current-manifest.json")
                 let prevURL = catalogDir.appendingPathComponent("previous-manifest.json")
                 try? atomicSwapWithBackup(data: encoded, current: currentURL, previous: prevURL)
+                try? fm.removeItem(at: catalogDir.appendingPathComponent("etag-manifest.txt"))
             }
             manifest = merged
             updatedCatalog = true
         }
 
-        // 2. Import videos & posters matching manifest
+        if updatedCatalog {
+            pruneOrphanedMediaFiles()
+        }
+
+        // 2. Import videos & posters matching active catalog + manifest
         var imported = 0
         var skipped = 0
         var failed = 0
 
-        for entry in manifest.entries {
+        for entry in manifest.activeEntries(in: exerciseCatalog) {
             if let video = entry.video {
                 let dest = offlineVideoURL(sha: video.sha256)
                 if fm.fileExists(atPath: dest.path) {
@@ -648,8 +722,8 @@ final class MediaStore {
 
     func removeOfflineVideo(for exerciseID: String) {
         guard let sha = manifest.entry(for: exerciseID)?.video?.sha256 else { return }
-        // Only remove file if no other exercise shares the same SHA
-        let shared = manifest.entries.filter { $0.video?.sha256 == sha }.count > 1
+        // Only remove file if no other active exercise shares the same SHA
+        let shared = manifest.activeEntries(in: exerciseCatalog).filter { $0.video?.sha256 == sha }.count > 1
         guard !shared else { return }
         try? fm.removeItem(at: offlineVideoURL(sha: sha))
         rescanDiskInventory()
@@ -660,18 +734,39 @@ final class MediaStore {
         if let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
             for file in files { try? fm.removeItem(at: file) }
         }
-        // Also prune orphaned cached posters no longer referenced by the active manifest
-        let activePosterSHAs = Set(manifest.entries.compactMap { $0.poster?.sha256 })
+        pruneOrphanedMediaFiles()
+        rescanDiskInventory()
+    }
+
+    /// Removes offline/temp MP4s and cached posters whose SHA-256 is no longer referenced by any active exercise.
+    func pruneOrphanedMediaFiles() {
+        guard !exerciseCatalog.activeExercises.isEmpty, !manifest.entries.isEmpty else { return }
+        let activeVideos = manifest.activeVideoSHAs(in: exerciseCatalog)
+        let activePosters = manifest.activePosterSHAs(in: exerciseCatalog)
+
+        for videoDir in [
+            offlineMediaDir.appendingPathComponent("v", isDirectory: true),
+            tempCacheDir.appendingPathComponent("v", isDirectory: true),
+        ] {
+            if let files = try? fm.contentsOfDirectory(at: videoDir, includingPropertiesForKeys: nil) {
+                for file in files where file.pathExtension.lowercased() == "mp4" {
+                    let stem = file.deletingPathExtension().lastPathComponent
+                    if stem.count == 64 && !activeVideos.contains(stem) {
+                        try? fm.removeItem(at: file)
+                    }
+                }
+            }
+        }
+
         let posterDir = offlineMediaDir.appendingPathComponent("p", isDirectory: true)
         if let files = try? fm.contentsOfDirectory(at: posterDir, includingPropertiesForKeys: nil) {
             for file in files where file.pathExtension.lowercased() == "jpg" {
                 let stem = file.deletingPathExtension().lastPathComponent
-                if !activePosterSHAs.contains(stem) {
+                if !activePosters.contains(stem) {
                     try? fm.removeItem(at: file)
                 }
             }
         }
-        rescanDiskInventory()
     }
 
     func clearAllOfflineVideos() {
@@ -709,26 +804,103 @@ final class MediaStore {
 
     private func loadPersistedCatalogAndManifest() {
         let bundledCatalog = ExerciseCatalog.bundled
-        for filename in ["current-catalog.json", "previous-catalog.json"] {
-            let url = catalogDir.appendingPathComponent(filename)
-            if let data = try? Data(contentsOf: url),
-               let doc = try? JSONDecoder().decode(ExerciseCatalogDocument.self, from: data),
-               (try? doc.validate(requiredExerciseIDs: ScientificProgram.requiredTemplateExerciseIDs)) != nil,
-               doc.contentVersion >= bundledCatalog.contentVersion {
-                exerciseCatalog = bundledCatalog.merging(overlay: doc)
-                break
-            }
-        }
         let bundledManifest = MediaManifestIndex.loadBundled()
-        for filename in ["current-manifest.json", "previous-manifest.json"] {
-            let url = catalogDir.appendingPathComponent(filename)
-            if let data = try? Data(contentsOf: url),
-               let doc = try? MediaManifestIndex.decodeSafe(data),
-               doc.contentVersion >= bundledManifest.contentVersion {
-                manifest = bundledManifest.merging(overlay: doc)
-                break
+
+        let currentCatURL = catalogDir.appendingPathComponent("current-catalog.json")
+        let previousCatURL = catalogDir.appendingPathComponent("previous-catalog.json")
+        let currentManURL = catalogDir.appendingPathComponent("current-manifest.json")
+        let previousManURL = catalogDir.appendingPathComponent("previous-manifest.json")
+
+        let currentCatExists = fm.fileExists(atPath: currentCatURL.path)
+        let currentManExists = fm.fileExists(atPath: currentManURL.path)
+
+        let currentCatDoc = decodeValidPersistedCatalog(at: currentCatURL, minVersion: bundledCatalog.contentVersion)
+        let currentManDoc = decodeValidPersistedManifest(at: currentManURL, minVersion: bundledManifest.contentVersion)
+
+        let currentPairCorrupt = (currentCatExists && currentCatDoc == nil) || (currentManExists && currentManDoc == nil)
+        if currentPairCorrupt {
+            // Roll back both together and clear stale ETags so next cloud sync re-fetches cleanly.
+            try? fm.removeItem(at: catalogDir.appendingPathComponent("etag-catalog.txt"))
+            try? fm.removeItem(at: catalogDir.appendingPathComponent("etag-manifest.txt"))
+            if let prevCat = decodeValidPersistedCatalog(at: previousCatURL, minVersion: bundledCatalog.contentVersion) {
+                exerciseCatalog = bundledCatalog.merging(overlay: prevCat)
+            }
+            if let prevMan = decodeValidPersistedManifest(at: previousManURL, minVersion: bundledManifest.contentVersion) {
+                manifest = bundledManifest.merging(overlay: prevMan)
+            }
+            return
+        }
+
+        if let currentCatDoc {
+            exerciseCatalog = bundledCatalog.merging(overlay: currentCatDoc)
+        } else if let prevCat = decodeValidPersistedCatalog(at: previousCatURL, minVersion: bundledCatalog.contentVersion) {
+            exerciseCatalog = bundledCatalog.merging(overlay: prevCat)
+        }
+
+        if let currentManDoc {
+            manifest = bundledManifest.merging(overlay: currentManDoc)
+        } else if let prevMan = decodeValidPersistedManifest(at: previousManURL, minVersion: bundledManifest.contentVersion) {
+            manifest = bundledManifest.merging(overlay: prevMan)
+        }
+    }
+
+    private func decodeValidPersistedCatalog(at url: URL, minVersion: Int) -> ExerciseCatalogDocument? {
+        guard let data = try? Data(contentsOf: url),
+              let doc = try? JSONDecoder().decode(ExerciseCatalogDocument.self, from: data),
+              (try? doc.validate(requiredExerciseIDs: ScientificProgram.requiredTemplateExerciseIDs)) != nil,
+              Self.isAppVersionSupported(doc.minAppVersion),
+              doc.contentVersion >= minVersion else {
+            return nil
+        }
+        let merged = ExerciseCatalog.bundled.merging(overlay: doc)
+        guard ScientificProgram.requiredTemplateExerciseIDs.allSatisfy({ merged.exercise($0)?.status == .active }) else {
+            return nil
+        }
+        return doc
+    }
+
+    private func decodeValidPersistedManifest(at url: URL, minVersion: Int) -> MediaManifestDocument? {
+        guard let data = try? Data(contentsOf: url),
+              let doc = try? MediaManifestIndex.decodeSafe(data),
+              Self.isAppVersionSupported(doc.minAppVersion),
+              doc.contentVersion >= minVersion else {
+            return nil
+        }
+        return doc
+    }
+
+    private func restoreFileSnapshots(_ snapshots: [URL: Data?]) {
+        for (url, originalData) in snapshots {
+            if let originalData {
+                try? originalData.write(to: url, options: .atomic)
+            } else {
+                try? fm.removeItem(at: url)
             }
         }
+    }
+
+    private static func isAppVersionSupported(_ minAppVersion: String) -> Bool {
+        let required = minAppVersion.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !required.isEmpty else { return true }
+        guard let currentRaw = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String else {
+            return true
+        }
+        let current = currentRaw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !current.isEmpty else { return true }
+        return compareSemanticVersion(current, required) != .orderedAscending
+    }
+
+    private static func compareSemanticVersion(_ lhs: String, _ rhs: String) -> ComparisonResult {
+        let lParts = lhs.split(separator: ".").map { Int($0) ?? 0 }
+        let rParts = rhs.split(separator: ".").map { Int($0) ?? 0 }
+        let count = max(lParts.count, rParts.count)
+        for i in 0..<count {
+            let l = i < lParts.count ? lParts[i] : 0
+            let r = i < rParts.count ? rParts[i] : 0
+            if l < r { return .orderedAscending }
+            if l > r { return .orderedDescending }
+        }
+        return .orderedSame
     }
 
     private func cleanupStaleTempDownloads() {

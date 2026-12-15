@@ -220,7 +220,9 @@ public struct ExerciseCatalog: Equatable, Sendable {
         }
     }
 
-    /// Smart 3-tier alternatives: curated alternativeIDs -> same muscle + movementPattern + loadMode -> same muscle.
+    /// Smart 3-tier alternatives:
+    /// - Warmups: curated alternativeIDs -> same subRegion (matching movementPattern first) -> overlapping warmupForMuscles (general warmups only if still empty).
+    /// - Training exercises: curated alternativeIDs -> same muscle + movementPattern + loadMode -> same muscle.
     public func alternatives(for exerciseID: String) -> [ExerciseDefinition] {
         guard let current = exerciseByID[exerciseID] else { return [] }
         var seen: Set<String> = [current.id]
@@ -231,6 +233,36 @@ public struct ExerciseCatalog: Equatable, Sendable {
                 ranked.append(def)
             }
         }
+
+        if current.isWarmup {
+            let activeWarmups = activeExercises.filter(\.isWarmup)
+            if !current.subRegion.isEmpty {
+                for def in activeWarmups where def.subRegion == current.subRegion && def.movementPattern == current.movementPattern && def.loadMode == current.loadMode {
+                    if seen.insert(def.id).inserted { ranked.append(def) }
+                }
+                for def in activeWarmups where def.subRegion == current.subRegion {
+                    if seen.insert(def.id).inserted { ranked.append(def) }
+                }
+            }
+            if !current.warmupForMuscles.isEmpty {
+                let targetSet = Set(current.warmupForMuscles)
+                for def in activeWarmups where !targetSet.isDisjoint(with: def.warmupForMuscles) {
+                    if seen.insert(def.id).inserted { ranked.append(def) }
+                }
+            }
+            if ranked.isEmpty {
+                for def in activeWarmups where def.warmupForMuscles.isEmpty {
+                    if seen.insert(def.id).inserted { ranked.append(def) }
+                }
+            }
+            if ranked.isEmpty && current.subRegion.isEmpty && current.warmupForMuscles.isEmpty {
+                for def in activeWarmups {
+                    if seen.insert(def.id).inserted { ranked.append(def) }
+                }
+            }
+            return ranked
+        }
+
         for def in activeExercises where def.muscle == current.muscle && def.movementPattern == current.movementPattern && def.loadMode == current.loadMode {
             if seen.insert(def.id).inserted { ranked.append(def) }
         }
@@ -238,5 +270,36 @@ public struct ExerciseCatalog: Equatable, Sendable {
             if seen.insert(def.id).inserted { ranked.append(def) }
         }
         return ranked
+    }
+}
+
+public extension MediaManifestIndex {
+    /// Manifest entries whose exercises are currently active in `catalog`.
+    func activeEntries(in catalog: ExerciseCatalog) -> [MediaManifestEntry] {
+        let activeIDs = Set(catalog.activeExercises.map(\.id))
+        return entries.filter { activeIDs.contains($0.exerciseID) }
+    }
+
+    /// Count of active exercises in `catalog` that have an associated video asset.
+    func videoCount(in catalog: ExerciseCatalog) -> Int {
+        activeEntries(in: catalog).filter { $0.video != nil }.count
+    }
+
+    /// Deduplicated total byte count of videos referenced by active exercises in `catalog`.
+    func totalVideoBytes(in catalog: ExerciseCatalog) -> Int {
+        var seen = Set<String>()
+        return activeEntries(in: catalog).compactMap(\.video).reduce(0) { sum, file in
+            seen.insert(file.sha256).inserted ? sum + file.byteCount : sum
+        }
+    }
+
+    /// Set of video SHA-256 hashes referenced by active exercises in `catalog`.
+    func activeVideoSHAs(in catalog: ExerciseCatalog) -> Set<String> {
+        Set(activeEntries(in: catalog).compactMap { $0.video?.sha256 })
+    }
+
+    /// Set of poster SHA-256 hashes referenced by active exercises in `catalog`.
+    func activePosterSHAs(in catalog: ExerciseCatalog) -> Set<String> {
+        Set(activeEntries(in: catalog).compactMap { $0.poster?.sha256 })
     }
 }

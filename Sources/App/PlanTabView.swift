@@ -212,7 +212,7 @@ struct PlanTabView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
-                TextField("搜索动作、俗称（如 悍马机/招财猫）或器械", text: $searchText)
+                TextField("搜索动作、俗称（如 蝴蝶机/V把/面拉）或器械", text: $searchText)
                     .font(.subheadline)
                     .textInputAutocapitalization(.never)
                     .disableAutocorrection(true)

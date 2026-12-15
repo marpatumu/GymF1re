@@ -378,9 +378,10 @@ final class GymF1reCoreTests: XCTestCase {
             ]
         )
         XCTAssertTrue(pushup.isBodyweight)
-        let overlay = ExerciseCatalogDocument(contentVersion: 2, exercises: [pushup])
+        let nextVersion = ExerciseCatalog.bundled.contentVersion + 1
+        let overlay = ExerciseCatalogDocument(contentVersion: nextVersion, exercises: [pushup])
         let merged = ExerciseCatalog.bundled.merging(overlay: overlay)
-        XCTAssertEqual(merged.contentVersion, 2)
+        XCTAssertEqual(merged.contentVersion, nextVersion)
         XCTAssertEqual(merged.exercises.count, ExerciseCatalog.bundled.exercises.count + 1)
         XCTAssertEqual(merged.exercise("chest-bodyweight-pushup")?.isBodyweight, true)
         XCTAssertEqual(merged.alternatives(for: "chest-bodyweight-pushup").first?.id, "chest-smith-flat-press")

@@ -344,14 +344,15 @@ final class AppStore {
         let targetDay = day ?? today
         guard database.activeWorkout == nil, !database.isTemporaryRest(targetDay),
               !database.workouts.contains(where: { $0.day == targetDay }) else { return }
+        let isDeload = template.phaseIndex == 3
         let logs: [ExerciseLog] = template.exercises.compactMap { planned in
             guard let def = mediaStore.exercise(planned.exerciseID) else { return nil }
             let prev = OverloadAdvisor.lastLog(for: planned.exerciseID, before: targetDay, in: database.workouts)
-            let suggestion = OverloadAdvisor.suggest(for: planned, before: targetDay, in: database.workouts, catalog: exerciseCatalog)
+            let suggestion = OverloadAdvisor.suggest(for: planned, before: targetDay, in: database.workouts, catalog: exerciseCatalog, isDeload: isDeload)
             let defaultWeight = suggestion?.suggestedWeightHalfKg ?? prev?.maxWeightHalfKg ?? 0
-            let sets: [SetEntry] = (1...planned.sets).map { idx in
+            let sets: [SetEntry] = (1...max(1, planned.sets)).map { idx in
                 let prevSetWeight = prev?.completedWorkingSets.dropFirst(idx - 1).first?.weightHalfKg
-                let w = suggestion?.isUpgrade == true ? defaultWeight : (prevSetWeight ?? defaultWeight)
+                let w = (suggestion?.isUpgrade == true || isDeload) ? defaultWeight : (prevSetWeight ?? defaultWeight)
                 return SetEntry(index: idx, weightHalfKg: def.isBodyweight || def.isWarmup ? 0 : w, reps: planned.reps, isWarmup: def.isWarmup, isCompleted: false)
             }
             return ExerciseLog(
@@ -388,16 +389,16 @@ final class AppStore {
         persist()
 
         if nowCompleted && database.preferences.autoStartRestTimer {
-            let ex = active.exercises[exerciseIndex]
-            let isWarmup = ex.muscle == .warmup
-            let doneSets = isWarmup ? ex.completedAnySetsCount : ex.completedWorkingSets.count
-            let totalSets = max(1, isWarmup ? ex.sets.count : ex.sets.filter { !$0.isWarmup }.count)
-            restTimer.start(
-                seconds: ex.restSeconds,
-                exerciseName: ex.exerciseName,
-                workoutTitle: active.displayTitle,
-                setProgress: isWarmup ? "热身 \(doneSets)/\(totalSets) 组" : "第 \(doneSets)/\(totalSets) 组"
-            )
+            if let plan = RestIntervalAdvisor.planAfterCompletingSet(in: active.exercises, exerciseIndex: exerciseIndex) {
+                restTimer.start(
+                    seconds: plan.seconds,
+                    exerciseName: plan.exerciseName,
+                    workoutTitle: active.displayTitle,
+                    setProgress: plan.setProgress
+                )
+            } else {
+                restTimer.stop()
+            }
         }
     }
 

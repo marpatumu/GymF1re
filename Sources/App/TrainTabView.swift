@@ -482,7 +482,13 @@ struct TrainTabView: View {
 
             ForEach(template.exercises) { planned in
                 if let def = store.exercise(planned.exerciseID) {
-                    let advice = OverloadAdvisor.suggest(for: planned, before: store.today, in: store.database.workouts, catalog: store.exerciseCatalog)
+                    let advice = OverloadAdvisor.suggest(
+                        for: planned,
+                        before: store.today,
+                        in: store.database.workouts,
+                        catalog: store.exerciseCatalog,
+                        isDeload: template.phaseIndex == 3
+                    )
                     let accent = EmberTheme.muscleColor(def.muscle, scheme: scheme)
                     Button {
                         store.openVideo(exerciseID: def.id)
@@ -1019,9 +1025,15 @@ private struct SetWeightPlateSheet: View {
                 if let active = store.database.activeWorkout,
                    active.exercises.indices.contains(target.exerciseIndex),
                    active.exercises[target.exerciseIndex].sets.indices.contains(target.setIndex) {
-                    let s = active.exercises[target.exerciseIndex].sets[target.setIndex]
+                    let ex = active.exercises[target.exerciseIndex]
+                    let s = ex.sets[target.setIndex]
                     weightHalfKg = s.weightHalfKg
                     reps = s.reps
+                    if let def = store.exercise(ex.exerciseID) {
+                        includeOlympicBar = def.equipment.contains("杠铃")
+                            && !def.equipment.contains("史密斯机")
+                            && !def.name.contains("曲杆")
+                    }
                 }
             }
         }

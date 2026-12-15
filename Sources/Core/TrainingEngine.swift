@@ -15,8 +15,8 @@ public struct MesocyclePhase: Identifiable, Equatable, Sendable {
         switch index {
         case 0: "从最低有效容量起步，锁定轨迹与离心节奏，建立稳定工作负重基线。"
         case 1: "在动作规范前提下稳步加组，优先在复合主项与肩中束推进渐进超负荷。"
-        case 2: "到达周期最高适应容量（单次同肌群严控 ≤11 组），稳态器械可安全逼近 1 次余力。"
-        default: "主动削减约 45% 组数、保留动作爆发速度，消除神经与关节疲劳迎接超量恢复。"
+        case 2: "到达周期最高适应容量（胸背单次严控 ≤11 组、肩部 ≤12 组），稳态器械可安全逼近 1 次余力。"
+        default: "保持每动作 3 组、主动精简收尾孤立并减重 10–15%（RIR 3–4），消除神经与关节疲劳迎接超量恢复。"
         }
     }
 
@@ -285,14 +285,25 @@ public enum OverloadAdvisor {
             .first
     }
 
-    public static func suggest(for planned: PlannedExercise, before day: Day, in workouts: [CompletedWorkout], catalog: ExerciseCatalog = .bundled) -> OverloadSuggestion? {
+    public static func suggest(for planned: PlannedExercise, before day: Day, in workouts: [CompletedWorkout], catalog: ExerciseCatalog = .bundled, isDeload: Bool = false) -> OverloadSuggestion? {
         guard let def = catalog.exercise(planned.exerciseID),
               let prev = lastLog(for: planned.exerciseID, before: day, in: workouts) else { return nil }
         let completed = prev.completedWorkingSets
         guard !completed.isEmpty else { return nil }
         let topWeight = prev.maxWeightHalfKg
         guard !def.isBodyweight, topWeight > 0 else {
-            return OverloadSuggestion(suggestedWeightHalfKg: 0, badgeText: "徒手慢放控制", isUpgrade: false)
+            return OverloadSuggestion(suggestedWeightHalfKg: 0, badgeText: isDeload ? "减载轻控 · RIR 3–4" : "徒手慢放控制", isUpgrade: false)
+        }
+        if isDeload {
+            let step = max(1, def.weightStepHalfKg)
+            let rawDeload = Int((Double(topWeight) * 0.90).rounded())
+            let snapped = max(step, (rawDeload / step) * step)
+            let deloadWeight = min(topWeight, snapped)
+            return OverloadSuggestion(
+                suggestedWeightHalfKg: deloadWeight,
+                badgeText: "减载建议 \(WeightFormatter.kgString(fromHalfKg: deloadWeight)) · RIR 3–4",
+                isUpgrade: false
+            )
         }
         let hitAllTargets = completed.count >= planned.sets && completed.allSatisfy { $0.reps >= planned.reps }
         if hitAllTargets {
@@ -307,6 +318,72 @@ public enum OverloadAdvisor {
             suggestedWeightHalfKg: topWeight,
             badgeText: "上次 \(WeightFormatter.kgString(fromHalfKg: topWeight))",
             isUpgrade: false
+        )
+    }
+}
+
+public struct RestTransitionPlan: Equatable, Sendable {
+    public let seconds: Int
+    public let exerciseName: String
+    public let setProgress: String
+    public let isExerciseTransition: Bool
+
+    public init(seconds: Int, exerciseName: String, setProgress: String, isExerciseTransition: Bool) {
+        self.seconds = seconds
+        self.exerciseName = exerciseName
+        self.setProgress = setProgress
+        self.isExerciseTransition = isExerciseTransition
+    }
+}
+
+public enum RestIntervalAdvisor {
+    /// Extra seconds granted when transitioning to a new exercise/station after completing all sets of the current exercise.
+    public static let exerciseTransitionBonusSeconds = 45
+    public static let minimumExerciseTransitionSeconds = 120
+    public static let maximumExerciseTransitionSeconds = 210
+
+    /// Compute the rest timer plan right after a set is marked completed.
+    /// - Intra-exercise set: uses `exercise.restSeconds`.
+    /// - Final set of an exercise with another unfinished exercise remaining: grants a longer station-transition rest.
+    /// - Final set of the entire workout (no unfinished exercises left): returns `nil` so no unnecessary timer starts.
+    public static func planAfterCompletingSet(in exercises: [ExerciseLog], exerciseIndex: Int) -> RestTransitionPlan? {
+        guard exercises.indices.contains(exerciseIndex) else { return nil }
+        let ex = exercises[exerciseIndex]
+        let isWarmup = ex.muscle == .warmup
+        let doneSets = isWarmup ? ex.completedAnySetsCount : ex.completedWorkingSets.count
+        let totalSets = max(1, isWarmup ? ex.sets.count : ex.sets.filter { !$0.isWarmup }.count)
+
+        if doneSets < totalSets {
+            return RestTransitionPlan(
+                seconds: max(15, ex.restSeconds),
+                exerciseName: ex.exerciseName,
+                setProgress: isWarmup ? "热身 \(doneSets)/\(totalSets) 组" : "第 \(doneSets)/\(totalSets) 组",
+                isExerciseTransition: false
+            )
+        }
+
+        // Current exercise is fully completed -> find the next unfinished exercise (forward first, then wrap around)
+        let searchOrder = Array((exerciseIndex + 1)..<exercises.count) + Array(0..<exerciseIndex)
+        guard let nextIdx = searchOrder.first(where: { idx in
+            let item = exercises[idx]
+            let itemWarmup = item.muscle == .warmup
+            let itemDone = itemWarmup ? item.completedAnySetsCount : item.completedWorkingSets.count
+            let itemTotal = max(1, itemWarmup ? item.sets.count : item.sets.filter { !$0.isWarmup }.count)
+            return itemDone < itemTotal
+        }) else {
+            return nil
+        }
+
+        let nextEx = exercises[nextIdx]
+        let transitionSeconds: Int = isWarmup
+            ? max(60, min(120, ex.restSeconds + 30))
+            : max(minimumExerciseTransitionSeconds, min(maximumExerciseTransitionSeconds, ex.restSeconds + exerciseTransitionBonusSeconds))
+
+        return RestTransitionPlan(
+            seconds: transitionSeconds,
+            exerciseName: "换项 · \(nextEx.exerciseName)",
+            setProgress: "换项过渡 · 下一项",
+            isExerciseTransition: true
         )
     }
 }

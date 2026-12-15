@@ -4,7 +4,7 @@ import XCTest
 final class GymF1reCoreTests: XCTestCase {
     func testExerciseCatalogAndTemplateIntegrity() {
         XCTAssertGreaterThanOrEqual(ScientificProgram.exercises.count, 26)
-        XCTAssertEqual(ScientificProgram.requiredTemplateExerciseIDs.count, 26)
+        XCTAssertEqual(ScientificProgram.requiredTemplateExerciseIDs.count, 28)
         XCTAssertEqual(Set(ScientificProgram.exercises.map(\.id)).count, ScientificProgram.exercises.count)
         XCTAssertEqual(ScientificProgram.mesocycleTemplates.count, 24)
 
@@ -15,8 +15,10 @@ final class GymF1reCoreTests: XCTestCase {
                 XCTAssertEqual(tmpl.phaseIndex, phase)
                 XCTAssertFalse(tmpl.exercises.isEmpty)
                 for planned in tmpl.exercises {
-                    XCTAssertNotNil(ScientificProgram.exercise(planned.exerciseID), "Missing exercise \(planned.exerciseID)")
-                    XCTAssertGreaterThan(planned.sets, 0)
+                    let def = ScientificProgram.exercise(planned.exerciseID)
+                    XCTAssertNotNil(def, "Missing exercise \(planned.exerciseID)")
+                    XCTAssertEqual(def?.status, .active, "Template exercise must be active: \(planned.exerciseID)")
+                    XCTAssertGreaterThanOrEqual(planned.sets, 3, "Every template exercise must have >= 3 sets: \(tmpl.id)/\(planned.exerciseID)")
                     XCTAssertGreaterThan(planned.reps, 0)
                     XCTAssertTrue((60...180).contains(planned.restSeconds))
                 }
@@ -38,7 +40,7 @@ final class GymF1reCoreTests: XCTestCase {
         XCTAssertLessThan(blockSets[0], blockSets[1])
         XCTAssertLessThan(blockSets[1], blockSets[2])
         XCTAssertLessThan(blockSets[3], blockSets[0])
-        XCTAssertEqual(blockSets, [80, 93, 103, 58])
+        XCTAssertEqual(blockSets, [84, 94, 102, 57])
 
         // Verify rep diversity spans strength-hypertrophy through metabolic isolation
         let allReps = Set(ScientificProgram.mesocycleTemplates.flatMap(\.exercises).map(\.reps))
@@ -485,10 +487,10 @@ final class GymF1reCoreTests: XCTestCase {
     }
 
     func testWarmupExcludedFromPlannedAndRecordedVolume() {
-        let exercise = warmup("chest-smith-flat-press", for: [.chest])
+        let exercise = warmup("chest-barbell-flat-press", for: [.chest])
         let catalog = ExerciseCatalog(exercises: [exercise])
         let audit = FractionalVolumeAudit(phaseIndex: 0, scheduleMode: .weeklySixDay, catalog: catalog)
-        XCTAssertEqual(audit.totalBlockSets, 80 - 3)
+        XCTAssertEqual(audit.totalBlockSets, 84 - 3)
         XCTAssertTrue(audit.metrics.allSatisfy { $0.effectiveWeeklySets == 0 })
         let log = ExerciseLog(exerciseID: exercise.id, exerciseName: exercise.name, muscle: .warmup,
                               targetSets: 1, targetReps: 10, restSeconds: 30,
@@ -696,6 +698,110 @@ final class GymF1reCoreTests: XCTestCase {
 
         // Isolated body-part warmup does not recommend unrelated body-part warmups
         XCTAssertTrue(catalog.alternatives(for: "warmup-abs-deadbug").isEmpty)
+    }
+
+    func testThinMuscularSplitRulesPullupAlternationBenchEveryChestDayAndNoShoulderOnBackDays() {
+        for phase in 0..<4 {
+            let templates = ScientificProgram.templates(forPhase: phase)
+            let chestA = templates[0], backA = templates[1], shoulderA = templates[2]
+            let chestB = templates[3], backB = templates[4], shoulderB = templates[5]
+
+            // Every chest day includes a bench press
+            for chest in [chestA, chestB] {
+                let names = chest.exercises.compactMap { ScientificProgram.exercise($0.exerciseID)?.name }
+                XCTAssertTrue(names.contains(where: { $0.contains("卧推") }), "\(chest.id) must include bench press")
+            }
+
+            // Back days have ZERO shoulder-tagged exercises, and pull-ups alternate cleanly between Back A and Back B
+            for back in [backA, backB] {
+                let muscles = back.exercises.compactMap { ScientificProgram.exercise($0.exerciseID)?.muscle }
+                XCTAssertFalse(muscles.contains(.shoulders), "\(back.id) must not contain shoulder-tagged exercises")
+            }
+            XCTAssertTrue(backA.exercises.contains(where: { $0.exerciseID == "back-wide-pullup" }))
+            XCTAssertFalse(backB.exercises.contains(where: { $0.exerciseID == "back-wide-pullup" }))
+            XCTAssertTrue(backB.exercises.contains(where: { $0.exerciseID == "back-pronated-wide-lat-pulldown" }))
+
+            // P1..P3 cover abs on all 6 days (including Back A and Back B)
+            if phase < 3 {
+                for tmpl in [chestA, backA, shoulderA, chestB, backB, shoulderB] {
+                    let muscles = tmpl.exercises.compactMap { ScientificProgram.exercise($0.exerciseID)?.muscle }
+                    XCTAssertTrue(muscles.contains(.abs), "\(tmpl.id) should include abs in phase \(phase + 1)")
+                }
+            }
+        }
+    }
+
+    func testDeloadOverloadAdvisorDoesNotAutoUpgradeWeight() {
+        let day1 = Day("2026-12-01")!
+        let day2 = Day("2026-12-05")!
+        let tmpl = ScientificProgram.templates(forPhase: 2)[0] // P3 chest-a
+        let workout = makeWorkout(day: day1, template: tmpl, weightHalfKg: 120) // 60 kg
+        let deloadPlanned = ScientificProgram.templates(forPhase: 3)[0].exercises[0] // P4 barbell flat press (3 sets)
+
+        let normalAdvice = OverloadAdvisor.suggest(for: deloadPlanned, before: day2, in: [workout], isDeload: false)
+        XCTAssertEqual(normalAdvice?.isUpgrade, true)
+        XCTAssertEqual(normalAdvice?.suggestedWeightHalfKg, 125) // 62.5 kg
+
+        let deloadAdvice = OverloadAdvisor.suggest(for: deloadPlanned, before: day2, in: [workout], isDeload: true)
+        XCTAssertEqual(deloadAdvice?.isUpgrade, false)
+        XCTAssertEqual(deloadAdvice?.suggestedWeightHalfKg, 105) // 60 * 0.9 = 54 kg snapped down to 5 kg (2.5 kg step) -> 52.5 kg (105 half-kg)
+        XCTAssertTrue(deloadAdvice?.badgeText.contains("减载") == true)
+    }
+
+    func testRestIntervalAdvisorGrantsLongerTransitionBetweenExercisesAndStopsAtWorkoutEnd() {
+        let ex1 = ExerciseLog(
+            exerciseID: "chest-barbell-flat-press",
+            exerciseName: "杠铃平板卧推",
+            muscle: .chest,
+            targetSets: 3,
+            targetReps: 8,
+            restSeconds: 150,
+            sets: [
+                SetEntry(index: 1, weightHalfKg: 120, reps: 8, isCompleted: true),
+                SetEntry(index: 2, weightHalfKg: 120, reps: 8, isCompleted: false),
+                SetEntry(index: 3, weightHalfKg: 120, reps: 8, isCompleted: false),
+            ]
+        )
+        let ex2 = ExerciseLog(
+            exerciseID: "triceps-overhead-rope-extension",
+            exerciseName: "过顶绳索臂屈伸",
+            muscle: .triceps,
+            targetSets: 3,
+            targetReps: 12,
+            restSeconds: 75,
+            sets: [
+                SetEntry(index: 1, weightHalfKg: 40, reps: 12, isCompleted: false),
+                SetEntry(index: 2, weightHalfKg: 40, reps: 12, isCompleted: false),
+                SetEntry(index: 3, weightHalfKg: 40, reps: 12, isCompleted: false),
+            ]
+        )
+
+        // Intra-exercise set uses standard exercise rest
+        let intra = RestIntervalAdvisor.planAfterCompletingSet(in: [ex1, ex2], exerciseIndex: 0)
+        XCTAssertEqual(intra?.seconds, 150)
+        XCTAssertEqual(intra?.isExerciseTransition, false)
+        XCTAssertEqual(intra?.exerciseName, "杠铃平板卧推")
+
+        // Completing final set of ex1 grants longer transition rest (+45s = 195s) pointing to ex2
+        var ex1Done = ex1
+        ex1Done.sets[1].isCompleted = true
+        ex1Done.sets[2].isCompleted = true
+        let transition = RestIntervalAdvisor.planAfterCompletingSet(in: [ex1Done, ex2], exerciseIndex: 0)
+        XCTAssertEqual(transition?.seconds, 195)
+        XCTAssertEqual(transition?.isExerciseTransition, true)
+        XCTAssertEqual(transition?.exerciseName, "换项 · 过顶绳索臂屈伸")
+
+        // Completing final set of ex2 (75s + 45s = 120s minimum transition) when ex1 still unfinished wraps around
+        var ex2Done = ex2
+        for idx in ex2Done.sets.indices { ex2Done.sets[idx].isCompleted = true }
+        let wrapTransition = RestIntervalAdvisor.planAfterCompletingSet(in: [ex1, ex2Done], exerciseIndex: 1)
+        XCTAssertEqual(wrapTransition?.seconds, 120)
+        XCTAssertEqual(wrapTransition?.isExerciseTransition, true)
+        XCTAssertEqual(wrapTransition?.exerciseName, "换项 · 杠铃平板卧推")
+
+        // Completing very last set of entire workout returns nil (no pointless timer)
+        let allDone = RestIntervalAdvisor.planAfterCompletingSet(in: [ex1Done, ex2Done], exerciseIndex: 1)
+        XCTAssertNil(allDone)
     }
 
     private func makeWorkout(day: Day, template: WorkoutTemplate, weightHalfKg: Int) -> CompletedWorkout {

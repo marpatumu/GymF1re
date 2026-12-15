@@ -29,106 +29,116 @@ public enum ScientificProgram {
     }
 
     /// 24 structured workout templates = 4 mesocycle phases × 6 distinct A/B workouts (32-day rolling 3-on-1-off mesocycle).
+    /// Thin-muscular (薄肌) split: Chest+Triceps+Abs -> Back+Biceps+Abs -> Shoulders+Abs -> Rest.
+    /// Every exercise in every phase (including P4 Deload) has >= 3 sets; P4 deloads by trimming auxiliary isolations and load.
     public static let mesocycleTemplates: [WorkoutTemplate] = {
-        let rirNotes = ["RIR 3 · 蓄力基线", "RIR 2 · 稳步进阶", "RIR 1 · 峰值张力", "RIR 3–4 · 主动减载"]
+        let rirNotes = ["RIR 3 · 蓄力基线", "RIR 2 · 稳步进阶", "RIR 1 · 峰值张力", "RIR 3–4 · 减载 10–15%"]
+
+        func plannedList(_ specs: [(String, [Int], Int, Int)], phase p: Int, rir: String) -> [PlannedExercise] {
+            specs.compactMap { id, setsByPhase, reps, rest in
+                let s = setsByPhase[p]
+                guard s >= 3 else { return nil }
+                return PlannedExercise(exerciseID: id, sets: s, reps: reps, restSeconds: rest, rirNote: rir)
+            }
+        }
+
         var all: [WorkoutTemplate] = []
         for p in 0..<4 {
             let rir = rirNotes[p]
-            let absA1 = (p == 0 || p == 2) ? "abs-knee-reach-crunch" : "abs-hammer-crunch"
+            let isDeload = (p == 3)
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-chest-a",
                 title: "练胸日",
-                subtitle: "胸 · 三头 · 上腹",
+                subtitle: "中上胸卧推 · 三头长头 · 负重上腹",
                 track: "A 轨",
                 phaseIndex: p,
                 focusMuscles: [.chest, .triceps, .abs],
-                exercises: [
-                    PlannedExercise(exerciseID: "chest-smith-flat-press", sets: [3, 4, 4, 2][p], reps: 8, restSeconds: 150, rirNote: rir),
-                    PlannedExercise(exerciseID: "chest-dumbbell-incline-press", sets: [3, 3, 4, 2][p], reps: 10, restSeconds: 120, rirNote: rir),
-                    PlannedExercise(exerciseID: "chest-pec-deck-fly", sets: [2, 3, 3, 2][p], reps: 12, restSeconds: 90, rirNote: rir),
-                    PlannedExercise(exerciseID: "triceps-rope-pushdown", sets: [3, 3, 4, 2][p], reps: 12, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: absA1, sets: [3, 3, 3, 2][p], reps: 15, restSeconds: 60, rirNote: rir),
-                ]
+                exercises: plannedList([
+                    ("chest-barbell-flat-press", [3, 4, 4, 3], 8, 150),
+                    ("chest-dumbbell-incline-press", [3, 3, 4, 3], 10, 120),
+                    ("chest-pec-deck-fly", [3, 3, 3, 0], 12, 90),
+                    ("triceps-overhead-rope-extension", [3, 4, 4, 3], 12, 75),
+                    ("abs-kneeling-cable-crunch", [3, 3, 3, 3], 15, 75),
+                ], phase: p, rir: rir)
             ))
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-back-a",
                 title: "练背日",
-                subtitle: "背 · 二头 · 腹斜",
+                subtitle: isDeload ? "引体宽度 · 中背 · 二头长头" : "引体宽度 · 中背 · 二头长头 · 下腹",
                 track: "A 轨",
                 phaseIndex: p,
-                focusMuscles: [.back, .biceps, .abs],
-                exercises: [
-                    PlannedExercise(exerciseID: "back-pronated-wide-lat-pulldown", sets: [3, 4, 4, 2][p], reps: 8, restSeconds: 150, rirNote: rir),
-                    PlannedExercise(exerciseID: "back-neutral-close-cable-row", sets: [3, 3, 4, 2][p], reps: 10, restSeconds: 120, rirNote: rir),
-                    PlannedExercise(exerciseID: "back-straight-arm-pulldown", sets: [2, 3, 3, 2][p], reps: 15, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "biceps-seated-dumbbell-curl", sets: [3, 3, 4, 2][p], reps: 12, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "abs-alternating-heel-touch", sets: [2, 3, 3, 2][p], reps: 20, restSeconds: 60, rirNote: rir),
-                ]
+                focusMuscles: isDeload ? [.back, .biceps] : [.back, .biceps, .abs],
+                exercises: plannedList([
+                    ("back-wide-pullup", [3, 4, 4, 3], 8, 150),
+                    ("back-t-bar-row", [3, 3, 4, 3], 10, 120),
+                    ("back-straight-arm-pulldown", [3, 3, 3, 0], 15, 75),
+                    ("biceps-incline-dumbbell-curl", [3, 4, 4, 3], 12, 75),
+                    ("abs-supine-leg-raise", [3, 3, 3, 0], 15, 60),
+                ], phase: p, rir: rir)
             ))
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-shoulder-a",
                 title: "练肩日",
-                subtitle: "肩 · 核心",
+                subtitle: "直角肩三维 · 悬垂下腹",
                 track: "A 轨",
                 phaseIndex: p,
                 focusMuscles: [.shoulders, .abs],
-                exercises: [
-                    PlannedExercise(exerciseID: "shoulder-seated-dumbbell-press", sets: [3, 4, 4, 2][p], reps: 8, restSeconds: 150, rirNote: rir),
-                    PlannedExercise(exerciseID: "shoulder-dumbbell-lateral-raise", sets: [3, 4, 4, 2][p], reps: 15, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "shoulder-reverse-pec-deck", sets: [3, 3, 4, 2][p], reps: 15, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "abs-seated-v-crunch", sets: [3, 3, 3, 2][p], reps: 15, restSeconds: 60, rirNote: rir),
-                ]
+                exercises: plannedList([
+                    ("shoulder-seated-dumbbell-press", [3, 3, 4, 3], 10, 120),
+                    ("shoulder-dumbbell-lateral-raise", [3, 4, 4, 3], 15, 75),
+                    ("shoulder-reverse-pec-deck", [3, 3, 4, 3], 15, 75),
+                    ("abs-hanging-leg-raise", [3, 3, 3, 3], 12, 75),
+                ], phase: p, rir: rir)
             ))
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-chest-b",
                 title: "练胸日",
-                subtitle: "胸 · 三头长头 · 下腹",
+                subtitle: isDeload ? "上斜卧推 · 三头下压" : "上斜主推 · 下胸沿 · 三头 · 核心",
                 track: "B 轨",
                 phaseIndex: p,
-                focusMuscles: [.chest, .triceps, .abs],
-                exercises: [
-                    PlannedExercise(exerciseID: "chest-machine-incline-press", sets: [3, 3, 4, 2][p], reps: 10, restSeconds: 120, rirNote: rir),
-                    PlannedExercise(exerciseID: "chest-dumbbell-flat-press", sets: [3, 3, 4, 2][p], reps: 10, restSeconds: 120, rirNote: rir),
-                    PlannedExercise(exerciseID: "chest-high-cable-fly", sets: [3, 3, 3, 2][p], reps: 15, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "triceps-single-cable-kickback", sets: [3, 3, 4, 2][p], reps: 15, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "abs-supine-leg-raise", sets: [3, 3, 3, 2][p], reps: 15, restSeconds: 60, rirNote: rir),
-                ]
+                focusMuscles: isDeload ? [.chest, .triceps] : [.chest, .triceps, .abs],
+                exercises: plannedList([
+                    ("chest-smith-incline-press", [3, 4, 4, 3], 8, 150),
+                    ("chest-dumbbell-flat-press", [3, 3, 4, 0], 10, 120),
+                    ("chest-high-cable-fly", [3, 3, 3, 0], 15, 75),
+                    ("triceps-rope-pushdown", [3, 4, 4, 3], 12, 75),
+                    ("abs-ab-wheel-rollout", [3, 3, 3, 0], 12, 75),
+                ], phase: p, rir: rir)
             ))
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-back-b",
                 title: "练背日",
-                subtitle: "背 · 后束 · 肱肌 · 腹斜",
+                subtitle: isDeload ? "高位下拉 · 下背阔 · 二头肌峰" : "高位下拉 · 下背阔 · 二头肌峰 · 上腹",
                 track: "B 轨",
                 phaseIndex: p,
-                focusMuscles: [.back, .shoulders, .biceps, .abs],
-                exercises: [
-                    PlannedExercise(exerciseID: "back-pronated-cable-row", sets: [3, 4, 4, 2][p], reps: 10, restSeconds: 120, rirNote: rir),
-                    PlannedExercise(exerciseID: "back-neutral-close-lat-pulldown", sets: [3, 3, 4, 2][p], reps: 10, restSeconds: 120, rirNote: rir),
-                    PlannedExercise(exerciseID: "shoulder-standing-rope-face-pull", sets: [3, 3, 3, 2][p], reps: 15, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "biceps-standing-rope-hammer-curl", sets: [3, 3, 4, 2][p], reps: 12, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "abs-bicycle-crunch", sets: [2, 3, 3, 2][p], reps: 20, restSeconds: 60, rirNote: rir),
-                ]
+                focusMuscles: isDeload ? [.back, .biceps] : [.back, .biceps, .abs],
+                exercises: plannedList([
+                    ("back-pronated-wide-lat-pulldown", [3, 4, 4, 3], 10, 120),
+                    ("back-single-arm-dumbbell-row", [3, 3, 4, 3], 10, 90),
+                    ("back-single-arm-cable-pulldown", [3, 3, 3, 0], 12, 90),
+                    ("biceps-preacher-curl", [3, 4, 4, 3], 12, 90),
+                    ("abs-knee-reach-crunch", [3, 3, 3, 0], 20, 60),
+                ], phase: p, rir: rir)
             ))
 
             all.append(WorkoutTemplate(
                 id: "p\(p + 1)-shoulder-b",
                 title: "练肩日",
-                subtitle: "中束长短位 · 肩袖 · 二三头",
+                subtitle: "中束双曲线 · 后束肩袖 · 侧腹",
                 track: "B 轨",
                 phaseIndex: p,
-                focusMuscles: [.shoulders, .biceps, .triceps],
-                exercises: [
-                    PlannedExercise(exerciseID: "shoulder-single-cable-lateral-raise", sets: [3, 4, 4, 2][p], reps: 12, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "shoulder-dumbbell-lateral-raise", sets: [2, 3, 3, 2][p], reps: 15, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "shoulder-standing-rope-face-pull", sets: [3, 3, 3, 2][p], reps: 15, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "biceps-seated-dumbbell-curl", sets: [2, 3, 3, 2][p], reps: 12, restSeconds: 75, rirNote: rir),
-                    PlannedExercise(exerciseID: "triceps-rope-pushdown", sets: [2, 3, 3, 2][p], reps: 15, restSeconds: 75, rirNote: rir),
-                ]
+                focusMuscles: [.shoulders, .abs],
+                exercises: plannedList([
+                    ("shoulder-single-cable-lateral-raise", [3, 4, 4, 3], 12, 75),
+                    ("shoulder-cable-y-raise", [3, 3, 4, 0], 15, 75),
+                    ("shoulder-standing-rope-face-pull", [3, 3, 4, 3], 15, 75),
+                    ("abs-bicycle-crunch", [3, 3, 3, 3], 20, 60),
+                ], phase: p, rir: rir)
             ))
         }
         return all

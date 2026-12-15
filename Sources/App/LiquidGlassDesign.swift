@@ -344,7 +344,7 @@ struct OfflinePosterView: View {
                     .scaledToFill()
                     .frame(width: width, height: height)
                     .clipped()
-                Color.black.opacity(showPlayBadge ? 0.28 : 0.14)
+                Color.black.opacity(showPlayBadge ? 0.06 : 0.12)
             } else {
                 LinearGradient(
                     colors: [
@@ -362,10 +362,13 @@ struct OfflinePosterView: View {
             }
             if showPlayBadge {
                 Image(systemName: "play.fill")
-                    .font(.system(size: 10, weight: .black))
+                    .font(.system(size: 8, weight: .black))
                     .foregroundStyle(Color.white)
-                    .frame(width: 24, height: 24)
-                    .background(EmberTheme.ember, in: Circle())
+                    .frame(width: 17, height: 17)
+                    .background(EmberTheme.ember.opacity(0.92), in: Circle())
+                    .shadow(color: Color.black.opacity(0.45), radius: 3, y: 1)
+                    .padding(4)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             }
         }
         .frame(width: width, height: height)

@@ -8,7 +8,7 @@ project_dir = root / "GymF1re.xcodeproj"
 objects = {}
 file_ref_cache: dict[str, str] = {}
 
-APP_VERSION = "1.6.2"
+APP_VERSION = "1.6.3"
 APP_NAME = "训记FIRE"
 
 

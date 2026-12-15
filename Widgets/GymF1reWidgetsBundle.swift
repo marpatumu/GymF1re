@@ -17,8 +17,8 @@ private enum LiveEmber {
 
 private extension GymF1reRestAttributes.ContentState {
     var islandName: String {
-        if exerciseName.hasPrefix("换项 · ") { return "换项" }
         switch exerciseName {
+        case let name where name.hasPrefix("换项 · "): "换项"
         case "杠铃平板卧推", "上斜杠铃卧推", "史密斯平板卧推", "史密斯上斜卧推", "哑铃平板卧推", "上斜哑铃卧推", "窄距杠铃卧推": "卧推"
         case "蝴蝶机夹胸", "高位绳索向下夹胸", "低位绳索向上夹胸": "夹胸"
         case "器械坐姿上斜推胸", "坐姿推胸器": "推胸"

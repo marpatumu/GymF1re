@@ -131,17 +131,25 @@ struct WorkoutShareSheet: View {
 
     private var duskDetailToggle: some View {
         Button {
-            duskHideDetails.toggle()
+            withAnimation(.snappy(duration: 0.22)) {
+                duskHideDetails.toggle()
+            }
         } label: {
             HStack(spacing: 10) {
                 Label("隐藏动作明细", systemImage: duskHideDetails ? "eye.slash.fill" : "list.bullet")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
                 Spacer()
-                Toggle("", isOn: .constant(duskHideDetails))
-                    .labelsHidden()
-                    .tint(EmberTheme.ember)
-                    .allowsHitTesting(false)
+                ZStack(alignment: duskHideDetails ? .trailing : .leading) {
+                    Capsule()
+                        .fill(duskHideDetails ? EmberTheme.ember : Color.secondary.opacity(0.32))
+                        .frame(width: 46, height: 27)
+                    Circle()
+                        .fill(Color.white)
+                        .shadow(color: .black.opacity(0.20), radius: 2, y: 1)
+                        .frame(width: 23, height: 23)
+                        .padding(2)
+                }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
@@ -149,7 +157,10 @@ struct WorkoutShareSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("隐藏动作明细")
         .accessibilityValue(duskHideDetails ? "已隐藏" : "已显示")
+        .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("share-dusk-hide-details")
     }
 

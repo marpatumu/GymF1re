@@ -291,5 +291,6 @@ jobs:
           path: |
             logs/*.log
             logs/named-screenshots/*
+            logs/share-audit/*
           retention-days: 1
           if-no-files-found: ignore

@@ -125,6 +125,11 @@ final class RestTimerController {
 
     private func startTicker() {
         task?.cancel()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
+            return
+        }
+        #endif
         task = Task { [weak self] in
             while let self, !Task.isCancelled, let endDate = self.endDate {
                 let left = Int(ceil(endDate.timeIntervalSinceNow))
@@ -132,7 +137,9 @@ final class RestTimerController {
                     self.finish()
                     return
                 }
-                self.remainingSeconds = left
+                if self.remainingSeconds != left {
+                    self.remainingSeconds = left
+                }
                 do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
             }
         }

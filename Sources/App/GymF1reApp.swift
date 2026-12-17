@@ -1,9 +1,15 @@
 import SwiftUI
+import UIKit
 import UserNotifications
 
 final class GymF1reNotificationDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
+            UIView.setAnimationsEnabled(false)
+        }
+        #endif
         return true
     }
 

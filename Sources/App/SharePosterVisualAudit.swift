@@ -25,7 +25,7 @@ struct SharePosterVisualAuditView: View {
         }
     }
 
-    private static func exportAllAuditPNGs() -> String {
+    private nonisolated static func exportAllAuditPNGs() -> String {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let dir = docs.appendingPathComponent("ShareAudit", isDirectory: true)
         try? FileManager.default.removeItem(at: dir)

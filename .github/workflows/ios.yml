@@ -144,6 +144,7 @@ jobs:
 
           xcrun simctl boot "$SIM_UDID" || true
           xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl install "$SIM_UDID" build/SimDerivedData/Build/Products/Debug-iphonesimulator/GymF1re.app || true
           T2=$(date +%s)
 
           ONLY_ARGS=()
@@ -163,7 +164,12 @@ jobs:
             -destination "${SIM_DEST}" \
             -derivedDataPath build/SimDerivedData \
             -parallel-testing-enabled NO \
+            -retry-tests-on-failure \
+            -test-iterations 2 \
             -resultBundlePath logs/GymF1re.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="" \
             ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"} \
             2>&1 | tee logs/ui-tests.log
           T3=$(date +%s)

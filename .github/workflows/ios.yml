@@ -12,12 +12,12 @@ on:
         default: true
         type: boolean
       runner:
-        description: "GitHub-hosted macOS runner label (macos-26 = Apple Silicon Metal GPU, macos-26-intel = Intel fallback)"
+        description: "GitHub-hosted macOS runner label (macos-15 = zero-queue Apple Silicon w/ Xcode 26, macos-26-intel = Intel fallback)"
         required: false
-        default: "macos-26"
+        default: "macos-15"
         type: string
       test_filter:
-        description: "Optional space-separated XCUITest IDs for fast targeted regression (blank = full suite)"
+        description: "Optional space-separated XCUITest IDs for fast targeted regression (blank = full 8-test suite)"
         required: false
         default: ""
         type: string
@@ -30,149 +30,10 @@ permissions:
   contents: write
 
 jobs:
-  # Stage 1A (VM #1): Consistency checks + SwiftPM unit tests + Release arm64 IPA (~1m 52s on macos-26)
-  unit-and-release:
-    runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 15
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Select Xcode 26
-        run: |
-          set -euo pipefail
-          mkdir -p logs staging/logs staging/artifacts
-          XCODE_26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
-          if [ -z "$XCODE_26" ] && [ -d /Applications/Xcode.app ]; then
-            XCODE_26="/Applications/Xcode.app"
-          fi
-          if [ -z "$XCODE_26" ]; then
-            echo "ERROR: No Xcode 26 bundle found in /Applications" >&2
-            exit 1
-          fi
-          sudo xcode-select -s "$XCODE_26/Contents/Developer"
-          export DEVELOPER_DIR="$XCODE_26/Contents/Developer"
-          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
-          echo "Runner arch: $(uname -m)"
-          xcodebuild -version | tee staging/logs/xcode-version.log
-          xcodebuild -showsdks | tee staging/logs/xcode-sdks.log
-
-      - name: Verify Project Consistency & Slim Media Setup
-        run: |
-          set -euo pipefail
-          python3 tools/verify_media.py --mode client
-          python3 tools/generate_project.py
-          git diff --exit-code GymF1re.xcodeproj/project.pbxproj
-
-      - name: Run GymF1reCore Unit Tests (SwiftPM)
-        run: |
-          set -o pipefail
-          swift test 2>&1 | tee staging/logs/swift-test.log
-
-      - name: Build Unsigned Release IPA (iOS 26 SDK)
-        env:
-          GYMF1RE_MEDIA_ACCESS_KEY: ${{ secrets.GYMF1RE_MEDIA_ACCESS_KEY }}
-          GYMF1RE_IPA_PASSPHRASE: ${{ secrets.GYMF1RE_IPA_PASSPHRASE }}
-        run: |
-          set -euo pipefail
-
-          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            if [ -z "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
-              echo "ERROR: GYMF1RE_MEDIA_ACCESS_KEY secret is required on main." >&2
-              exit 1
-            fi
-            if [ -z "${GYMF1RE_IPA_PASSPHRASE}" ]; then
-              echo "ERROR: GYMF1RE_IPA_PASSPHRASE secret is required on main." >&2
-              exit 1
-            fi
-          fi
-
-          # Never pass secrets into xcodebuild/xcconfig (xcodebuild dumps build settings to stdout).
-          xcodebuild build \
-            -project GymF1re.xcodeproj \
-            -scheme GymF1re \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build/DerivedData \
-            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_IDENTITY="" \
-            DEVELOPMENT_TEAM="" \
-            2>&1 | tee staging/logs/release-build.log
-
-          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
-            if grep -Fq "${GYMF1RE_MEDIA_ACCESS_KEY}" staging/logs/*.log; then
-              rm -f staging/logs/*.log
-              echo "ERROR: Media access key appeared in build logs!" >&2
-              exit 1
-            fi
-          fi
-
-          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/GymF1re.app"
-          test -d "$APP_PATH"
-          APP_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist")
-          SHORT_SHA=$(git rev-parse --short=7 HEAD)
-          IPA_NAME="GymF1re-${APP_VERSION}-${GITHUB_RUN_NUMBER}-${SHORT_SHA}-unsigned.ipa"
-          IPA_ENC_NAME="${IPA_NAME}.enc"
-
-          rm -rf build/Payload
-          mkdir -p build/Payload
-          ditto "$APP_PATH" build/Payload/GymF1re.app
-
-          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
-            python3 - <<'PY'
-          import os, plistlib
-          from pathlib import Path
-
-          plist_path = Path("build/Payload/GymF1re.app/Info.plist")
-          data = plistlib.loads(plist_path.read_bytes())
-          data["GymF1reMediaAccessKey"] = os.environ["GYMF1RE_MEDIA_ACCESS_KEY"].strip()
-          plist_path.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_BINARY))
-          PY
-          fi
-
-          (cd build && zip -qry "../staging/artifacts/${IPA_NAME}" Payload)
-          (cd staging/artifacts && shasum -a 256 "${IPA_NAME}" > SHA256SUMS.txt)
-          cat staging/artifacts/SHA256SUMS.txt
-
-          VERIFY_ARGS=()
-          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
-            VERIFY_ARGS+=(--require-media-key)
-          fi
-          python3 tools/verify_ipa.py ${VERIFY_ARGS[@]+"${VERIFY_ARGS[@]}"} "staging/artifacts/${IPA_NAME}"
-
-          IPA_ASSET=""
-          if [ -n "${GYMF1RE_IPA_PASSPHRASE}" ]; then
-            node tools/ipa_crypt.mjs encrypt "staging/artifacts/${IPA_NAME}" "staging/artifacts/${IPA_ENC_NAME}"
-            rm -f "staging/artifacts/${IPA_NAME}"
-            IPA_ASSET="${IPA_ENC_NAME}"
-          else
-            rm -f "staging/artifacts/${IPA_NAME}"
-          fi
-
-          RELEASE_TAG="v${APP_VERSION}-b${GITHUB_RUN_NUMBER}-${SHORT_SHA}"
-          {
-            echo "RELEASE_TAG=${RELEASE_TAG}"
-            echo "IPA_NAME=${IPA_NAME}"
-            echo "IPA_ASSET=${IPA_ASSET}"
-          } > staging/release-meta.env
-
-      - name: Upload Staging Build & Logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-staging
-          path: staging
-          retention-days: 1
-          if-no-files-found: ignore
-
-  # Stage 1B (VM #2): Single warmed Apple Silicon iOS 26 Simulator running full UI test suite (2 total macOS VMs avoids pool starvation)
-  ui-tests:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_ui_tests != false }}
-    runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 25
+  # Single Apple Silicon macos-15 VM avoids free-tier multi-VM queue starvation (2s queue start)
+  build-ios:
+    runs-on: ${{ inputs.runner || 'macos-15' }}
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -180,7 +41,7 @@ jobs:
       - name: Select Xcode 26 & Resolve iOS Simulator
         run: |
           set -euo pipefail
-          mkdir -p logs ui-out/named-screenshots ui-out/share-audit
+          mkdir -p logs artifacts logs/named-screenshots logs/share-audit
           XCODE_26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
           if [ -z "$XCODE_26" ] && [ -d /Applications/Xcode.app ]; then
             XCODE_26="/Applications/Xcode.app"
@@ -192,7 +53,9 @@ jobs:
           sudo xcode-select -s "$XCODE_26/Contents/Developer"
           export DEVELOPER_DIR="$XCODE_26/Contents/Developer"
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
-          echo "Runner arch=$(uname -m)"
+          echo "Runner arch=$(uname -m) | Xcode=$XCODE_26"
+          xcodebuild -version | tee logs/xcode-version.log
+          xcodebuild -showsdks | tee logs/xcode-sdks.log
 
           SIM_SDK="$(xcodebuild -version -sdk iphonesimulator SDKVersion)"
           echo "Active iPhoneSimulator SDK: $SIM_SDK"
@@ -241,7 +104,20 @@ jobs:
               fh.write(f"SIM_NAME={name}\n")
           PY
 
-      - name: Build Single-Arch Whole-Module, Boot Simulator & Run iOS 26 UI Tests
+      - name: Verify Project Consistency & Slim Media Setup
+        run: |
+          set -euo pipefail
+          python3 tools/verify_media.py --mode client
+          python3 tools/generate_project.py
+          git diff --exit-code GymF1re.xcodeproj/project.pbxproj
+
+      - name: Run GymF1reCore Unit Tests (SwiftPM)
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee logs/swift-test.log
+
+      - name: Run iOS 26 Simulator UI Tests (Single-Arch Whole-Module Build-Then-Boot)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_ui_tests != false }}
         env:
           TEST_FILTER: ${{ inputs.test_filter }}
         run: |
@@ -250,7 +126,7 @@ jobs:
           HOST_ARCH="$(uname -m)"
           SIM_DEST="platform=iOS Simulator,id=${SIM_UDID},arch=${HOST_ARCH}"
 
-          # Build FIRST before booting Simulator so swiftc gets 100% of CPU & RAM (no 7GB RAM swap thrashing)
+          # Build FIRST before booting Simulator so swiftc gets 100% of CPU & RAM (avoids swap thrashing)
           xcodebuild build-for-testing \
             -project GymF1re.xcodeproj \
             -scheme GymF1re \
@@ -263,7 +139,7 @@ jobs:
             DEBUG_INFORMATION_FORMAT=dwarf \
             COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO \
-            2>&1 | tee ui-out/ui-build.log
+            2>&1 | tee logs/ui-build.log
           T1=$(date +%s)
 
           xcrun simctl boot "$SIM_UDID" || true
@@ -289,16 +165,16 @@ jobs:
             -parallel-testing-enabled NO \
             -resultBundlePath logs/GymF1re.xcresult \
             ${ONLY_ARGS[@]+"${ONLY_ARGS[@]}"} \
-            2>&1 | tee ui-out/ui-tests.log
+            2>&1 | tee logs/ui-tests.log
           T3=$(date +%s)
 
           echo "TIMING [ui-tests]: build=$((T1-T0))s | boot=$((T2-T1))s | ui_tests=$((T3-T2))s | total=$((T3-T0))s"
 
-      - name: Export Screenshots, Share Audit & Shut Down Simulator
-        if: always()
+      - name: Export iOS 26 Simulator Screenshots, Share Audit & Shut Down Simulator
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.run_ui_tests != false) }}
         run: |
           if [ -d logs/GymF1re.xcresult ]; then
-            mkdir -p logs/screenshots
+            mkdir -p logs/screenshots logs/named-screenshots
             xcrun xcresulttool export attachments \
               --path logs/GymF1re.xcresult \
               --output-path logs/screenshots || true
@@ -308,7 +184,7 @@ jobs:
           from pathlib import Path
 
           src = Path("logs/screenshots")
-          dst = Path("ui-out/named-screenshots")
+          dst = Path("logs/named-screenshots")
           dst.mkdir(parents=True, exist_ok=True)
           manifest = src / "manifest.json"
           if manifest.exists():
@@ -335,89 +211,100 @@ jobs:
 
           APP_DATA=$(xcrun simctl get_app_container "$SIM_UDID" com.gymf1re.app data || true)
           if [ -n "$APP_DATA" ] && [ -d "$APP_DATA/Documents/ShareAudit" ]; then
-            mkdir -p ui-out/share-audit
-            cp -R "$APP_DATA/Documents/ShareAudit/." ui-out/share-audit/
-            echo "Exported ShareAudit PNGs: $(ls ui-out/share-audit | wc -l)"
+            mkdir -p logs/share-audit
+            cp -R "$APP_DATA/Documents/ShareAudit/." logs/share-audit/
+            echo "Exported ShareAudit PNGs: $(ls logs/share-audit | wc -l)"
           fi
 
-          # Shut down Simulator cleanly so GitHub Runner does not stall 2 minutes killing orphan DTServiceHub
+          # Free RAM before Release build and prevent 2-minute DTServiceHub orphan-cleanup hang
           xcrun simctl shutdown all || true
 
-      - name: Upload UI Test Logs & Screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ui-tests-output
-          path: ui-out
-          retention-days: 1
-          if-no-files-found: ignore
-
-  # Stage 2: Gate & publish ONLY after BOTH unit-and-release AND ui-tests pass (runs in ~15s on ubuntu-latest)
-  publish-release:
-    needs: [unit-and-release, ui-tests]
-    if: >-
-      ${{ always()
-          && !cancelled()
-          && needs.unit-and-release.result == 'success'
-          && (needs.ui-tests.result == 'success' || needs.ui-tests.result == 'skipped') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Download Staging Release Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: release-staging
-          path: merged/staging
-
-      - name: Download UI Test Artifacts
-        if: ${{ needs.ui-tests.result == 'success' }}
-        uses: actions/download-artifact@v4
-        with:
-          name: ui-tests-output
-          path: merged/ui
-
-      - name: Assemble Unified Build Logs & Screenshots Bundle
+      - name: Build Unsigned Release IPA (iOS 26 SDK)
+        env:
+          GYMF1RE_MEDIA_ACCESS_KEY: ${{ secrets.GYMF1RE_MEDIA_ACCESS_KEY }}
+          GYMF1RE_IPA_PASSPHRASE: ${{ secrets.GYMF1RE_IPA_PASSPHRASE }}
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import shutil, zipfile
+
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            if [ -z "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
+              echo "ERROR: GYMF1RE_MEDIA_ACCESS_KEY secret is required on main." >&2
+              exit 1
+            fi
+            if [ -z "${GYMF1RE_IPA_PASSPHRASE}" ]; then
+              echo "ERROR: GYMF1RE_IPA_PASSPHRASE secret is required on main." >&2
+              exit 1
+            fi
+          fi
+
+          # Never pass secrets into xcodebuild/xcconfig (xcodebuild dumps build settings to stdout).
+          xcodebuild build \
+            -project GymF1re.xcodeproj \
+            -scheme GymF1re \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            2>&1 | tee logs/release-build.log
+
+          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
+            if grep -Fq "${GYMF1RE_MEDIA_ACCESS_KEY}" logs/*.log; then
+              rm -f logs/*.log
+              echo "ERROR: Media access key appeared in build logs!" >&2
+              exit 1
+            fi
+          fi
+
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/GymF1re.app"
+          test -d "$APP_PATH"
+          APP_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist")
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+          IPA_NAME="GymF1re-${APP_VERSION}-${GITHUB_RUN_NUMBER}-${SHORT_SHA}-unsigned.ipa"
+          IPA_ENC_NAME="${IPA_NAME}.enc"
+
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          ditto "$APP_PATH" build/Payload/GymF1re.app
+
+          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
+            python3 - <<'PY'
+          import os, plistlib
           from pathlib import Path
 
-          out_logs = Path("merged/logs")
-          (out_logs / "named-screenshots").mkdir(parents=True, exist_ok=True)
-          (out_logs / "share-audit").mkdir(parents=True, exist_ok=True)
-
-          staging_logs = Path("merged/staging/logs")
-          if staging_logs.exists():
-              for f in sorted(staging_logs.glob("*.log")):
-                  shutil.copy2(f, out_logs / f.name)
-
-          ui_root = Path("merged/ui")
-          if ui_root.exists():
-              for f in sorted(ui_root.glob("*.log")):
-                  shutil.copy2(f, out_logs / f.name)
-              ns = ui_root / "named-screenshots"
-              if ns.exists():
-                  for f in sorted(ns.iterdir()):
-                      if f.is_file():
-                          shutil.copy2(f, out_logs / "named-screenshots" / f.name)
-              sa = ui_root / "share-audit"
-              if sa.exists():
-                  for f in sorted(sa.iterdir()):
-                      if f.is_file():
-                          shutil.copy2(f, out_logs / "share-audit" / f.name)
-
-          zip_path = Path("merged/GymF1re-build-logs.zip")
-          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-              for p in sorted(out_logs.rglob("*")):
-                  if p.is_file():
-                      zf.write(p, p.relative_to(out_logs).as_posix())
-          print(
-              f"Assembled {zip_path} ({zip_path.stat().st_size} bytes): "
-              f"{len(list((out_logs / 'named-screenshots').glob('*')))} screenshots, "
-              f"{len(list((out_logs / 'share-audit').glob('*')))} share-audit PNGs."
-          )
+          plist_path = Path("build/Payload/GymF1re.app/Info.plist")
+          data = plistlib.loads(plist_path.read_bytes())
+          data["GymF1reMediaAccessKey"] = os.environ["GYMF1RE_MEDIA_ACCESS_KEY"].strip()
+          plist_path.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_BINARY))
           PY
+          fi
+
+          (cd build && zip -qry "../artifacts/${IPA_NAME}" Payload)
+          (cd artifacts && shasum -a 256 "${IPA_NAME}" > SHA256SUMS.txt)
+          cat artifacts/SHA256SUMS.txt
+
+          VERIFY_ARGS=()
+          if [ -n "${GYMF1RE_MEDIA_ACCESS_KEY}" ]; then
+            VERIFY_ARGS+=(--require-media-key)
+          fi
+          python3 tools/verify_ipa.py ${VERIFY_ARGS[@]+"${VERIFY_ARGS[@]}"} "artifacts/${IPA_NAME}"
+
+          if [ -n "${GYMF1RE_IPA_PASSPHRASE}" ]; then
+            node tools/ipa_crypt.mjs encrypt "artifacts/${IPA_NAME}" "artifacts/${IPA_ENC_NAME}"
+            rm -f "artifacts/${IPA_NAME}"
+            echo "IPA_ASSET=${IPA_ENC_NAME}" >> "$GITHUB_ENV"
+          else
+            rm -f "artifacts/${IPA_NAME}"
+          fi
+
+          mkdir -p logs/named-screenshots logs/share-audit
+          (cd logs && zip -qry "../artifacts/GymF1re-build-logs.zip" *.log named-screenshots share-audit)
+          echo "RELEASE_TAG=v${APP_VERSION}-b${GITHUB_RUN_NUMBER}-${SHORT_SHA}" >> "$GITHUB_ENV"
+          echo "IPA_NAME=${IPA_NAME}" >> "$GITHUB_ENV"
 
       - name: Publish Encrypted Slim IPA & Screenshots to GitHub Release
         if: ${{ github.ref == 'refs/heads/main' }}
@@ -425,14 +312,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          source merged/staging/release-meta.env
-          test -n "${RELEASE_TAG}"
-          test -n "${IPA_ASSET}"
-          gh release create "${RELEASE_TAG}" \
-            --repo "${GITHUB_REPOSITORY}" \
-            "merged/staging/artifacts/${IPA_ASSET}" \
-            "merged/staging/artifacts/SHA256SUMS.txt" \
-            "merged/GymF1re-build-logs.zip" \
+          gh release create "$RELEASE_TAG" \
+            "artifacts/${IPA_ASSET}" \
+            "artifacts/SHA256SUMS.txt" \
+            "artifacts/GymF1re-build-logs.zip" \
             --title "训记FIRE ${RELEASE_TAG}" \
             --notes "Automated slim iOS 26 unsigned build (0 bundled MP4s, AES-256-GCM encrypted IPA). Commit: ${GITHUB_SHA}." \
             --prerelease
@@ -444,20 +327,20 @@ jobs:
         with:
           name: GymF1re-unsigned-IPA-encrypted
           path: |
-            merged/staging/artifacts/*.ipa.enc
-            merged/staging/artifacts/SHA256SUMS.txt
+            artifacts/*.ipa.enc
+            artifacts/SHA256SUMS.txt
           retention-days: 1
           if-no-files-found: error
 
-      - name: Upload Consolidated Build Logs & Screenshots
+      - name: Upload Build Logs & Screenshots
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: GymF1re-build-logs
           path: |
-            merged/logs/*.log
-            merged/logs/named-screenshots/*
-            merged/logs/share-audit/*
+            logs/*.log
+            logs/named-screenshots/*
+            logs/share-audit/*
           retention-days: 1
           if-no-files-found: ignore

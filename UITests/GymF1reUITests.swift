@@ -114,6 +114,9 @@ final class GymF1reUITests: XCTestCase {
         XCTAssertTrue(image.label.contains("晚风"), "Reopening the same workout should preserve its selection")
         app.buttons["share-style-summit"].firstMatch.tap()
         XCTAssertTrue(image.label.contains("远山"))
+        let savePhoto = app.buttons["save-workout-image"].firstMatch
+        XCTAssertTrue(savePhoto.waitForExistence(timeout: 5), "One-tap Save-to-Photos button should appear alongside Share button")
+        XCTAssertTrue(savePhoto.isHittable)
         let share = app.descendants(matching: .any)["share-workout-image"].firstMatch
         XCTAssertTrue(share.waitForExistence(timeout: 5))
         share.tap()
@@ -134,7 +137,7 @@ final class GymF1reUITests: XCTestCase {
         app.launch()
         let done = app.staticTexts["share-visual-audit-done"].firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 60), "Share visual audit should complete within 60s")
-        XCTAssertEqual(done.label, "17/17 OK")
+        XCTAssertEqual(done.label, "18/18 OK")
     }
 
     func testExerciseLibrarySearchAndSlimOfflinePlayer() {

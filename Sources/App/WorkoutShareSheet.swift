@@ -1,3 +1,4 @@
+import Photos
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -21,6 +22,12 @@ private struct SharePosterPNGFile: Transferable {
     }
 }
 
+private enum PhotoSaveState: Equatable {
+    case idle
+    case saving
+    case saved
+}
+
 struct WorkoutShareSheet: View {
     let workout: CompletedWorkout
     @Environment(\.dismiss) private var dismiss
@@ -30,6 +37,9 @@ struct WorkoutShareSheet: View {
     @State private var renderedCache: [String: (image: UIImage, pngData: Data)] = [:]
     @State private var thumbnails: [SharePosterStyle: UIImage] = [:]
     @State private var renderFailed = false
+    @State private var saveState: PhotoSaveState = .idle
+    @State private var showPhotoPermissionAlert = false
+    @State private var photoSaveError: String?
 
     private var style: SharePosterStyle {
         SharePosterStyle.allCases.first { lastChoice == "\(workout.id)-\($0.rawValue)" } ?? .titan
@@ -68,20 +78,24 @@ struct WorkoutShareSheet: View {
 
                     stylePicker
 
-                    ShareLink(
-                        item: SharePosterPNGFile(
-                            pngData: output.pngData,
-                            filename: record.suggestedFilename(style: style)
-                        ),
-                        preview: SharePreview("\(AppBrand.name) · \(workout.displayTitle)", image: previewImage)
-                    ) {
-                        Label("分享打卡图", systemImage: "square.and.arrow.up")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                    HStack(spacing: 10) {
+                        saveToPhotosButton(output: output)
+
+                        ShareLink(
+                            item: SharePosterPNGFile(
+                                pngData: output.pngData,
+                                filename: record.suggestedFilename(style: style)
+                            ),
+                            preview: SharePreview("\(AppBrand.name) · \(workout.displayTitle)", image: previewImage)
+                        ) {
+                            Label("分享打卡图", systemImage: "square.and.arrow.up")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .gymGlassButton(prominent: true)
+                        .tint(EmberTheme.ember)
+                        .accessibilityIdentifier("share-workout-image")
                     }
-                    .gymGlassButton(prominent: true)
-                    .tint(EmberTheme.ember)
-                    .accessibilityIdentifier("share-workout-image")
                 } else if renderFailed {
                     ContentUnavailableView {
                         Label("打卡图生成失败", systemImage: "photo")
@@ -112,12 +126,93 @@ struct WorkoutShareSheet: View {
                         .accessibilityIdentifier("share-workout-close")
                 }
             }
+            .alert("未获得相册写入权限", isPresented: $showPhotoPermissionAlert) {
+                Button("去设置") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                Button("取消", role: .cancel) {}
+            } message: {
+                Text("请在系统设置中允许「训记FIRE」添加照片，以直接保存 1440×1920 高清打卡图。")
+            }
+            .alert(
+                "保存失败",
+                isPresented: Binding(
+                    get: { photoSaveError != nil },
+                    set: { if !$0 { photoSaveError = nil } }
+                )
+            ) {
+                Button("好", role: .cancel) { photoSaveError = nil }
+            } message: {
+                Text(photoSaveError ?? "请稍后重试，或通过右侧「分享打卡图」保存。")
+            }
             .onChange(of: currentCacheKey, initial: true) { _, _ in
+                saveState = .idle
                 renderCurrent()
             }
             .task(id: duskHideDetails) {
                 await renderAllThumbnails()
             }
+        }
+    }
+
+    private func saveToPhotosButton(output: (image: UIImage, pngData: Data)) -> some View {
+        let filename = record.suggestedFilename(style: style)
+        let isSaved = saveState == .saved
+        return Button {
+            Task { await saveToPhotoLibrary(pngData: output.pngData, filename: filename) }
+        } label: {
+            Group {
+                switch saveState {
+                case .idle:
+                    Label("存相册", systemImage: "arrow.down.to.line")
+                case .saving:
+                    ProgressView()
+                        .controlSize(.small)
+                case .saved:
+                    Label("已存相册", systemImage: "checkmark")
+                }
+            }
+            .font(.subheadline.weight(.bold))
+            .lineLimit(1)
+            .foregroundStyle(isSaved ? Color(red: 52/255, green: 211/255, blue: 153/255) : Color.primary)
+            .frame(minWidth: 112, minHeight: 44)
+        }
+        .gymGlassButton(prominent: false)
+        .disabled(saveState == .saving)
+        .accessibilityLabel(isSaved ? "已保存到相册" : "一键保存到相册")
+        .accessibilityIdentifier("save-workout-image")
+    }
+
+    @MainActor
+    private func saveToPhotoLibrary(pngData: Data, filename: String) async {
+        guard saveState != .saving else { return }
+        saveState = .saving
+        let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard status == .authorized || status == .limited else {
+            saveState = .idle
+            showPhotoPermissionAlert = true
+            return
+        }
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                let request = PHAssetCreationRequest.forAsset()
+                let options = PHAssetResourceCreationOptions()
+                options.originalFilename = filename
+                options.uniformTypeIdentifier = UTType.png.identifier
+                request.addResource(with: .photo, data: pngData, options: options)
+            }
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            saveState = .saved
+            let keyAtSave = currentCacheKey
+            try? await Task.sleep(for: .seconds(2.2))
+            if currentCacheKey == keyAtSave && saveState == .saved {
+                saveState = .idle
+            }
+        } catch {
+            saveState = .idle
+            photoSaveError = error.localizedDescription
         }
     }
 

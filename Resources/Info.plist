@@ -8,6 +8,8 @@
 	<string>LaunchScreen</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>用于将 1440×1920 高清练后打卡图直接保存到系统相册。</string>
 	<key>GymF1reMediaAccessKey</key>
 	<string></string>
 	<key>CFBundleURLTypes</key>

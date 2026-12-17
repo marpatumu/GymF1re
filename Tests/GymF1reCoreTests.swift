@@ -819,6 +819,7 @@ final class GymF1reCoreTests: XCTestCase {
         XCTAssertEqual(record.totalExercises, 4)
         XCTAssertEqual(record.totalSets, workout.totalCompletedSets)
         XCTAssertEqual(record.atlasFocus, .shoulder)
+        XCTAssertEqual(record.duskLetteringAssetName, "lettering")
         XCTAssertEqual(record.suggestedFilename(style: .titan), "2026-12-17_练肩日_液钛.png")
         XCTAssertEqual(SharePosterRecord.cnCount(4), "四")
         XCTAssertEqual(SharePosterRecord.cnCount(16), "十六")
@@ -831,12 +832,15 @@ final class GymF1reCoreTests: XCTestCase {
         XCTAssertEqual(chestRecord.title, "练胸日")
         XCTAssertEqual(chestRecord.english, "Chest Day")
         XCTAssertEqual(chestRecord.noirMasthead, "CHEST DAY")
+        XCTAssertEqual(chestRecord.duskLetteringAssetName, "lettering-chest")
         XCTAssertEqual(chestRecord.totalExercises, 5)
         XCTAssertEqual(chestRecord.visibleExercises(maxRows: 8).count, 5)
 
         // >8 exercises collapses overflow cleanly while preserving exact totals
         let ten = (1...10).map { SharePosterExercise(name: "动作\($0)", sets: 3, muscle: .back) }
         let big = SharePosterRecord(title: "练背日", dateISO: "2026-12-17", exercises: ten)
+        XCTAssertEqual(big.duskLetteringAssetName, "lettering-back")
+        XCTAssertNil(SharePosterRecord(title: "训练日", dateISO: "2026-12-17", exercises: ten).duskLetteringAssetName)
         let vis = big.visibleExercises(maxRows: 8)
         XCTAssertEqual(big.totalExercises, 10)
         XCTAssertEqual(big.totalSets, 30)

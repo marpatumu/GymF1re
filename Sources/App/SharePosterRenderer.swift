@@ -808,8 +808,9 @@ private struct PosterCanvas {
         )
         label("\(record.dateDot)   \(record.weekdayEnglish)", x: 68, y: 67, height: 24, color: milk, font: .mono, opt: LabelOptions(track: 0.024, stroke: 0.65))
 
-        if record.title == "练肩日", SharePosterRenderer.loadArt("lettering") != nil {
-            art("lettering", x: 48, y: 107, a: 481, b: 234)
+        if let letteringName = record.duskLetteringAssetName,
+           SharePosterRenderer.loadArt(letteringName) != nil {
+            art(letteringName, x: 48, y: 107, a: 481, b: 234)
         } else {
             label(record.title, x: 65, y: 137, height: 122, color: milk, font: .songB, opt: LabelOptions(track: 0.067, maxWidth: 460))
             let brush = CGMutablePath()

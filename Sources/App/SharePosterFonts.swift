@@ -28,15 +28,27 @@ enum SharePosterFontID: String, CaseIterable {
         default: true
         }
     }
+
+    var supplementAssetName: String? {
+        switch self {
+        case .han: "HanExt"
+        case .hanB: "HanBExt"
+        case .song: "SongExt"
+        case .songB: "SongBExt"
+        default: nil
+        }
+    }
 }
 
-/// Decodes bundled WOFF 1.0 font files verbatim into CoreText fonts with CJK system fallbacks.
+/// Decodes bundled WOFF 1.0 font files verbatim into CoreText fonts with CJK supplement & system fallbacks.
 final class SharePosterFontLibrary {
     static let shared = SharePosterFontLibrary()
     static let measureEm: CGFloat = 200.0
 
     private let lock = NSLock()
     private var primaryFonts: [SharePosterFontID: CTFont] = [:]
+    private var supplementFonts: [SharePosterFontID: CTFont] = [:]
+    private var loadedSupplements = Set<SharePosterFontID>()
     private var fallbackChains: [SharePosterFontID: [CTFont]] = [:]
 
     private init() {}
@@ -50,6 +62,19 @@ final class SharePosterFontLibrary {
         return loaded
     }
 
+    func supplementFont(for id: SharePosterFontID) -> CTFont? {
+        guard let extName = id.supplementAssetName else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        if loadedSupplements.contains(id) { return supplementFonts[id] }
+        loadedSupplements.insert(id)
+        if let loaded = loadWOFFFont(named: extName) {
+            supplementFonts[id] = loaded
+            return loaded
+        }
+        return nil
+    }
+
     func fallbackFonts(for id: SharePosterFontID) -> [CTFont] {
         lock.lock()
         defer { lock.unlock() }
@@ -59,18 +84,26 @@ final class SharePosterFontLibrary {
         return chain
     }
 
-    /// Resolves a single Swift Character to the exact CTFont and glyph ID, matching
-    /// `"Fire<id>", "PingFang SC" / "Songti SC"` fallback behavior.
+    /// Resolves a single Swift Character to the exact CTFont and glyph ID:
+    /// 1) Original design-pack WOFF subset (100% verbatim for the 409 base glyphs)
+    /// 2) Matching Noto Sans/Serif SC WOFF supplement (covers all 101 catalog exercises & UI)
+    /// 3) System CJK fallback (`STSongti-SC` / `PingFangSC`) for arbitrary custom text
     func resolveGlyph(for character: Character, fontID: SharePosterFontID) -> (font: CTFont, glyph: CGGlyph)? {
         let primary = primaryFont(for: fontID)
         if let g = lookupGlyph(for: character, in: primary) {
             return (primary, g)
         }
-        // For Latin display fonts, try bundled HanB before system fallback
+        if let ext = supplementFont(for: fontID), let g = lookupGlyph(for: character, in: ext) {
+            return (ext, g)
+        }
+        // For Latin display fonts, try bundled HanB + HanBExt before system fallback
         if fontID != .hanB && fontID != .han && fontID != .song && fontID != .songB {
             let hanB = primaryFont(for: .hanB)
             if let g = lookupGlyph(for: character, in: hanB) {
                 return (hanB, g)
+            }
+            if let hanBExt = supplementFont(for: .hanB), let g = lookupGlyph(for: character, in: hanBExt) {
+                return (hanBExt, g)
             }
         }
         for fb in fallbackFonts(for: fontID) {

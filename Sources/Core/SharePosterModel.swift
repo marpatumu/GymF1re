@@ -128,6 +128,15 @@ public struct SharePosterRecord: Equatable, Sendable {
         return upper == "SHOULDER DAY" ? "SHOULDERS" : upper
     }
 
+    public var duskLetteringAssetName: String? {
+        switch title {
+        case "练肩日": "lettering"
+        case "练胸日": "lettering-chest"
+        case "练背日": "lettering-back"
+        default: nil
+        }
+    }
+
     public var atlasFocus: ShareAtlasFocus {
         Self.resolveAtlasFocus(title: title, exercises: exercises)
     }

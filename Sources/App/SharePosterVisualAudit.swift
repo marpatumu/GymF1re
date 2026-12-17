@@ -156,6 +156,7 @@ struct SharePosterVisualAuditView: View {
             ("stress-7ex-summit", .summit, stress7),
             ("stress-8ex-atlas", .atlas, stress8),
             ("stress-5ex-dusk-chest", .dusk, chest5),
+            ("stress-5ex-dusk-back", .dusk, back5),
         ]
 
         var okCount = 0

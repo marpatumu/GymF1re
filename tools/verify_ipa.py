@@ -52,6 +52,7 @@ def verify(ipa_path: Path, require_media_key: bool = False) -> None:
         assert any(name.startswith(prefix + "LaunchScreen.storyboardc/") and name.endswith(".nib") for name in names), "Missing compiled launch screen"
         assert info.get("DTPlatformName") == "iphoneos", f"Unexpected platform: {info.get('DTPlatformName')}"
         assert info.get("NSSupportsLiveActivities") is True, "Missing NSSupportsLiveActivities=true in main Info.plist"
+        assert str(info.get("NSPhotoLibraryAddUsageDescription") or "").strip(), "Missing NSPhotoLibraryAddUsageDescription in main Info.plist"
 
         if require_media_key:
             media_key = str(info.get("GymF1reMediaAccessKey") or "").strip()
@@ -87,13 +88,17 @@ def verify(ipa_path: Path, require_media_key: bool = False) -> None:
         assert ext_exe_name in names, f"Missing extension executable {ext_exe_name}"
         assert_arm64(zf.read(ext_exe_name), "GymF1reWidgets")
 
-        # Verify 8 offline share art PNGs + 13 share WOFF fonts
-        for art in ("titan", "noir", "club", "summit", "atlas", "dusk", "plates", "lettering"):
+        # Verify 10 offline share art PNGs + 17 share WOFF fonts (13 original + 4 CJK supplements)
+        for art in (
+            "titan", "noir", "club", "summit", "atlas", "dusk", "plates",
+            "lettering", "lettering-chest", "lettering-back",
+        ):
             data = zf.read(prefix + f"{art}.png")
             assert data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) > 100_000, art
         for font in (
             "BarlowI", "Bodoni", "BodoniI", "Caveat", "DMi", "Han", "HanB",
-            "InterI", "Mono", "Oswald", "Song", "SongB", "Space",
+            "HanExt", "HanBExt", "InterI", "Mono", "Oswald",
+            "Song", "SongB", "SongExt", "SongBExt", "Space",
         ):
             data = zf.read(prefix + f"{font}.woff")
             assert data.startswith(b"wOFF") and len(data) > 5_000, font

@@ -111,8 +111,7 @@ public struct SharePosterRecord: Equatable, Sendable {
     }
 
     public var weekdayEnglish: String {
-        let c = dateComponents
-        if let d = Day(year: c.year, month: c.month, dayNumber: c.day) {
+        if let d = Day(dateISO) {
             let names = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
             return names[d.weekday]
         }

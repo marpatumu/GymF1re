@@ -12,9 +12,9 @@ on:
         default: true
         type: boolean
       runner:
-        description: "GitHub-hosted macOS runner label (macos-26 = Apple Silicon, macos-26-intel = Intel fallback)"
+        description: "GitHub-hosted macOS runner label (macos-26-intel = 0s queue 14GB 5-way parallel, macos-26 = Apple Silicon)"
         required: false
-        default: "macos-26"
+        default: "macos-26-intel"
         type: string
       test_filter:
         description: "Optional space-separated XCUITest IDs for fast targeted regression (blank = full 3-shard suite)"
@@ -32,7 +32,7 @@ permissions:
 jobs:
   # Stage 1A: Consistency checks + SwiftPM unit tests + Release arm64 IPA (starts immediately at t=0)
   unit-and-release:
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 15
     steps:
       - name: Checkout repository
@@ -169,7 +169,7 @@ jobs:
           retention-days: 1
           if-no-files-found: ignore
 
-  # Stage 1B-prep: Compute UI-test shard matrix in ~3s on ubuntu-latest (3 balanced shards by default, or 1 filtered shard)
+  # Stage 1B-prep: Compute UI-test shard matrix in ~3s on ubuntu-latest (4 balanced 2-test shards = 5-way parallel with unit-and-release)
   plan-ui-shards:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_ui_tests != false }}
     runs-on: ubuntu-latest
@@ -187,11 +187,17 @@ jobs:
 
           shards = [
               {
-                  "shard": "core-flow",
+                  "shard": "core-tabs",
                   "tests": " ".join([
                       "GymF1reUITests/GymF1reUITests/testActiveWorkoutAndAllTabsDarkMode",
-                      "GymF1reUITests/GymF1reUITests/testResumeAfterSavingPartialWorkout",
                       "GymF1reUITests/GymF1reUITests/testTemporaryRestAndUndo",
+                  ]),
+              },
+              {
+                  "shard": "partial-settings",
+                  "tests": " ".join([
+                      "GymF1reUITests/GymF1reUITests/testResumeAfterSavingPartialWorkout",
+                      "GymF1reUITests/GymF1reUITests/testLaunchpadLightModeVideoAndSettings",
                   ]),
               },
               {
@@ -202,11 +208,10 @@ jobs:
                   ]),
               },
               {
-                  "shard": "library-media",
+                  "shard": "library-warmup",
                   "tests": " ".join([
                       "GymF1reUITests/GymF1reUITests/testExerciseLibrarySearchAndSlimOfflinePlayer",
                       "GymF1reUITests/GymF1reUITests/testPreWorkoutWarmupAndAddExerciseMidWorkout",
-                      "GymF1reUITests/GymF1reUITests/testLaunchpadLightModeVideoAndSettings",
                   ]),
               },
           ]
@@ -223,11 +228,11 @@ jobs:
               fh.write(f"matrix={payload}\n")
           PY
 
-  # Stage 1B: 3-shard parallel iOS 26 Simulator UI Tests (single-arch Debug + parallel sim boot)
+  # Stage 1B: 4-shard parallel iOS 26 Simulator UI Tests (single-arch wholemodule build-then-boot to avoid RAM/CPU thrashing)
   ui-tests:
     needs: plan-ui-shards
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_ui_tests != false }}
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -300,32 +305,33 @@ jobs:
               fh.write(f"SIM_NAME={name}\n")
           PY
 
-      - name: Boot Simulator (Parallel), Build Single-Arch & Run UI Shard (${{ matrix.shard }})
+      - name: Build Single-Arch Whole-Module, Boot Simulator & Run UI Shard (${{ matrix.shard }})
         env:
           SHARD_NAME: ${{ matrix.shard }}
           SHARD_TESTS: ${{ matrix.tests }}
         run: |
           set -o pipefail
           T0=$(date +%s)
+          HOST_ARCH="$(uname -m)"
+          SIM_DEST="platform=iOS Simulator,id=${SIM_UDID},arch=${HOST_ARCH}"
 
-          # Kick off Simulator boot in background while single-arch Debug test bundle compiles
-          xcrun simctl boot "$SIM_UDID" >/dev/null 2>&1 &
-          BOOT_PID=$!
-
+          # Build FIRST before booting Simulator so swiftc gets 100% of CPU & RAM (no swap thrashing)
           xcodebuild build-for-testing \
             -project GymF1re.xcodeproj \
             -scheme GymF1re \
             -configuration Debug \
-            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -destination "${SIM_DEST}" \
             -derivedDataPath build/SimDerivedData \
             ONLY_ACTIVE_ARCH=YES \
+            SWIFT_COMPILATION_MODE=wholemodule \
+            SWIFT_OPTIMIZATION_LEVEL=-Onone \
             DEBUG_INFORMATION_FORMAT=dwarf \
             COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee "shard-out/ui-build-${SHARD_NAME}.log"
           T1=$(date +%s)
 
-          wait "$BOOT_PID" || true
+          xcrun simctl boot "$SIM_UDID" || true
           xcrun simctl bootstatus "$SIM_UDID" -b
           T2=$(date +%s)
 
@@ -339,7 +345,7 @@ jobs:
             -project GymF1re.xcodeproj \
             -scheme GymF1re \
             -configuration Debug \
-            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -destination "${SIM_DEST}" \
             -derivedDataPath build/SimDerivedData \
             -parallel-testing-enabled NO \
             -resultBundlePath "logs/GymF1re-${SHARD_NAME}.xcresult" \
@@ -347,7 +353,7 @@ jobs:
             2>&1 | tee "shard-out/ui-tests-${SHARD_NAME}.log"
           T3=$(date +%s)
 
-          echo "TIMING [${SHARD_NAME}]: build=$((T1-T0))s | extra_boot_wait=$((T2-T1))s | ui_tests=$((T3-T2))s | total=$((T3-T0))s"
+          echo "TIMING [${SHARD_NAME}]: build=$((T1-T0))s | boot=$((T2-T1))s | ui_tests=$((T3-T2))s | total=$((T3-T0))s"
 
       - name: Export iOS 26 Simulator Screenshots & Share Audit (${{ matrix.shard }})
         if: always()

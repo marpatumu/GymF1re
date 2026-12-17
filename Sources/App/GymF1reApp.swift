@@ -25,7 +25,11 @@ struct GymF1reApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabView(store: store)
+            if ProcessInfo.processInfo.arguments.contains("--share-visual-audit") {
+                SharePosterVisualAuditView()
+            } else {
+                RootTabView(store: store)
+            }
         }
     }
 }

@@ -729,6 +729,7 @@ final class AppStore {
     private func applyUITestSeedIfNeeded() {
         let args = ProcessInfo.processInfo.arguments
         guard args.contains("--ui-testing") else { return }
+        UserDefaults.standard.removeObject(forKey: "share.duskHideDetails")
         let fixedToday = Day("2026-12-07")!
         self.today = fixedToday
         if args.contains("--light-mode") {

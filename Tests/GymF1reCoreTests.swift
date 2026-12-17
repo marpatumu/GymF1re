@@ -804,6 +804,107 @@ final class GymF1reCoreTests: XCTestCase {
         XCTAssertNil(allDone)
     }
 
+    func testSharePosterRecordBindingAndChineseFormatting() {
+        let day = Day("2026-12-17")!
+        let shoulderTemplate = ScientificProgram.templates(forPhase: 2)[5] // P3 shoulder-b (4 exercises)
+        let workout = makeWorkout(day: day, template: shoulderTemplate, weightHalfKg: 40)
+        let record = SharePosterRecord(workout: workout)
+
+        XCTAssertEqual(record.title, "练肩日")
+        XCTAssertEqual(record.english, "Shoulder Day")
+        XCTAssertEqual(record.noirMasthead, "SHOULDERS")
+        XCTAssertEqual(record.dateDot, "2026.12.17")
+        XCTAssertEqual(record.weekdayEnglish, "THU")
+        XCTAssertEqual(record.chineseDate, "二〇二六年十二月十七日")
+        XCTAssertEqual(record.totalExercises, 4)
+        XCTAssertEqual(record.totalSets, workout.totalCompletedSets)
+        XCTAssertEqual(record.atlasFocus, .shoulder)
+        XCTAssertEqual(record.suggestedFilename(style: .titan), "2026-12-17_练肩日_液钛.png")
+        XCTAssertEqual(SharePosterRecord.cnCount(4), "四")
+        XCTAssertEqual(SharePosterRecord.cnCount(16), "十六")
+        XCTAssertEqual(SharePosterRecord.cnCount(20), "二十")
+        XCTAssertEqual(SharePosterRecord.cnCount(105), "一百零五")
+
+        // 5-exercise Chest day binds dynamically with no 4-exercise limit
+        let chestTemplate = ScientificProgram.templates(forPhase: 2)[0] // P3 chest-a (5 exercises)
+        let chestRecord = SharePosterRecord(workout: makeWorkout(day: day, template: chestTemplate, weightHalfKg: 100))
+        XCTAssertEqual(chestRecord.title, "练胸日")
+        XCTAssertEqual(chestRecord.english, "Chest Day")
+        XCTAssertEqual(chestRecord.noirMasthead, "CHEST DAY")
+        XCTAssertEqual(chestRecord.totalExercises, 5)
+        XCTAssertEqual(chestRecord.visibleExercises(maxRows: 8).count, 5)
+
+        // >8 exercises collapses overflow cleanly while preserving exact totals
+        let ten = (1...10).map { SharePosterExercise(name: "动作\($0)", sets: 3, muscle: .back) }
+        let big = SharePosterRecord(title: "练背日", dateISO: "2026-12-17", exercises: ten)
+        let vis = big.visibleExercises(maxRows: 8)
+        XCTAssertEqual(big.totalExercises, 10)
+        XCTAssertEqual(big.totalSets, 30)
+        XCTAssertEqual(vis.count, 8)
+        XCTAssertEqual(vis.last?.name, "另 3 个动作")
+        XCTAssertEqual(vis.last?.sets, 9)
+        XCTAssertEqual(vis.last?.isSummary, true)
+    }
+
+    func testShareAtlasFocusAutoSwitchesByTitleAndMuscles() {
+        XCTAssertEqual(SharePosterRecord.resolveAtlasFocus(title: "练肩日", exercises: []), .shoulder)
+        XCTAssertEqual(SharePosterRecord.resolveAtlasFocus(title: "练胸日", exercises: []), .chest)
+        XCTAssertEqual(SharePosterRecord.resolveAtlasFocus(title: "练背日", exercises: []), .back)
+        XCTAssertEqual(SharePosterRecord.resolveAtlasFocus(title: "练腿日", exercises: []), .legs)
+        XCTAssertEqual(SharePosterRecord.resolveAtlasFocus(title: "练臂日", exercises: []), .arms)
+        XCTAssertEqual(SharePosterRecord.resolveAtlasFocus(title: "胸背超级组", exercises: []), .other)
+
+        // Generic title falls back to actual trained primary muscle (ignoring abs & warmup)
+        let backPlusAbs = [
+            SharePosterExercise(name: "宽距正握引体向上", sets: 4, muscle: .back),
+            SharePosterExercise(name: "仰卧举腿", sets: 3, muscle: .abs),
+        ]
+        XCTAssertEqual(SharePosterRecord.resolveAtlasFocus(title: "训练日", exercises: backPlusAbs), .back)
+
+        let multi = [
+            SharePosterExercise(name: "杠铃平板卧推", sets: 4, muscle: .chest),
+            SharePosterExercise(name: "宽距正握引体向上", sets: 4, muscle: .back),
+        ]
+        XCTAssertEqual(SharePosterRecord.resolveAtlasFocus(title: "训练日", exercises: multi), .other)
+    }
+
+    func testSharePosterLayoutMatchesDesignSpecForFourAndFitsUpToEightWithoutCollision() {
+        // Exact posters.js parity for 1..4 exercises
+        XCTAssertEqual(SharePosterLayout.titanRows(visibleCount: 4), ShareRowMetrics(centerY: 1269, gap: 65, scale: 1.0))
+        XCTAssertEqual(SharePosterLayout.noirRows(visibleCount: 4), ShareRowMetrics(centerY: 1202, gap: 89, scale: 1.0))
+        XCTAssertEqual(SharePosterLayout.clubRows(visibleCount: 4), ShareRowMetrics(centerY: 1203, gap: 83, scale: 1.0))
+        XCTAssertEqual(SharePosterLayout.atlasRows(visibleCount: 4), ShareRowMetrics(centerY: 1162.5, gap: 106.75, scale: 1.0))
+        XCTAssertEqual(SharePosterLayout.summitGrid(visibleCount: 4), ShareGridMetrics(centerY: 1285, dy: 72, scale: 1.0))
+        XCTAssertEqual(SharePosterLayout.duskGrid(visibleCount: 4), ShareGridMetrics(centerY: 1243, dy: 84, scale: 1.0))
+
+        // 5..8 exercises stay strictly within safe bounds on all 6 layouts
+        for n in 5...8 {
+            let t = SharePosterLayout.titanRows(visibleCount: n)
+            XCTAssertGreaterThanOrEqual(t.rowY(index: 0, count: n) - t.gap / 2.0, 1135)
+            XCTAssertLessThanOrEqual(t.rowY(index: n - 1, count: n) + t.gap / 2.0, 1410)
+
+            let nr = SharePosterLayout.noirRows(visibleCount: n)
+            XCTAssertEqual(nr.rowY(index: 0, count: n) - nr.gap / 2.0, 1024, accuracy: 0.5)
+            XCTAssertEqual(nr.rowY(index: n - 1, count: n) + nr.gap / 2.0, 1380, accuracy: 0.5)
+
+            let cl = SharePosterLayout.clubRows(visibleCount: n)
+            XCTAssertGreaterThanOrEqual(cl.rowY(index: 0, count: n) - cl.gap / 2.0, 1020)
+            XCTAssertLessThanOrEqual(cl.rowY(index: n - 1, count: n) + cl.gap / 2.0, 1384)
+
+            let at = SharePosterLayout.atlasRows(visibleCount: n)
+            XCTAssertEqual(at.rowY(index: 0, count: n) - at.gap / 2.0, 949, accuracy: 0.5)
+            XCTAssertEqual(at.rowY(index: n - 1, count: n) + at.gap / 2.0, 1376, accuracy: 0.5)
+
+            let sm = SharePosterLayout.summitGrid(visibleCount: n)
+            XCTAssertGreaterThanOrEqual(sm.cellPosition(index: 0, count: n).y - 16, 1195)
+            XCTAssertLessThanOrEqual(sm.cellPosition(index: n - 1, count: n).y + 16, 1365)
+
+            let dk = SharePosterLayout.duskGrid(visibleCount: n)
+            XCTAssertGreaterThanOrEqual(dk.cellPosition(index: 0, count: n).y - 16, 1130)
+            XCTAssertLessThanOrEqual(dk.cellPosition(index: n - 1, count: n).y + 16, 1340)
+        }
+    }
+
     private func makeWorkout(day: Day, template: WorkoutTemplate, weightHalfKg: Int) -> CompletedWorkout {
         let logs: [ExerciseLog] = template.exercises.map { planned in
             let def = ScientificProgram.exercise(planned.exerciseID)!

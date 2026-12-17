@@ -111,9 +111,9 @@ final class GymF1reUITests: XCTestCase {
         reopen.tap()
         let image = app.descendants(matching: .any)["share-workout-sheet"].firstMatch
         XCTAssertTrue(image.waitForExistence(timeout: 6))
-        XCTAssertTrue(image.label.contains("训练小票"), "Reopening the same workout should preserve its selection")
+        XCTAssertTrue(image.label.contains("晚风"), "Reopening the same workout should preserve its selection")
         app.buttons["share-style-summit"].firstMatch.tap()
-        XCTAssertTrue(image.label.contains("雪线"))
+        XCTAssertTrue(image.label.contains("远山"))
         let share = app.descendants(matching: .any)["share-workout-image"].firstMatch
         XCTAssertTrue(share.waitForExistence(timeout: 5))
         share.tap()
@@ -126,6 +126,15 @@ final class GymF1reUITests: XCTestCase {
             print(app.debugDescription)
             XCTFail("The system share menu did not appear for the selected card")
         }
+    }
+
+    func testSharePosterPixelAudit() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--share-visual-audit"]
+        app.launch()
+        let done = app.staticTexts["share-visual-audit-done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 60), "Share visual audit should complete within 60s")
+        XCTAssertEqual(done.label, "17/17 OK")
     }
 
     func testExerciseLibrarySearchAndSlimOfflinePlayer() {
@@ -277,22 +286,32 @@ final class GymF1reUITests: XCTestCase {
         let prefix = full ? "Full" : "Partial"
         let progress = full ? "已练 5 个动作，18 组" : "已练 1 个动作，2 组"
         let styles = [
-            ("iron", "黑铁"), ("rush", "疾速"), ("summit", "雪线"),
-            ("tide", "深潮"), ("poster", "火焰海报"), ("receipt", "训练小票")
+            ("titan", "液钛"), ("noir", "暗房"), ("club", "火苗社"),
+            ("summit", "远山"), ("atlas", "肌理"), ("dusk", "晚风")
         ]
         for (id, name) in styles {
             let button = app.buttons["share-style-\(id)"].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 6))
             XCTAssertTrue(button.isHittable, "\(name) should be visible without scrolling")
-            if id != "iron" { button.tap() }
+            if id != "titan" { button.tap() }
 
             let expected = NSPredicate(format: "identifier == %@ AND label CONTAINS %@ AND label CONTAINS %@",
                                        "share-workout-sheet", name, progress)
             let image = app.descendants(matching: .any).matching(expected).firstMatch
             XCTAssertTrue(image.waitForExistence(timeout: 6), "Expected \(name) · \(progress)")
             save(XCTAttachment(screenshot: image.screenshot()), as: "\(prefix)-\(id)")
-            if full && id == "iron" { capture("16-Share-Selector") }
-            if full && id == "poster" { capture("13-Share-Poster") }
+            if full && id == "titan" { capture("16-Share-Selector") }
+            if full && id == "atlas" { capture("13-Share-Atlas") }
+            if full && id == "dusk" {
+                let toggle = app.buttons["share-dusk-hide-details"].firstMatch
+                XCTAssertTrue(toggle.waitForExistence(timeout: 4), "Dusk style should show hide-details toggle")
+                toggle.tap()
+                let summaryPred = NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                                              "share-workout-sheet", "仅摘要")
+                XCTAssertTrue(app.descendants(matching: .any).matching(summaryPred).firstMatch.waitForExistence(timeout: 4))
+                capture("14-Share-Dusk-Summary")
+                toggle.tap()
+            }
         }
     }
 

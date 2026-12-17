@@ -163,6 +163,13 @@ jobs:
           print("Named screenshots:", sorted(p.name for p in dst.glob("*")))
           PY
 
+          APP_DATA=$(xcrun simctl get_app_container "$SIM_UDID" com.gymf1re.app data || true)
+          if [ -n "$APP_DATA" ] && [ -d "$APP_DATA/Documents/ShareAudit" ]; then
+            mkdir -p logs/share-audit
+            cp -R "$APP_DATA/Documents/ShareAudit/." logs/share-audit/
+            echo "Exported ShareAudit PNGs: $(ls logs/share-audit | wc -l)"
+          fi
+
       - name: Build Unsigned Release IPA (iOS 26 SDK)
         env:
           GYMF1RE_MEDIA_ACCESS_KEY: ${{ secrets.GYMF1RE_MEDIA_ACCESS_KEY }}
@@ -244,8 +251,8 @@ jobs:
             rm -f "artifacts/${IPA_NAME}"
           fi
 
-          mkdir -p logs/named-screenshots
-          (cd logs && zip -qry "../artifacts/GymF1re-build-logs.zip" *.log named-screenshots)
+          mkdir -p logs/named-screenshots logs/share-audit
+          (cd logs && zip -qry "../artifacts/GymF1re-build-logs.zip" *.log named-screenshots share-audit)
           echo "RELEASE_TAG=v${APP_VERSION}-b${GITHUB_RUN_NUMBER}-${SHORT_SHA}" >> "$GITHUB_ENV"
           echo "IPA_NAME=${IPA_NAME}" >> "$GITHUB_ENV"
 

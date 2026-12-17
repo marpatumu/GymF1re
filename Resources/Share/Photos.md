@@ -1,10 +1,14 @@
-# GymF1re 打卡图背景
+# GymF1re 练后分享图素材
 
-这四张照片均来自 Unsplash，使用 [Unsplash License](https://unsplash.com/license)。每张随应用离线打包，尺寸为 1080 × 1440。日期、动作和组数由应用在本地合成。
+新版六款 3:4 练后分享卡（导出 `1440 × 1920` 高清 PNG）直接复用设计包中的原始图像与字体素材，随应用离线打包并在本地由原生 CoreGraphics + CoreText 动态合成。
 
-| 样式 | 文件 | 作者和原作 |
+| 样式 | 标识 | 原始底图素材 |
 | --- | --- | --- |
-| 黑铁 | ShareIron.jpg | [Victor Freitas](https://unsplash.com/photos/man-holding-black-barbell-hOuJYX2K5DA) |
-| 疾速 | ShareRush.jpg | [Emanuel Haas](https://unsplash.com/photos/orange-light-trails-long-exposure-jyu81QVGmYA) |
-| 雪线 | ShareSummit.jpg | [Marek Piwnicki](https://unsplash.com/photos/a-black-and-white-photo-of-a-snow-covered-mountain-EvPIOKp3f98) |
-| 深潮 | ShareTide.jpg | [Jonathan Borba](https://unsplash.com/photos/dark-ocean-waves-with-white-foam-crests-xPnEd9LguKg) |
+| 液钛 | `titan` | `Art/titan.png` |
+| 暗房 | `noir` | `Art/noir.png` |
+| 火苗社 | `club` | `Art/club.png` |
+| 远山 | `summit` | `Art/summit.png` |
+| 肌理 | `atlas` | `Art/atlas.png` + `Art/plates.png`（按部位自动切换） |
+| 晚风 | `dusk` | `Art/dusk.png` + `Art/lettering.png`（练肩日专属手写字） |
+
+字体素材（`Fonts/*.woff`）随应用离线打包，运行时解码加载并由系统字体（PingFang SC / Songti SC）自动补充子集外汉字；字体许可详见 [FontLicenses.txt](FontLicenses.txt)。

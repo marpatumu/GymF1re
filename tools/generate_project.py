@@ -8,7 +8,7 @@ project_dir = root / "GymF1re.xcodeproj"
 objects = {}
 file_ref_cache: dict[str, str] = {}
 
-APP_VERSION = "1.6.3"
+APP_VERSION = "1.6.4"
 APP_NAME = "训记FIRE"
 
 
@@ -62,6 +62,8 @@ def ensure_file_ref(path: str) -> str:
         ".json": "text.json",
         ".mp4": "video.mpeg-4",
         ".jpg": "image.jpeg",
+        ".png": "image.png",
+        ".woff": "file",
         ".plist": "text.plist.xml",
     }
     kind = kind_map[Path(path).suffix]
@@ -165,6 +167,7 @@ def target(
             INFOPLIST_KEY_UIApplicationSceneManifest_Generation="YES",
             INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents="YES",
             INFOPLIST_KEY_UISupportedInterfaceOrientations="UIInterfaceOrientationPortrait",
+            COMPRESS_PNG_FILES="NO",
         )
 
     phases = [
@@ -205,7 +208,8 @@ resources = (
     + ["Sources/Core/Resources/ExerciseCatalog.json"]
     + ["Resources/Media/MediaManifest.json"]
     + relative_glob("Resources/Media/Posters/*.jpg")
-    + relative_glob("Resources/Share/*.jpg")
+    + relative_glob("Resources/Share/Art/*.png")
+    + relative_glob("Resources/Share/Fonts/*.woff")
 )
 
 # 1. Widget Extension target (Live Activity / Dynamic Island)

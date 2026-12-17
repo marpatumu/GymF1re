@@ -87,10 +87,16 @@ def verify(ipa_path: Path, require_media_key: bool = False) -> None:
         assert ext_exe_name in names, f"Missing extension executable {ext_exe_name}"
         assert_arm64(zf.read(ext_exe_name), "GymF1reWidgets")
 
-        # Verify 4 offline share backgrounds
-        for style in ("Iron", "Rush", "Summit", "Tide"):
-            data = zf.read(prefix + f"Share{style}.jpg")
-            assert data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9") and len(data) > 10000, style
+        # Verify 8 offline share art PNGs + 13 share WOFF fonts
+        for art in ("titan", "noir", "club", "summit", "atlas", "dusk", "plates", "lettering"):
+            data = zf.read(prefix + f"{art}.png")
+            assert data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) > 100_000, art
+        for font in (
+            "BarlowI", "Bodoni", "BodoniI", "Caveat", "DMi", "Han", "HanB",
+            "InterI", "Mono", "Oswald", "Song", "SongB", "Space",
+        ):
+            data = zf.read(prefix + f"{font}.woff")
+            assert data.startswith(b"wOFF") and len(data) > 5_000, font
 
         # Verify ZERO MP4s are bundled in the slim IPA
         mp4s = [n for n in names if n.lower().endswith(".mp4")]
@@ -101,8 +107,8 @@ def verify(ipa_path: Path, require_media_key: bool = False) -> None:
         entries = verify_manifest(bundle / "MediaManifest.json", exercise_ids)
         poster_count, poster_bytes = verify_bundled_posters(entries, bundle)
 
-        # Ensure slim IPA is actually slim (< 15 MB)
-        assert ipa_size < 15 * 1024 * 1024, f"Slim IPA unexpectedly large: {ipa_size} bytes"
+        # Ensure slim IPA stays lean (< 35 MB even with all 8 verbatim 1440x1920 share PNGs + 78 offline posters)
+        assert ipa_size < 35 * 1024 * 1024, f"Slim IPA unexpectedly large: {ipa_size} bytes"
 
         print(f"Verified slim GymF1re IPA: {info['CFBundleDisplayName']} {info['CFBundleShortVersionString']} ({info['CFBundleIdentifier']}), arm64 iPhoneOS.")
         print(f"Verified IPA size: {ipa_size} bytes ({ipa_size / (1024 * 1024):.2f} MiB), 0 bundled MP4s.")

@@ -333,6 +333,7 @@ private struct RestNextWorkoutCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
         .accessibilityLabel(accessibilityTitle)
         .accessibilityHint("点击查看下次训练的动作明细")
         .accessibilityIdentifier("rest-next-workout")

@@ -6,6 +6,7 @@ struct TrainTabView: View {
         case swapExercise(Int)
         case addExercise
         case exerciseDetail(ExerciseDefinition)
+        case upcomingPreview(DayPlan)
         case share(CompletedWorkout)
 
         var id: String {
@@ -14,6 +15,7 @@ struct TrainTabView: View {
             case .swapExercise(let idx): "swap-\(idx)"
             case .addExercise: "add-exercise"
             case .exerciseDetail(let def): "detail-\(def.id)"
+            case .upcomingPreview(let plan): "upcoming-\(plan.day.id)"
             case .share(let workout): "share-\(workout.id)"
             }
         }
@@ -31,39 +33,53 @@ struct TrainTabView: View {
     var body: some View {
         let plan = store.todayPlan
         let todayWarmups = store.warmupsForToday()
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if let active = store.database.activeWorkout {
-                    activeWorkoutHeader(active)
-                    if !todayWarmups.isEmpty {
-                        preWorkoutWarmupCard(warmups: todayWarmups)
-                    }
-                    activeExercisesList(active)
-                    activeFooterActions(active)
-                } else if store.database.isTemporaryRest(plan.day) {
-                    temporaryRestCard(plan.day)
-                        .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 6)))
-                } else {
-                    launchpadHero(plan)
-                    if let done = plan.completedWorkout {
-                        completedTodaySummary(done)
-                    } else if let template = plan.template {
-                        if !todayWarmups.isEmpty {
-                            preWorkoutWarmupCard(warmups: todayWarmups)
-                        }
-                        templatePreviewList(template)
-                    } else if plan.isRestDay {
-                        restDaySanctuary
-                    }
+        let isTempRest = store.database.isTemporaryRest(plan.day)
+        let showsRestPoster = store.database.activeWorkout == nil
+            && (isTempRest || (plan.completedWorkout == nil && plan.template == nil && plan.isRestDay))
+
+        Group {
+            if showsRestPoster {
+                RestDayEmberView(
+                    day: plan.day,
+                    isTemporaryRest: isTempRest,
+                    store: store
+                ) { nextPlan in
+                    activeModal = .upcomingPreview(nextPlan)
                 }
+                .transition(reduceMotion ? .identity : .opacity)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        if let active = store.database.activeWorkout {
+                            activeWorkoutHeader(active)
+                            if !todayWarmups.isEmpty {
+                                preWorkoutWarmupCard(warmups: todayWarmups)
+                            }
+                            activeExercisesList(active)
+                            activeFooterActions(active)
+                        } else {
+                            launchpadHero(plan)
+                            if let done = plan.completedWorkout {
+                                completedTodaySummary(done)
+                            } else if let template = plan.template {
+                                if !todayWarmups.isEmpty {
+                                    preWorkoutWarmupCard(warmups: todayWarmups)
+                                }
+                                templatePreviewList(template)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 8)
+                    .padding(.bottom, 36)
+                }
+                .background { AtmosphericBackdrop() }
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 8)
-            .padding(.bottom, 36)
         }
-        .background { AtmosphericBackdrop() }
         .navigationTitle(AppBrand.name)
         .navigationBarTitleDisplayMode(.large)
+        .toolbarColorScheme(showsRestPoster ? .dark : nil, for: .navigationBar)
+        .toolbarColorScheme(showsRestPoster ? .dark : nil, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink {
@@ -103,6 +119,13 @@ struct TrainTabView: View {
                 .presentationDragIndicator(.visible)
             case .exerciseDetail(let def):
                 ExerciseDetailSheet(exercise: def, store: store)
+            case .upcomingPreview(let nextPlan):
+                UpcomingWorkoutPreviewSheet(
+                    plan: nextPlan,
+                    today: store.today,
+                    isTemporaryRest: store.database.isTemporaryRest(store.today),
+                    store: store
+                )
             }
         }
         .onAppear {
@@ -120,49 +143,6 @@ struct TrainTabView: View {
     }
 
     // MARK: - Launchpad (Pre-Workout)
-
-    private func temporaryRestCard(_ day: Day) -> some View {
-        let rolling = store.database.preferences.scheduleMode == .rollingThreeOnOneOff
-        let next = store.scheduleEngine.upcomingSchedule(from: day.adding(1), days: 7)
-            .first { $0.state == .upcoming && $0.template != nil }
-        return VStack(alignment: .leading, spacing: 18) {
-            HStack {
-                Text("\(day.short) · \(day.weekdayTitle)")
-                    .font(.caption.monospaced().bold())
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Image(systemName: "moon.stars.fill")
-                    .font(.title2)
-                    .foregroundStyle(EmberTheme.accentInk(scheme))
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                Text("今天休息").font(.title.bold())
-                Text(rolling ? "训练顺延一天，连练记录保留。" : "之后按原计划训练，连练记录保留。")
-                    .font(.subheadline).foregroundStyle(.secondary)
-            }
-            if let next {
-                let when = next.day == day.adding(1) ? "明天" : "\(next.day.short) \(next.day.weekdayTitle)"
-                HStack {
-                    Text("下次训练").foregroundStyle(.secondary)
-                    Spacer()
-                    Text("\(when) · \(next.displayTitle)").bold()
-                        .accessibilityIdentifier("rest-next-workout")
-                }
-                .font(.subheadline)
-            }
-            Button {
-                withAnimation(reduceMotion ? nil : .smooth(duration: 0.28)) {
-                    store.setTemporaryRest(false, on: day)
-                }
-            } label: {
-                Label("撤销休息，恢复今日计划", systemImage: "arrow.uturn.backward")
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .gymGlassButton(prominent: false)
-            .accessibilityIdentifier("undo-temporary-rest")
-        }
-        .surfaceCard(padding: 20, radius: 28)
-    }
 
     private func launchpadHero(_ plan: DayPlan) -> some View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
@@ -531,51 +511,6 @@ struct TrainTabView: View {
                 }
             }
         }
-    }
-
-    private var restDaySanctuary: some View {
-        let tomorrow = store.today.adding(1)
-        let nextPlan = store.scheduleEngine.dayPlan(on: tomorrow)
-
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
-                Image(systemName: "moon.stars.fill")
-                    .font(.title2)
-                    .foregroundStyle(EmberTheme.accentInk(scheme))
-                    .frame(width: 46, height: 46)
-                    .background(EmberTheme.ember.opacity(0.15), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("今日休息")
-                        .font(.headline.weight(.bold))
-                    Text("今天暂停训练提醒和补剂打卡。")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            if let nextTemplate = nextPlan.template {
-                Divider()
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("明日预告 · \(tomorrow.weekdayTitle)")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(EmberTheme.accentInk(scheme))
-                        Text(nextTemplate.title)
-                            .font(.subheadline.weight(.bold))
-                        Text("\(nextTemplate.exercises.count) 个动作 · \(nextTemplate.totalSets) 组")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button("提前开练") {
-                        store.startWorkout(template: nextTemplate)
-                    }
-                    .font(.caption.weight(.bold))
-                    .gymGlassButton(prominent: false)
-                }
-            }
-        }
-        .surfaceCard()
     }
 
     private func completedTodaySummary(_ workout: CompletedWorkout) -> some View {

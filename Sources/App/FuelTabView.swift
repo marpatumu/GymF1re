@@ -9,7 +9,7 @@ struct FuelTabView: View {
 
     var body: some View {
         let enabledItems = store.database.supplements.filter(\.isEnabled).sorted { $0.sortOrder < $1.sortOrder }
-        let isRest = store.scheduleEngine.isRestDay(selectedDay) && !store.database.isTemporaryRest(selectedDay)
+        let isRest = store.scheduleEngine.isRestDay(selectedDay)
         let takenCount = enabledItems.filter { store.isSupplementTaken(itemID: $0.id, on: selectedDay) }.count
         let hasAnyLogsOnDay = takenCount > 0
 
@@ -92,7 +92,7 @@ struct FuelTabView: View {
             HStack(spacing: 4) {
                 ForEach(days) { d in
                     let isSelected = d == selectedDay
-                    let isRest = store.scheduleEngine.isRestDay(d) && !store.database.isTemporaryRest(d)
+                    let isRest = store.scheduleEngine.isRestDay(d)
                     let hasDot = store.database.supplementLogs.contains { $0.day == d }
                     let isFuture = d > store.today
                     Button {
@@ -158,7 +158,9 @@ struct FuelTabView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("休息日 · 无需服用补剂")
                         .font(.headline.weight(.bold))
-                    Text("已自动同步三练一休排期，休息日不计入执行率分母。")
+                    Text(store.database.isTemporaryRest(selectedDay)
+                         ? "今日已标记临时休息，补剂同步停喝，不计入执行率分母。"
+                         : "已自动同步三练一休排期，休息日不计入执行率分母。")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

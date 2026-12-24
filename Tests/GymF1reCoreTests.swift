@@ -254,6 +254,16 @@ final class GymF1reCoreTests: XCTestCase {
         XCTAssertEqual(snap.trainingDaySupplementPercent, 100)
         XCTAssertFalse(snap.personalRecords.isEmpty)
 
+        // Temporary rest on day5 also counts as rest day and keeps supplement adherence 100%
+        db.temporaryRestDays = [day5]
+        let tempEngine = ScheduleEngine(database: db, today: day5)
+        XCTAssertTrue(tempEngine.isRestDay(day5))
+        XCTAssertFalse(tempEngine.isTrainingDay(day5))
+        let tempSnap = AnalyticsEngine.snapshot(database: db, today: day5)
+        XCTAssertEqual(tempSnap.currentStreak, 3)
+        XCTAssertEqual(tempSnap.trainingDaySupplementPercent, 100)
+        db.temporaryRestDays = nil
+
         // New heavier workout triggers PR detection
         let heavier = makeWorkout(day: day5, template: t0, weightHalfKg: 110)
         let prs = AnalyticsEngine.detectNewPRs(in: heavier, priorWorkouts: db.workouts)

@@ -81,9 +81,20 @@ final class GymF1reUITests: XCTestCase {
         rest.tap()
         let undo = app.buttons["undo-temporary-rest"].firstMatch
         XCTAssertTrue(wait(undo, timeout: 5))
-        XCTAssertTrue(app.staticTexts["rest-next-workout"].firstMatch.label.contains("明天 · 练胸日"))
+        let nextCard = app.buttons["rest-next-workout"].firstMatch
+        XCTAssertTrue(wait(nextCard, timeout: 5), "Orange next-workout card should appear on Rest Day screen")
+        XCTAssertTrue(nextCard.label.contains("明天 · 练胸日"), "Unexpected next workout label: \(nextCard.label)")
         XCTAssertFalse(app.buttons["start-workout-button"].exists)
         capture("10-Today-Rest")
+
+        // Tap next-workout card to open UpcomingWorkoutPreviewSheet
+        nextCard.tap()
+        let closePreview = app.buttons["upcoming-preview-close"].firstMatch
+        XCTAssertTrue(wait(closePreview, timeout: 5), "Upcoming workout preview sheet should open when tapping next-workout card")
+        capture("10b-Rest-Next-Preview")
+        closePreview.tap()
+        XCTAssertTrue(closePreview.waitForNonExistence(timeout: 5))
+
         undo.tap()
         XCTAssertTrue(wait(app.buttons["start-workout-button"].firstMatch, timeout: 6))
         XCTAssertTrue(rest.exists)

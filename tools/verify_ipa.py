@@ -88,13 +88,15 @@ def verify(ipa_path: Path, require_media_key: bool = False) -> None:
         assert ext_exe_name in names, f"Missing extension executable {ext_exe_name}"
         assert_arm64(zf.read(ext_exe_name), "GymF1reWidgets")
 
-        # Verify 10 offline share art PNGs + 17 share WOFF fonts (13 original + 4 CJK supplements)
+        # Verify 10 offline share art PNGs + rest-day D-edition poster + 17 share WOFF fonts (13 original + 4 CJK supplements)
         for art in (
             "titan", "noir", "club", "summit", "atlas", "dusk", "plates",
             "lettering", "lettering-chest", "lettering-back",
         ):
             data = zf.read(prefix + f"{art}.png")
             assert data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) > 100_000, art
+        rest_poster = zf.read(prefix + "rest_day_poster.png")
+        assert rest_poster.startswith(b"\x89PNG\r\n\x1a\n") and len(rest_poster) > 1_000_000, "rest_day_poster.png"
         for font in (
             "BarlowI", "Bodoni", "BodoniI", "Caveat", "DMi", "Han", "HanB",
             "HanExt", "HanBExt", "InterI", "Mono", "Oswald",

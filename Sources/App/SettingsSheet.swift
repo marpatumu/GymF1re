@@ -8,6 +8,7 @@ struct SettingsSheet: View {
     @State private var showingImporter = false
     @State private var showingMediaPackImporter = false
     @State private var confirmingClearOffline = false
+    @State private var confirmingResetSwaps = false
     @State private var exportDocument = GymF1reBackupDocument(data: Data())
     @State private var alertTitle = ""
     @State private var alertMessage = ""
@@ -173,6 +174,16 @@ struct SettingsSheet: View {
                         Text(mode.title).tag(mode)
                     }
                 }
+
+                if store.permanentSwapCount > 0 {
+                    LabeledContent("已永久替换动作", value: "\(store.permanentSwapCount) 项")
+                    Button(role: .destructive) {
+                        confirmingResetSwaps = true
+                    } label: {
+                        Label("恢复全部官方默认动作", systemImage: "arrow.uturn.backward.circle")
+                    }
+                    .accessibilityIdentifier("settings-reset-swaps")
+                }
             } header: {
                 Text("外观与排期")
             } footer: {
@@ -290,6 +301,14 @@ struct SettingsSheet: View {
             }
         } message: {
             Text("清空后不会影响训练记录与动作要点，需要时可重新从云端下载或导入离线包。")
+        }
+        .alert("恢复全部官方默认动作？", isPresented: $confirmingResetSwaps) {
+            Button("取消", role: .cancel) {}
+            Button("确认恢复", role: .destructive) {
+                _ = store.resetAllPermanentSwaps()
+            }
+        } message: {
+            Text("将清除 \(store.permanentSwapCount) 项永久替换偏好，恢复官方推荐排期，不影响历史训练记录。")
         }
     }
 

@@ -994,6 +994,138 @@ final class GymF1reCoreTests: XCTestCase {
         }
     }
 
+    func testV18PermanentExerciseOverridesSessionModesAndBackupCompat() throws {
+        // 1. Track slot key strips phase prefix cleanly
+        XCTAssertEqual(WorkoutTemplate.trackSlotKey(from: "p3-chest-b"), "chest-b")
+        XCTAssertEqual(WorkoutTemplate.trackSlotKey(from: "p1-back-a"), "back-a")
+        XCTAssertEqual(WorkoutTemplate.trackSlotKey(from: "legacy-2026-12-01"), "legacy-2026-12-01")
+
+        // 2. Permanent override applies across ALL 4 phases for matching track slot, preserves canonicalExerciseID, and avoids duplicates
+        let key = WorkoutTemplate.overrideKey(trackSlotKey: "chest-b", canonicalExerciseID: "chest-smith-incline-press")
+        let overrides = [key: "chest-dumbbell-incline-press"]
+        for phase in 0..<4 {
+            let base = ScientificProgram.templates(forPhase: phase)[3] // chest-b
+            let resolved = base.applyingOverrides(overrides)
+            XCTAssertEqual(resolved.exercises[0].exerciseID, "chest-dumbbell-incline-press")
+            XCTAssertEqual(resolved.exercises[0].canonicalExerciseID, "chest-smith-incline-press")
+            XCTAssertTrue(resolved.exercises[0].isOverridden)
+            XCTAssertEqual(resolved.exercises[0].sets, base.exercises[0].sets)
+            XCTAssertEqual(resolved.exercises[0].reps, base.exercises[0].reps)
+            // Other tracks (e.g. chest-a) are untouched
+            let chestA = ScientificProgram.templates(forPhase: phase)[0].applyingOverrides(overrides)
+            XCTAssertEqual(chestA.exercises[0].exerciseID, "chest-barbell-flat-press")
+            XCTAssertFalse(chestA.exercises[0].isOverridden)
+        }
+
+        // Duplicate collision guard & chained rollback (A->B, B->C, C untouched must eliminate ALL duplicates)
+        let colliding = [key: "chest-dumbbell-flat-press"]
+        let p3ChestB = ScientificProgram.templates(forPhase: 2)[3]
+        let guarded = p3ChestB.applyingOverrides(colliding)
+        XCTAssertEqual(Set(guarded.exercises.map(\.exerciseID)).count, guarded.exercises.count)
+        XCTAssertEqual(guarded.exercises[0].exerciseID, "chest-smith-incline-press")
+
+        let keyB = WorkoutTemplate.overrideKey(trackSlotKey: "chest-b", canonicalExerciseID: "chest-dumbbell-flat-press")
+        let chainedConflict = [
+            key: "chest-dumbbell-flat-press",
+            keyB: "chest-high-cable-fly",
+        ]
+        let chainedResolved = p3ChestB.applyingOverrides(chainedConflict)
+        XCTAssertEqual(Set(chainedResolved.exercises.map(\.exerciseID)).count, chainedResolved.exercises.count)
+        XCTAssertEqual(chainedResolved.exercises[0].exerciseID, "chest-smith-incline-press")
+        XCTAssertEqual(chainedResolved.exercises[1].exerciseID, "chest-dumbbell-flat-press")
+        XCTAssertEqual(chainedResolved.exercises[2].exerciseID, "chest-high-cable-fly")
+
+        // Permanent override validator rejects swaps that collide with standard-mode sibling slots
+        XCTAssertFalse(ScientificProgram.validatePermanentOverride(
+            trackSlotKey: "chest-b",
+            canonicalExerciseID: "chest-smith-incline-press",
+            replacementID: "chest-high-cable-fly",
+            existingOverrides: nil
+        ))
+        XCTAssertTrue(ScientificProgram.validatePermanentOverride(
+            trackSlotKey: "chest-b",
+            canonicalExerciseID: "chest-smith-incline-press",
+            replacementID: "chest-dumbbell-incline-press",
+            existingOverrides: nil
+        ))
+
+        // Prescribed restSeconds lookup preserves official template rest vs catalog default
+        XCTAssertEqual(ScientificProgram.prescribedRestSeconds(templateID: "p1-chest-a", canonicalExerciseID: "chest-barbell-flat-press"), 150)
+
+        // Timed hold swap adapts target unit & default hold seconds cleanly
+        let absKey = WorkoutTemplate.overrideKey(trackSlotKey: "chest-b", canonicalExerciseID: "abs-ab-wheel-rollout")
+        let plankResolved = p3ChestB.applyingOverrides([absKey: "abs-standard-plank"])
+        XCTAssertEqual(plankResolved.exercises.last?.exerciseID, "abs-standard-plank")
+        XCTAssertEqual(plankResolved.exercises.last?.reps, 45)
+        XCTAssertEqual(ScientificProgram.exercise("abs-standard-plank")?.isTimedHold, true)
+        XCTAssertEqual(ScientificProgram.exercise("abs-standard-plank")?.targetUnitLabel, "秒")
+        XCTAssertEqual(ScientificProgram.exercise("warmup-band-pull-apart")?.isTimedHold, false)
+
+        // Deprecated override target falls back to canonical exercise safely
+        let retired = ExerciseDefinition(
+            id: "chest-retired-demo",
+            name: "已下线测试卧推",
+            muscle: .chest,
+            role: "主项",
+            defaultRestSeconds: 90,
+            technique: "稳定",
+            recordingRule: "总重",
+            status: .deprecated
+        )
+        let customCatalog = ExerciseCatalog(exercises: ExerciseCatalog.bundled.exercises + [retired])
+        let retiredResolved = p3ChestB.applyingOverrides([key: "chest-retired-demo"], catalog: customCatalog)
+        XCTAssertEqual(retiredResolved.exercises[0].exerciseID, "chest-smith-incline-press")
+
+        // 3. ScheduleEngine applies permanent overrides in both rolling & fixed-week schedules
+        let start = Day("2026-12-01")!
+        var db = GymF1reDatabase(started: start, exerciseOverrides: overrides)
+        // Complete first 3 workouts (A-track) + rest day -> Day 5 (index 4) serves Chest B
+        for offset in 0..<3 {
+            db.workouts.append(makeWorkout(day: start.adding(offset), template: ScientificProgram.template(at: offset), weightHalfKg: 80))
+        }
+        let dec5 = start.adding(4)
+        let rollingPlan = ScheduleEngine(database: db, today: dec5).dayPlan(on: dec5)
+        XCTAssertEqual(rollingPlan.template?.exercises.first?.exerciseID, "chest-dumbbell-incline-press")
+        XCTAssertEqual(rollingPlan.template?.exercises.first?.canonicalExerciseID, "chest-smith-incline-press")
+
+        db.preferences.scheduleMode = .weeklySixDay
+        let fri = Day("2026-12-04")! // Friday = slot 3 = chest-b
+        let weeklyPlan = ScheduleEngine(database: db, today: fri).dayPlan(on: fri)
+        XCTAssertEqual(weeklyPlan.template?.exercises.first?.exerciseID, "chest-dumbbell-incline-press")
+
+        // 4. WorkoutSessionMode: Standard, Express (~30m), Boost (+1 set on primary)
+        let standard = p3ChestB.applying(mode: .standard)
+        XCTAssertEqual(standard, p3ChestB)
+
+        let express = p3ChestB.applying(mode: .express)
+        XCTAssertEqual(express.exercises.count, 4, "5-exercise chest day should trim 3rd chest isolation in express mode")
+        XCTAssertFalse(express.exercises.contains(where: { $0.exerciseID == "chest-high-cable-fly" }))
+        XCTAssertTrue(express.exercises.contains(where: { $0.exerciseID == "chest-smith-incline-press" }))
+        XCTAssertTrue(express.exercises.contains(where: { $0.exerciseID == "triceps-rope-pushdown" }))
+        XCTAssertEqual(express.exercises.last?.sets, 4, "Express mode preserves 4-set abs")
+        XCTAssertTrue(express.exercises.dropLast().allSatisfy { $0.sets == 3 }, "Non-abs exercises trim cleanly to 3 sets in express mode")
+        XCTAssertLessThan(express.estimatedMinutes, standard.estimatedMinutes)
+
+        let boost = p3ChestB.applying(mode: .boost)
+        XCTAssertEqual(boost.exercises.count, p3ChestB.exercises.count)
+        XCTAssertEqual(boost.exercises[0].sets, p3ChestB.exercises[0].sets + 1)
+        XCTAssertEqual(boost.exercises[1].sets, p3ChestB.exercises[1].sets)
+
+        // 5. Backup backward compatibility & non-destructive merge of exerciseOverrides
+        let emptyBytes = try GymF1reDatabase(started: start).encoded()
+        XCTAssertFalse(String(decoding: emptyBytes, as: UTF8.self).contains("exerciseOverrides"))
+        XCTAssertNil(try GymF1reDatabase.decode(emptyBytes).exerciseOverrides)
+
+        var source = GymF1reDatabase(started: start, exerciseOverrides: [
+            key: "chest-dumbbell-incline-press",
+            "back-a::back-wide-pullup": "back-pronated-wide-lat-pulldown",
+        ])
+        var target = GymF1reDatabase(started: start, exerciseOverrides: [key: "chest-machine-incline-press"])
+        _ = try BackupImporter.merge(bytes: source.encoded(), into: &target)
+        XCTAssertEqual(target.overriddenExerciseID(trackSlotKey: "chest-b", canonicalExerciseID: "chest-smith-incline-press"), "chest-machine-incline-press")
+        XCTAssertEqual(target.overriddenExerciseID(trackSlotKey: "back-a", canonicalExerciseID: "back-wide-pullup"), "back-pronated-wide-lat-pulldown")
+    }
+
     private func makeWorkout(day: Day, template: WorkoutTemplate, weightHalfKg: Int) -> CompletedWorkout {
         let logs: [ExerciseLog] = template.exercises.map { planned in
             let def = ScientificProgram.exercise(planned.exerciseID)!

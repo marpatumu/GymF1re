@@ -57,10 +57,16 @@ public struct DayPlan: Identifiable, Equatable, Sendable {
 public struct ScheduleEngine {
     public let database: GymF1reDatabase
     public let today: Day
+    public let catalog: ExerciseCatalog
 
-    public init(database: GymF1reDatabase, today: Day = Day()) {
+    public init(database: GymF1reDatabase, today: Day = Day(), catalog: ExerciseCatalog = .bundled) {
         self.database = database
         self.today = today
+        self.catalog = catalog
+    }
+
+    private func resolveTemplate(_ template: WorkoutTemplate) -> WorkoutTemplate {
+        template.applyingOverrides(database.exerciseOverrides, catalog: catalog)
     }
 
     public func dayPlan(on day: Day) -> DayPlan {
@@ -110,7 +116,7 @@ public struct ScheduleEngine {
             return DayPlan(day: day, state: .rest, template: nil, completedWorkout: nil, stepInBlock: 0, phaseIndex: phase)
         }
         let slotIdx = day.weekday < 3 ? day.weekday : day.weekday - 1
-        let template = ScientificProgram.templates(forPhase: phase)[slotIdx]
+        let template = resolveTemplate(ScientificProgram.templates(forPhase: phase)[slotIdx])
         let state: DaySlotState = day < today ? .missed : (day == today ? .ready : .upcoming)
         return DayPlan(day: day, state: state, template: template, completedWorkout: nil, stepInBlock: (slotIdx % 3) + 1, phaseIndex: phase)
     }
@@ -133,7 +139,7 @@ public struct ScheduleEngine {
             } else if restPending {
                 if let done = byDay[cursor] {
                     let state: DaySlotState = done.isPartial ? .partial : .completed
-                    let tmpl = ScientificProgram.template(at: nextTemplateIdx)
+                    let tmpl = resolveTemplate(ScientificProgram.template(at: nextTemplateIdx))
                     result[cursor] = DayPlan(day: cursor, state: state, template: tmpl, completedWorkout: done,
                                              stepInBlock: 1, phaseIndex: done.phaseIndex)
                     restPending = false
@@ -147,7 +153,7 @@ public struct ScheduleEngine {
                     completedInBlock = 0
                 }
             } else {
-                let tmpl = ScientificProgram.template(at: nextTemplateIdx)
+                let tmpl = resolveTemplate(ScientificProgram.template(at: nextTemplateIdx))
                 if let done = byDay[cursor] {
                     let state: DaySlotState = done.isPartial ? .partial : .completed
                     let step = completedInBlock + 1
@@ -292,7 +298,7 @@ public enum OverloadAdvisor {
         guard !completed.isEmpty else { return nil }
         let topWeight = prev.maxWeightHalfKg
         guard !def.isBodyweight, topWeight > 0 else {
-            return OverloadSuggestion(suggestedWeightHalfKg: 0, badgeText: isDeload ? "减载轻控 · RIR 3–4" : "徒手慢放控制", isUpgrade: false)
+            return OverloadSuggestion(suggestedWeightHalfKg: 0, badgeText: isDeload ? "减载轻控" : "徒手慢放控制", isUpgrade: false)
         }
         if isDeload {
             let step = max(1, def.weightStepHalfKg)
@@ -301,7 +307,7 @@ public enum OverloadAdvisor {
             let deloadWeight = min(topWeight, snapped)
             return OverloadSuggestion(
                 suggestedWeightHalfKg: deloadWeight,
-                badgeText: "减载建议 \(WeightFormatter.kgString(fromHalfKg: deloadWeight)) · RIR 3–4",
+                badgeText: "减载建议 \(WeightFormatter.kgString(fromHalfKg: deloadWeight))",
                 isUpgrade: false
             )
         }

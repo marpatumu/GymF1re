@@ -154,4 +154,68 @@ public enum ScientificProgram {
         let wrapped = ((index % count) + count) % count
         return mesocycleTemplates[wrapped]
     }
+
+    /// Returns all active exercise IDs occupying other slots in the full standard templates for `trackSlotKey`
+    /// after applying `overrides` (used to prevent permanent swaps from colliding with express-trimmed or sibling slots).
+    public static func permanentSiblingExerciseIDs(
+        trackSlotKey: String,
+        excludingCanonicalID canonicalExerciseID: String,
+        overrides: [String: String]?,
+        catalog: ExerciseCatalog = .bundled
+    ) -> Set<String> {
+        var siblings = Set<String>()
+        for tmpl in mesocycleTemplates where tmpl.trackSlotKey == trackSlotKey {
+            let resolved = tmpl.applyingOverrides(overrides, catalog: catalog)
+            for planned in resolved.exercises where planned.canonicalExerciseID != canonicalExerciseID {
+                siblings.insert(planned.exerciseID)
+            }
+        }
+        return siblings
+    }
+
+    /// Validates that applying a proposed permanent override (or nil restore) actually resolves to the requested
+    /// exercise with zero duplicate collisions across all phases of `trackSlotKey`.
+    public static func validatePermanentOverride(
+        trackSlotKey: String,
+        canonicalExerciseID: String,
+        replacementID: String?,
+        existingOverrides: [String: String]?,
+        catalog: ExerciseCatalog = .bundled
+    ) -> Bool {
+        let key = WorkoutTemplate.overrideKey(trackSlotKey: trackSlotKey, canonicalExerciseID: canonicalExerciseID)
+        var candidateOverrides = existingOverrides ?? [:]
+        let expectedID = replacementID ?? canonicalExerciseID
+
+        if let replacementID, replacementID != canonicalExerciseID {
+            guard let def = catalog.exercise(replacementID), def.status == .active else { return false }
+            candidateOverrides[key] = def.id
+        } else {
+            candidateOverrides.removeValue(forKey: key)
+        }
+
+        let matchingTemplates = mesocycleTemplates.filter { $0.trackSlotKey == trackSlotKey }
+        guard !matchingTemplates.isEmpty else { return false }
+
+        var matchedAnySlot = false
+        for tmpl in matchingTemplates {
+            guard tmpl.exercises.contains(where: { $0.canonicalExerciseID == canonicalExerciseID }) else { continue }
+            matchedAnySlot = true
+            let resolved = tmpl.applyingOverrides(candidateOverrides, catalog: catalog)
+            let uniqueIDs = Set(resolved.exercises.map(\.exerciseID))
+            guard uniqueIDs.count == resolved.exercises.count else { return false }
+            guard resolved.exercises.first(where: { $0.canonicalExerciseID == canonicalExerciseID })?.exerciseID == expectedID else {
+                return false
+            }
+        }
+        return matchedAnySlot
+    }
+
+    /// Looks up the officially prescribed restSeconds for a canonical slot inside a template.
+    public static func prescribedRestSeconds(templateID: String, canonicalExerciseID: String) -> Int? {
+        mesocycleTemplates
+            .first(where: { $0.id == templateID })?
+            .exercises
+            .first(where: { $0.canonicalExerciseID == canonicalExerciseID })?
+            .restSeconds
+    }
 }

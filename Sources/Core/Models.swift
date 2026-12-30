@@ -98,8 +98,23 @@ public enum AppThemeMode: String, Codable, CaseIterable, Identifiable, Sendable 
     public var title: String {
         switch self {
         case .system: "跟随系统"
-        case .dark: "深色曜石"
-        case .light: "浅色珠光"
+        case .dark: "深色余燃"
+        case .light: "浅色暖纸"
+        }
+    }
+}
+
+public enum WorkoutSessionMode: String, Codable, CaseIterable, Identifiable, Sendable {
+    case standard
+    case express
+    case boost
+    public var id: Self { self }
+
+    public var shortTitle: String {
+        switch self {
+        case .standard: "标准"
+        case .express: "极速"
+        case .boost: "拉满"
         }
     }
 }
@@ -352,24 +367,53 @@ public struct ExerciseDefinition: Codable, Identifiable, Equatable, Sendable {
 
     public var isBodyweight: Bool { loadMode == .bodyweight }
     public var isWarmup: Bool { muscle == .warmup }
+    public var isTimedHold: Bool {
+        !isWarmup && (recordingRule.contains("坚持秒数") || recordingRule.contains("保持秒数") || name.contains("平板支撑"))
+    }
+    public var targetUnitLabel: String { isTimedHold ? "秒" : "次" }
     public var equipmentSummary: String { equipment.isEmpty ? "通用器械" : equipment.joined(separator: " · ") }
     public var videoURL: URL? { sourceURL }
 }
 
 public struct PlannedExercise: Codable, Identifiable, Equatable, Sendable {
     public let exerciseID: String
+    public let canonicalExerciseID: String
     public let sets: Int
     public let reps: Int
     public let restSeconds: Int
     public let rirNote: String
     public var id: String { exerciseID }
+    public var isOverridden: Bool { exerciseID != canonicalExerciseID }
 
-    public init(exerciseID: String, sets: Int, reps: Int, restSeconds: Int, rirNote: String) {
+    public init(
+        exerciseID: String,
+        canonicalExerciseID: String? = nil,
+        sets: Int,
+        reps: Int,
+        restSeconds: Int,
+        rirNote: String
+    ) {
         self.exerciseID = exerciseID
+        self.canonicalExerciseID = canonicalExerciseID ?? exerciseID
         self.sets = sets
         self.reps = reps
         self.restSeconds = restSeconds
         self.rirNote = rirNote
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case exerciseID, canonicalExerciseID, sets, reps, restSeconds, rirNote
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let eid = try c.decode(String.self, forKey: .exerciseID)
+        self.exerciseID = eid
+        self.canonicalExerciseID = try c.decodeIfPresent(String.self, forKey: .canonicalExerciseID) ?? eid
+        self.sets = try c.decode(Int.self, forKey: .sets)
+        self.reps = try c.decode(Int.self, forKey: .reps)
+        self.restSeconds = try c.decode(Int.self, forKey: .restSeconds)
+        self.rirNote = try c.decode(String.self, forKey: .rirNote)
     }
 }
 
@@ -386,6 +430,178 @@ public struct WorkoutTemplate: Codable, Identifiable, Equatable, Sendable {
     public var estimatedMinutes: Int {
         let totalSecs = exercises.reduce(0) { $0 + $1.sets * ($1.restSeconds + 45) }
         return max(25, Int((Double(totalSecs) / 60.0).rounded()))
+    }
+
+    /// Canonical phase-independent track slot identifier (e.g. `"p3-chest-b"` -> `"chest-b"`).
+    public static func trackSlotKey(from templateID: String) -> String {
+        let chars = Array(templateID)
+        if chars.count > 3, chars[0] == "p", ("1"..."9").contains(chars[1]), chars[2] == "-" {
+            return String(chars.dropFirst(3))
+        }
+        return templateID
+    }
+
+    public var trackSlotKey: String { Self.trackSlotKey(from: id) }
+
+    public static func overrideKey(trackSlotKey: String, canonicalExerciseID: String) -> String {
+        "\(trackSlotKey)::\(canonicalExerciseID)"
+    }
+
+    public func overrideKey(for canonicalExerciseID: String) -> String {
+        Self.overrideKey(trackSlotKey: trackSlotKey, canonicalExerciseID: canonicalExerciseID)
+    }
+
+    /// Applies user exercise swap overrides safely with fixed-point conflict elimination so
+    /// chained swaps or rollbacks can never produce duplicate or deprecated exercises.
+    public func applyingOverrides(_ overrides: [String: String]?, catalog: ExerciseCatalog = .bundled) -> WorkoutTemplate {
+        guard let overrides, !overrides.isEmpty else { return self }
+
+        var activeOverrides: [Int: ExerciseDefinition] = [:]
+        for (idx, planned) in exercises.enumerated() {
+            let key = overrideKey(for: planned.canonicalExerciseID)
+            if let targetID = overrides[key],
+               targetID != planned.exerciseID,
+               let def = catalog.exercise(targetID),
+               def.status == .active {
+                activeOverrides[idx] = def
+            }
+        }
+
+        guard !activeOverrides.isEmpty else { return self }
+
+        // Fixed-point conflict elimination: drop any override whose target collides with an
+        // un-overridden slot or with an earlier accepted override, repeating until zero duplicates remain.
+        var changed = true
+        while changed {
+            changed = false
+            var unoverriddenIDs = Set<String>()
+            for (idx, planned) in exercises.enumerated() where activeOverrides[idx] == nil {
+                unoverriddenIDs.insert(planned.exerciseID)
+            }
+
+            // First reject overrides that collide with any un-overridden slot
+            for idx in activeOverrides.keys.sorted() {
+                if let def = activeOverrides[idx], unoverriddenIDs.contains(def.id) {
+                    activeOverrides.removeValue(forKey: idx)
+                    changed = true
+                }
+            }
+
+            // Next reject later overrides that collide with an earlier override's target
+            var seenTargets = Set<String>()
+            for idx in activeOverrides.keys.sorted() {
+                if let def = activeOverrides[idx], !seenTargets.insert(def.id).inserted {
+                    activeOverrides.removeValue(forKey: idx)
+                    changed = true
+                }
+            }
+        }
+
+        guard !activeOverrides.isEmpty else { return self }
+
+        let resolved: [PlannedExercise] = exercises.enumerated().map { idx, planned in
+            guard let def = activeOverrides[idx] else { return planned }
+            let previousWasTimed = catalog.exercise(planned.exerciseID)?.isTimedHold ?? false
+            let adaptedReps: Int = {
+                if def.isTimedHold && !previousWasTimed {
+                    return max(planned.reps, 45)
+                }
+                if !def.isTimedHold && previousWasTimed {
+                    return 15
+                }
+                return planned.reps
+            }()
+            return PlannedExercise(
+                exerciseID: def.id,
+                canonicalExerciseID: planned.canonicalExerciseID,
+                sets: planned.sets,
+                reps: adaptedReps,
+                restSeconds: max(45, min(180, def.defaultRestSeconds)),
+                rirNote: planned.rirNote
+            )
+        }
+
+        return WorkoutTemplate(
+            id: id,
+            title: title,
+            subtitle: subtitle,
+            track: track,
+            phaseIndex: phaseIndex,
+            focusMuscles: focusMuscles,
+            exercises: resolved
+        )
+    }
+
+    /// Identifies canonical exercise IDs trimmed in Express (~30m) mode while preserving primary compound, arms, and abs.
+    public func trimmedCanonicalIDs(for mode: WorkoutSessionMode, catalog: ExerciseCatalog = .bundled) -> Set<String> {
+        guard mode == .express, exercises.count >= 5 else { return [] }
+        let primaryMuscle = focusMuscles.first
+        if let primaryMuscle,
+           let trimIdx = exercises.indices.reversed().first(where: { idx in
+               idx >= 2 && catalog.exercise(exercises[idx].exerciseID)?.muscle == primaryMuscle
+           }) {
+            return [exercises[trimIdx].canonicalExerciseID]
+        }
+        if let fallbackIdx = exercises.indices.reversed().first(where: { idx in
+            idx >= 1 && catalog.exercise(exercises[idx].exerciseID)?.muscle != .abs
+        }) {
+            return [exercises[fallbackIdx].canonicalExerciseID]
+        }
+        return []
+    }
+
+    /// Produces the executable template for Standard, 30-Min Express, or +1 Set Boost mode.
+    public func applying(mode: WorkoutSessionMode, catalog: ExerciseCatalog = .bundled) -> WorkoutTemplate {
+        switch mode {
+        case .standard:
+            return self
+        case .express:
+            let trimmed = trimmedCanonicalIDs(for: .express, catalog: catalog)
+            let adapted: [PlannedExercise] = exercises.compactMap { planned in
+                guard !trimmed.contains(planned.canonicalExerciseID) else { return nil }
+                let isAbs = catalog.exercise(planned.exerciseID)?.muscle == .abs
+                let targetSets = isAbs ? planned.sets : min(planned.sets, 3)
+                return PlannedExercise(
+                    exerciseID: planned.exerciseID,
+                    canonicalExerciseID: planned.canonicalExerciseID,
+                    sets: max(3, targetSets),
+                    reps: planned.reps,
+                    restSeconds: planned.restSeconds,
+                    rirNote: planned.rirNote
+                )
+            }
+            return WorkoutTemplate(
+                id: id,
+                title: title,
+                subtitle: subtitle,
+                track: track,
+                phaseIndex: phaseIndex,
+                focusMuscles: focusMuscles,
+                exercises: adapted.isEmpty ? exercises : adapted
+            )
+        case .boost:
+            guard !exercises.isEmpty else { return self }
+            let boosted: [PlannedExercise] = exercises.enumerated().map { idx, planned in
+                guard idx == 0 else { return planned }
+                return PlannedExercise(
+                    exerciseID: planned.exerciseID,
+                    canonicalExerciseID: planned.canonicalExerciseID,
+                    sets: min(6, planned.sets + 1),
+                    reps: planned.reps,
+                    restSeconds: planned.restSeconds,
+                    rirNote: planned.rirNote
+                )
+            }
+            return WorkoutTemplate(
+                id: id,
+                title: title,
+                subtitle: subtitle,
+                track: track,
+                phaseIndex: phaseIndex,
+                focusMuscles: focusMuscles,
+                exercises: boosted
+            )
+        }
     }
 }
 
@@ -444,6 +660,7 @@ public enum WeightFormatter {
 public struct ExerciseLog: Codable, Identifiable, Equatable, Sendable {
     public var id: UUID
     public var exerciseID: String
+    public var canonicalExerciseID: String?
     public var exerciseName: String
     public var muscle: MuscleGroup
     public var targetSets: Int
@@ -451,10 +668,11 @@ public struct ExerciseLog: Codable, Identifiable, Equatable, Sendable {
     public var restSeconds: Int
     public var sets: [SetEntry]
 
-    public init(id: UUID = UUID(), exerciseID: String, exerciseName: String, muscle: MuscleGroup,
+    public init(id: UUID = UUID(), exerciseID: String, canonicalExerciseID: String? = nil, exerciseName: String, muscle: MuscleGroup,
                 targetSets: Int, targetReps: Int, restSeconds: Int, sets: [SetEntry]) {
         self.id = id
         self.exerciseID = exerciseID
+        self.canonicalExerciseID = canonicalExerciseID
         self.exerciseName = exerciseName
         self.muscle = muscle
         self.targetSets = targetSets
@@ -675,12 +893,13 @@ public struct GymF1reDatabase: Codable, Equatable, Sendable {
     public var activeWorkout: ActiveWorkout?
     public var temporaryRestDays: Set<Day>?
     public var exerciseNotes: [String: String]?
+    public var exerciseOverrides: [String: String]?
     public var supplements: [SupplementItem]
     public var supplementLogs: [SupplementLog]
     public var preferences: UserPreferences
 
     public init(started: Day = Day(), workouts: [CompletedWorkout] = [], activeWorkout: ActiveWorkout? = nil,
-                exerciseNotes: [String: String]? = nil,
+                exerciseNotes: [String: String]? = nil, exerciseOverrides: [String: String]? = nil,
                 supplements: [SupplementItem] = SupplementItem.starter, supplementLogs: [SupplementLog] = [],
                 preferences: UserPreferences = UserPreferences()) {
         self.format = Self.formatName
@@ -689,6 +908,7 @@ public struct GymF1reDatabase: Codable, Equatable, Sendable {
         self.workouts = workouts
         self.activeWorkout = activeWorkout
         self.exerciseNotes = exerciseNotes
+        self.exerciseOverrides = exerciseOverrides
         self.supplements = supplements
         self.supplementLogs = supplementLogs
         self.preferences = preferences
@@ -696,6 +916,10 @@ public struct GymF1reDatabase: Codable, Equatable, Sendable {
 
     public func note(for exerciseID: String) -> String {
         exerciseNotes?[exerciseID] ?? ""
+    }
+
+    public func overriddenExerciseID(trackSlotKey: String, canonicalExerciseID: String) -> String? {
+        exerciseOverrides?[WorkoutTemplate.overrideKey(trackSlotKey: trackSlotKey, canonicalExerciseID: canonicalExerciseID)]
     }
 
     public func isTemporaryRest(_ day: Day) -> Bool {

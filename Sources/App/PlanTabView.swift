@@ -18,6 +18,7 @@ struct PlanTabView: View {
     @State private var downloadFilter: LibraryDownloadFilter = .all
     @State private var expandedDay: Day? = nil
     @State private var selectedExerciseDetail: ExerciseDefinition? = nil
+    @State private var pendingSwap: ExerciseSwapContext? = nil
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -46,120 +47,310 @@ struct PlanTabView: View {
         .sheet(item: $selectedExerciseDetail) { exercise in
             ExerciseDetailSheet(exercise: exercise, store: store)
         }
+        .sheet(item: $pendingSwap) { ctx in
+            ExerciseSwapSheet(
+                context: ctx,
+                store: store,
+                onApply: { chosen, scope in
+                    if scope == .permanent {
+                        _ = store.setPermanentExerciseSwap(
+                            trackSlotKey: ctx.trackSlotKey,
+                            canonicalExerciseID: ctx.canonicalExerciseID,
+                            replacementID: chosen.id
+                        )
+                    } else {
+                        store.setTodayOneTimeSwap(
+                            trackSlotKey: ctx.trackSlotKey,
+                            canonicalExerciseID: ctx.canonicalExerciseID,
+                            replacementID: chosen.id
+                        )
+                    }
+                    pendingSwap = nil
+                },
+                onRestoreDefault: ctx.currentExerciseID != ctx.canonicalExerciseID ? { scope in
+                    if scope == .permanent {
+                        _ = store.setPermanentExerciseSwap(
+                            trackSlotKey: ctx.trackSlotKey,
+                            canonicalExerciseID: ctx.canonicalExerciseID,
+                            replacementID: nil
+                        )
+                    } else {
+                        store.setTodayOneTimeSwap(
+                            trackSlotKey: ctx.trackSlotKey,
+                            canonicalExerciseID: ctx.canonicalExerciseID,
+                            replacementID: ctx.canonicalExerciseID
+                        )
+                    }
+                    pendingSwap = nil
+                } : nil
+            )
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
     }
 
     private func upcomingScheduleSection(plans: [DayPlan]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("从今天起 12 天")
-                .font(.title3.weight(.heavy))
-                .accessibilityIdentifier("plan-schedule-heading")
+        VStack(alignment: .leading, spacing: 11) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("未来 12 天")
+                    .font(.title3.weight(.heavy))
+                    .accessibilityIdentifier("plan-schedule-heading")
+                Spacer()
+                Text(store.database.preferences.scheduleMode == .rollingThreeOnOneOff ? "三练一休 · 点击展开" : "固定周排期 · 点击展开")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
 
             ForEach(plans) { item in
                 let isToday = item.day == store.today
-                let isExpanded = expandedDay == item.day
-                let leadColor = item.template?.focusMuscles.first.map { EmberTheme.muscleColor($0, scheme: scheme) } ?? Color.secondary.opacity(0.35)
+                let activeToday = (isToday && store.database.activeWorkout?.day == item.day) ? store.database.activeWorkout : nil
+                let isRest = item.isRestDay && item.completedWorkout == nil && activeToday == nil
+                let isExpanded = expandedDay == item.day && !isRest
+                let displayTemplate: WorkoutTemplate? = {
+                    if activeToday != nil || item.completedWorkout != nil { return nil }
+                    if isToday { return store.effectiveLaunchpadTemplate(for: item) }
+                    return item.template
+                }()
+                let leadColor = (activeToday?.exercises.first?.muscle ?? displayTemplate?.focusMuscles.first).map {
+                    EmberTheme.muscleColor($0, scheme: scheme)
+                } ?? Color.secondary.opacity(0.28)
+                let restCaption = item.displayTitle == "临时休息"
+                    ? "临时休息 · 补剂同休"
+                    : (store.database.preferences.scheduleMode == .rollingThreeOnOneOff ? "三练一休 · 补剂同休" : "固定休息 · 补剂同休")
 
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 0) {
                     Button {
+                        guard !isRest else { return }
                         withAnimation(.easeInOut(duration: 0.2)) {
                             expandedDay = isExpanded ? nil : item.day
                         }
                     } label: {
                         HStack(spacing: 12) {
+                            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                                .fill(isToday ? EmberTheme.ember : (isRest ? EmberTheme.hairline(scheme) : leadColor.opacity(0.85)))
+                                .frame(width: 3, height: 30)
+
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.day.weekdayTitle)
                                     .font(.subheadline.weight(.heavy))
-                                    .foregroundStyle(isToday ? EmberTheme.accentInk(scheme) : Color.primary)
+                                    .foregroundStyle(isToday ? EmberTheme.accentInk(scheme) : (isRest ? Color.secondary : EmberTheme.primaryInk(scheme)))
                                 Text(item.day.short)
                                     .font(.caption2.monospaced())
                                     .foregroundStyle(.secondary)
                             }
-                            .frame(width: 48, alignment: .leading)
+                            .frame(width: 46, alignment: .leading)
 
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: 3) {
                                 HStack(spacing: 6) {
-                                    Text(item.displayTitle)
+                                    Text(activeToday?.displayTitle ?? item.displayTitle)
                                         .font(.subheadline.weight(.bold))
-                                        .foregroundStyle(Color.primary)
+                                        .foregroundStyle(isRest ? Color.secondary : EmberTheme.primaryInk(scheme))
                                     if isToday {
-                                        EmberBadge(text: "今天", foreground: .white, background: EmberTheme.ember)
+                                        EmberBadge(text: activeToday != nil ? "进行中" : "今天", foreground: EmberTheme.emberEspresso, background: EmberTheme.ember)
                                     }
                                 }
-                                HStack(spacing: 6) {
-                                    if let workout = item.completedWorkout {
-                                        Text("\(item.state.title) · 已练 \(workout.totalCompletedSets) 组")
-                                            .font(.caption2.monospacedDigit())
-                                            .foregroundStyle(.secondary)
-                                    } else if let tmpl = item.template {
-                                        Text("\(tmpl.exercises.count) 个动作 · \(tmpl.totalSets) 组")
-                                            .font(.caption2.monospacedDigit())
-                                            .foregroundStyle(.secondary)
-                                    }
+                                if let activeToday {
+                                    Text("\(activeToday.exercises.count) 个动作 · 已练 \(activeToday.completedSetsCount)/\(activeToday.totalTargetSets) 组")
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                } else if let workout = item.completedWorkout {
+                                    Text("\(item.state.title) · 已练 \(workout.totalCompletedSets) 组")
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                } else if let tmpl = displayTemplate {
+                                    Text("\(tmpl.exercises.count) 个动作 · \(tmpl.totalSets) 组")
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                } else if isRest {
+                                    Text(restCaption)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
                                 }
                             }
                             Spacer(minLength: 4)
-                            Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(.secondary)
+                            if !isRest {
+                                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(isExpanded ? EmberTheme.accentInk(scheme) : Color.secondary)
+                            }
                         }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 13)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .disabled(isRest)
+                    .accessibilityIdentifier("plan-day-\(item.day.id)")
 
                     if isExpanded {
-                        Divider()
-                        if let workout = item.completedWorkout {
-                            ForEach(workout.exercises) { exercise in
-                                HStack {
-                                    Text(exercise.exerciseName)
-                                    Spacer()
-                                    Text(exercise.muscle == .warmup ? "热身 \(exercise.completedAnySetsCount) 组" : "已练 \(exercise.completedWorkingSets.count) 组").foregroundStyle(.secondary)
-                                }
-                                .font(.footnote)
-                            }
-                        } else if let tmpl = item.template {
-                            ForEach(tmpl.exercises) { planned in
-                                if let def = store.exercise(planned.exerciseID) {
-                                    Button {
-                                        selectedExerciseDetail = def
-                                    } label: {
-                                        HStack {
-                                            Text(def.name).font(.footnote.weight(.semibold))
-                                            Spacer()
-                                            Text("\(planned.sets) 组 × \(planned.reps) 次")
-                                                .font(.caption.monospacedDigit())
-                                                .foregroundStyle(.secondary)
-                                            Image(systemName: "play.circle").foregroundStyle(EmberTheme.accentInk(scheme))
-                                        }
-                                        .frame(minHeight: 44)
-                                        .contentShape(Rectangle())
+                        Rectangle()
+                            .fill(EmberTheme.hairline(scheme))
+                            .frame(height: 0.75)
+
+                        VStack(spacing: 0) {
+                            if let activeToday {
+                                ForEach(Array(activeToday.exercises.enumerated()), id: \.element.id) { idx, exercise in
+                                    HStack(spacing: 8) {
+                                        Text(exercise.exerciseName)
+                                            .font(.footnote.weight(.semibold))
+                                            .foregroundStyle(EmberTheme.primaryInk(scheme))
+                                            .lineLimit(1)
+                                        Spacer()
+                                        Text(exercise.muscle == .warmup
+                                             ? "热身 \(exercise.completedAnySetsCount)/\(exercise.sets.count) 组"
+                                             : "已练 \(exercise.completedWorkingSets.count)/\(exercise.sets.filter { !$0.isWarmup }.count) 组")
+                                            .font(.caption.monospacedDigit())
+                                            .foregroundStyle(.secondary)
                                     }
-                                    .buttonStyle(.plain)
-                                    .accessibilityHint("查看动作详解与示范视频")
+                                    .padding(.vertical, 11)
+                                    if idx < activeToday.exercises.count - 1 {
+                                        Rectangle()
+                                            .fill(EmberTheme.hairline(scheme).opacity(0.7))
+                                            .frame(height: 0.75)
+                                    }
                                 }
+                            } else if let workout = item.completedWorkout {
+                                ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { idx, exercise in
+                                    HStack {
+                                        Text(exercise.exerciseName)
+                                            .font(.footnote.weight(.semibold))
+                                            .foregroundStyle(EmberTheme.primaryInk(scheme))
+                                        Spacer()
+                                        Text(exercise.muscle == .warmup ? "热身 \(exercise.completedAnySetsCount) 组" : "已练 \(exercise.completedWorkingSets.count) 组")
+                                            .font(.caption.monospacedDigit())
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .padding(.vertical, 11)
+                                    if idx < workout.exercises.count - 1 {
+                                        Rectangle()
+                                            .fill(EmberTheme.hairline(scheme).opacity(0.7))
+                                            .frame(height: 0.75)
+                                    }
+                                }
+                            } else if let tmpl = displayTemplate {
+                                ForEach(Array(tmpl.exercises.enumerated()), id: \.element.canonicalExerciseID) { idx, planned in
+                                    if let def = store.exercise(planned.exerciseID) {
+                                        let isSwapped = planned.isOverridden
+                                        let siblings = Set(tmpl.exercises.enumerated().compactMap { i, p in i == idx ? nil : p.exerciseID })
+                                        let permSiblings = ScientificProgram.permanentSiblingExerciseIDs(
+                                            trackSlotKey: tmpl.trackSlotKey,
+                                            excludingCanonicalID: planned.canonicalExerciseID,
+                                            overrides: store.database.exerciseOverrides,
+                                            catalog: store.exerciseCatalog
+                                        )
+
+                                        HStack(spacing: 2) {
+                                            Button {
+                                                selectedExerciseDetail = def
+                                            } label: {
+                                                HStack(spacing: 6) {
+                                                    Text(def.name)
+                                                        .font(.footnote.weight(.semibold))
+                                                        .foregroundStyle(EmberTheme.primaryInk(scheme))
+                                                        .lineLimit(1)
+                                                    if isSwapped {
+                                                        Text("已换")
+                                                            .font(.system(size: 9.5, weight: .bold))
+                                                            .foregroundStyle(EmberTheme.accentInk(scheme))
+                                                            .padding(.horizontal, 5)
+                                                            .padding(.vertical, 2)
+                                                            .background(EmberTheme.ember.opacity(0.14), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                                                    }
+                                                    Spacer(minLength: 4)
+                                                    Text("\(planned.sets) 组 × \(planned.reps) \(def.targetUnitLabel)")
+                                                        .font(.caption.monospacedDigit())
+                                                        .foregroundStyle(.secondary)
+                                                }
+                                                .frame(minHeight: 44)
+                                                .contentShape(Rectangle())
+                                            }
+                                            .buttonStyle(.plain)
+                                            .accessibilityHint("查看动作详解与示范视频")
+
+                                            if !store.alternatives(for: def.id).isEmpty {
+                                                Button {
+                                                    let allowToday = isToday && store.database.activeWorkout == nil
+                                                    pendingSwap = ExerciseSwapContext(
+                                                        dayTitle: tmpl.title,
+                                                        trackSlotKey: tmpl.trackSlotKey,
+                                                        currentExerciseID: def.id,
+                                                        canonicalExerciseID: planned.canonicalExerciseID,
+                                                        muscle: def.muscle,
+                                                        completedSetsCount: 0,
+                                                        excludedExerciseIDs: siblings,
+                                                        permanentExcludedExerciseIDs: permSiblings,
+                                                        allowTodayOnly: allowToday,
+                                                        allowPermanent: true,
+                                                        defaultScope: .permanent
+                                                    )
+                                                } label: {
+                                                    Image(systemName: "arrow.left.arrow.right")
+                                                        .font(.system(size: 10.5, weight: .bold))
+                                                        .foregroundStyle(.secondary)
+                                                        .frame(width: 28, height: 28)
+                                                        .background(EmberTheme.subtleGlass(scheme), in: Circle())
+                                                        .overlay(
+                                                            Circle()
+                                                                .strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75)
+                                                                .allowsHitTesting(false)
+                                                        )
+                                                        .frame(width: 40, height: 40)
+                                                        .contentShape(Rectangle())
+                                                }
+                                                .buttonStyle(.plain)
+                                                .accessibilityLabel("替换\(def.name)")
+                                                .accessibilityIdentifier("plan-swap-\(def.id)")
+                                            }
+
+                                            Button {
+                                                selectedExerciseDetail = def
+                                            } label: {
+                                                Image(systemName: "play.fill")
+                                                    .font(.system(size: 10, weight: .bold))
+                                                    .foregroundStyle(EmberTheme.ember)
+                                                    .frame(width: 28, height: 28)
+                                                    .background(EmberTheme.ember.opacity(0.11), in: Circle())
+                                                    .overlay(
+                                                        Circle()
+                                                            .strokeBorder(EmberTheme.ember.opacity(0.26), lineWidth: 0.75)
+                                                            .allowsHitTesting(false)
+                                                    )
+                                                    .frame(width: 40, height: 40)
+                                                    .contentShape(Rectangle())
+                                            }
+                                            .buttonStyle(.plain)
+                                            .accessibilityLabel("查看\(def.name)详解与示范")
+                                        }
+
+                                        if idx < tmpl.exercises.count - 1 {
+                                            Rectangle()
+                                                .fill(EmberTheme.hairline(scheme).opacity(0.7))
+                                                .frame(height: 0.75)
+                                        }
+                                    }
+                                }
+                            } else {
+                                Text("当天没有安排训练。")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.vertical, 12)
                             }
-                        } else {
-                            Text("当天没有安排训练。").font(.footnote).foregroundStyle(.secondary)
                         }
+                        .padding(.leading, 29)
+                        .padding(.trailing, 8)
+                        .padding(.bottom, 6)
                     }
                 }
-                .padding(.leading, 14)
-                .padding(.trailing, 14)
-                .padding(.vertical, 12)
-                .background(EmberTheme.card(scheme).opacity(scheme == .dark ? 0.86 : 0.95),
-                            in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 2, style: .continuous)
-                        .fill(isToday ? EmberTheme.ember : leadColor.opacity(0.75))
-                        .frame(width: 3.5)
-                        .padding(.vertical, 12)
-                        .padding(.leading, 4)
-                        .allowsHitTesting(false)
-                }
+                .background(
+                    (isRest ? EmberTheme.card(scheme).opacity(scheme == .dark ? 0.52 : 0.72) : EmberTheme.card(scheme)),
+                    in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(isToday ? AnyShapeStyle(EmberTheme.ember.opacity(0.55)) : AnyShapeStyle(EmberTheme.rimGradient(scheme)),
-                                      lineWidth: isToday ? 1.2 : 0.75)
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(
+                            isToday ? AnyShapeStyle(EmberTheme.ember.opacity(0.50)) : AnyShapeStyle(EmberTheme.hairline(scheme)),
+                            lineWidth: isToday ? 1.1 : 0.8
+                        )
                         .allowsHitTesting(false)
                 )
             }
@@ -194,6 +385,8 @@ struct PlanTabView: View {
         let filtered = filteredExercises
         let total = store.exerciseCatalog.activeExercises.count
         let subRegions = availableSubRegions
+        let bestWeights = store.bestWeightByExerciseID
+        let completedIDs = store.completedExerciseIDs
         let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
         return VStack(alignment: .leading, spacing: 12) {
@@ -202,9 +395,14 @@ struct PlanTabView: View {
                     .font(.title3.weight(.heavy))
                     .accessibilityIdentifier("library-heading")
                 Spacer()
-                Text("已离线 \(store.mediaStore.offlineVideoCount)/\(store.mediaStore.availableVideoCount) · 显示 \(filtered.count)/\(total)")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(Color(red: 52/255, green: 211/255, blue: 153/255))
+                        .frame(width: 6, height: 6)
+                    Text("\(store.mediaStore.offlineVideoCount)/\(store.mediaStore.availableVideoCount) 离线 · \(filtered.count)/\(total)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
             }
 
             // Alias-powered Search bar
@@ -378,20 +576,25 @@ struct PlanTabView: View {
                     ForEach(filtered) { def in
                         let vState = store.mediaStore.videoState(for: def.id)
                         let isFav = store.isFavoriteExercise(def.id)
-                        let accent = EmberTheme.muscleColor(def.muscle, scheme: scheme)
+                        let regionTitle = def.subRegion.isEmpty ? def.muscle.title : def.subRegion
+                        let regionSummary = def.equipment.first.map { "\(regionTitle) · \($0)" } ?? regionTitle
+                        let bestWeight = bestWeights[def.id] ?? 0
+                        let hasDone = completedIDs.contains(def.id)
 
                         Button {
                             selectedExerciseDetail = def
                         } label: {
-                            VStack(alignment: .leading, spacing: 8) {
+                            VStack(alignment: .leading, spacing: 0) {
                                 GeometryReader { bounds in
                                     ZStack {
                                         OfflinePosterView(
                                             exerciseID: def.id,
                                             mediaStore: store.mediaStore,
                                             width: bounds.size.width,
-                                            height: 96,
-                                            cornerRadius: 14
+                                            height: 108,
+                                            cornerRadius: 0,
+                                            showPlayBadge: false,
+                                            fallbackTitle: def.name
                                         )
                                         VStack {
                                             HStack {
@@ -400,40 +603,56 @@ struct PlanTabView: View {
                                                         .font(.system(size: 10, weight: .bold))
                                                         .foregroundStyle(EmberTheme.ember)
                                                         .padding(5)
-                                                        .background(Color.black.opacity(0.55), in: Circle())
+                                                        .background(Color.black.opacity(0.60), in: Circle())
                                                 }
                                                 Spacer()
                                                 videoStateDot(vState)
                                             }
                                             Spacer()
                                         }
-                                        .padding(6)
+                                        .padding(8)
                                         .allowsHitTesting(false)
                                     }
                                 }
-                                .frame(height: 96)
+                                .frame(height: 108)
+                                .clipped()
 
-                                Text(def.name)
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(Color.primary)
-                                    .lineLimit(2, reservesSpace: true)
-
-                                HStack(spacing: 4) {
-                                    Text(def.subRegion.isEmpty ? def.muscle.title : def.subRegion)
-                                        .font(.caption2.weight(.bold))
-                                        .foregroundStyle(accent)
+                                HStack(spacing: 6) {
+                                    Text(regionSummary)
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(.secondary)
                                         .lineLimit(1)
-                                    if let firstEq = def.equipment.first {
-                                        Text("· \(firstEq)")
-                                            .font(.caption2)
-                                            .foregroundStyle(.secondary)
+                                    Spacer(minLength: 4)
+                                    if bestWeight > 0 {
+                                        Text("PR \(WeightFormatter.kgString(fromHalfKg: bestWeight))")
+                                            .font(.system(size: 11, weight: .heavy).monospacedDigit())
+                                            .foregroundStyle(EmberTheme.accentInk(scheme))
+                                            .lineLimit(1)
+                                    } else if hasDone {
+                                        Text(def.isBodyweight ? "徒手已练" : "已练")
+                                            .font(.system(size: 11, weight: .bold))
+                                            .foregroundStyle(EmberTheme.accentInk(scheme))
+                                            .lineLimit(1)
+                                    } else {
+                                        Text("未记录")
+                                            .font(.system(size: 10.5, weight: .medium))
+                                            .foregroundStyle(Color.secondary.opacity(0.62))
                                             .lineLimit(1)
                                     }
                                 }
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 9)
                             }
-                            .surfaceCard(padding: 10, radius: 18)
+                            .background(EmberTheme.card(scheme), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.8)
+                                    .allowsHitTesting(false)
+                            )
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(def.name)
                         .contextMenu {
                             Button {
                                 store.openVideo(exerciseID: def.id)
@@ -481,29 +700,26 @@ struct PlanTabView: View {
     private func videoStateDot(_ state: VideoItemState) -> some View {
         switch state {
         case .offline:
-            Image(systemName: "checkmark.circle.fill")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Color(red: 52/255, green: 211/255, blue: 153/255))
-                .padding(3)
-                .background(Color.black.opacity(0.55), in: Circle())
+            Circle()
+                .fill(Color(red: 52/255, green: 211/255, blue: 153/255))
+                .frame(width: 8, height: 8)
+                .overlay(Circle().strokeBorder(Color.black.opacity(0.65), lineWidth: 2))
         case .cached:
-            Image(systemName: "bolt.circle.fill")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Color.cyan)
-                .padding(3)
-                .background(Color.black.opacity(0.55), in: Circle())
+            Circle()
+                .fill(Color.cyan)
+                .frame(width: 8, height: 8)
+                .overlay(Circle().strokeBorder(Color.black.opacity(0.65), lineWidth: 2))
         case .downloading(let progress):
-            EmberProgressRing(progress: progress, size: 20, lineWidth: 2.5)
-                .padding(3)
+            EmberProgressRing(progress: progress, size: 18, lineWidth: 2.2)
+                .padding(2)
                 .background(Color.black.opacity(0.65), in: Circle())
         case .noVideo:
             EmptyView()
         case .notDownloaded, .failed:
-            Image(systemName: "arrow.down.circle.fill")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Color.white.opacity(0.85))
-                .padding(3)
-                .background(Color.black.opacity(0.55), in: Circle())
+            Circle()
+                .strokeBorder(Color.white.opacity(0.8), lineWidth: 1.5)
+                .frame(width: 8.5, height: 8.5)
+                .background(Color.black.opacity(0.45), in: Circle())
         }
     }
 

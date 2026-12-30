@@ -346,6 +346,8 @@ final class AppStore {
     var videoRequest: VideoRequest? = nil
     var celebrationRequest: WorkoutCelebration? = nil
     var toastMessage: String?
+    var selectedSessionMode: WorkoutSessionMode = .standard
+    var todayOneTimeSwaps: [String: String] = [:]
 
     let mediaStore = MediaStore()
     var databaseRecoveryWarning: String? = nil
@@ -353,9 +355,124 @@ final class AppStore {
     @ObservationIgnored private var reminderTask: Task<Void, Never>?
 
     var exerciseCatalog: ExerciseCatalog { mediaStore.exerciseCatalog }
-    var scheduleEngine: ScheduleEngine { ScheduleEngine(database: database, today: today) }
+    var scheduleEngine: ScheduleEngine { ScheduleEngine(database: database, today: today, catalog: exerciseCatalog) }
     var todayPlan: DayPlan { scheduleEngine.dayPlan(on: today) }
     var analytics: AnalyticsSnapshot { AnalyticsEngine.snapshot(database: database, today: today) }
+
+    var permanentSwapCount: Int {
+        database.exerciseOverrides?.count ?? 0
+    }
+
+    var bestWeightByExerciseID: [String: Int] {
+        var result: [String: Int] = [:]
+        for workout in database.workouts {
+            for ex in workout.exercises where !ex.completedWorkingSets.isEmpty {
+                let w = ex.maxWeightHalfKg
+                if w > (result[ex.exerciseID] ?? 0) {
+                    result[ex.exerciseID] = w
+                }
+            }
+        }
+        return result
+    }
+
+    var completedExerciseIDs: Set<String> {
+        var ids = Set<String>()
+        for workout in database.workouts {
+            for ex in workout.exercises where !ex.completedWorkingSets.isEmpty {
+                ids.insert(ex.exerciseID)
+            }
+        }
+        return ids
+    }
+
+    func launchpadTemplate(for plan: DayPlan) -> WorkoutTemplate? {
+        guard let tmpl = plan.template else { return nil }
+        guard plan.day == today, !todayOneTimeSwaps.isEmpty else { return tmpl }
+        let base = ScientificProgram.mesocycleTemplates.first(where: { $0.id == tmpl.id }) ?? tmpl
+        var combined = database.exerciseOverrides ?? [:]
+        for (key, value) in todayOneTimeSwaps {
+            combined[key] = value
+        }
+        return base.applyingOverrides(combined, catalog: exerciseCatalog)
+    }
+
+    func effectiveLaunchpadTemplate(for plan: DayPlan) -> WorkoutTemplate? {
+        launchpadTemplate(for: plan)?.applying(mode: selectedSessionMode, catalog: exerciseCatalog)
+    }
+
+    @discardableResult
+    func setPermanentExerciseSwap(trackSlotKey: String, canonicalExerciseID: String, replacementID: String?) -> Bool {
+        let key = WorkoutTemplate.overrideKey(trackSlotKey: trackSlotKey, canonicalExerciseID: canonicalExerciseID)
+        let effectiveReplacement = (replacementID == canonicalExerciseID) ? nil : replacementID
+
+        guard ScientificProgram.validatePermanentOverride(
+            trackSlotKey: trackSlotKey,
+            canonicalExerciseID: canonicalExerciseID,
+            replacementID: effectiveReplacement,
+            existingOverrides: database.exerciseOverrides,
+            catalog: exerciseCatalog
+        ) else {
+            showToast(effectiveReplacement == nil
+                      ? "官方默认动作正被本排期其他位置使用，请先调整该位置后再还原"
+                      : "该动作已在标准排期其他位置，无法永久替换（可仅今日替换）")
+            return false
+        }
+
+        var updated = database
+        var overrides = updated.exerciseOverrides ?? [:]
+
+        if let replacementID = effectiveReplacement,
+           let def = exerciseCatalog.exercise(replacementID) {
+            overrides[key] = def.id
+            updated.exerciseOverrides = overrides
+            guard saveWorkoutChange(updated) else { return false }
+            todayOneTimeSwaps.removeValue(forKey: key)
+            prepareTodayVideosIfNeeded()
+            showToast("已永久替换为「\(def.name)」")
+            return true
+        } else {
+            overrides.removeValue(forKey: key)
+            updated.exerciseOverrides = overrides.isEmpty ? nil : overrides
+            guard saveWorkoutChange(updated) else { return false }
+            todayOneTimeSwaps.removeValue(forKey: key)
+            prepareTodayVideosIfNeeded()
+            if let orig = exerciseCatalog.exercise(canonicalExerciseID) {
+                showToast("已永久还原官方默认「\(orig.name)」")
+            } else {
+                showToast("已永久还原官方默认动作")
+            }
+            return true
+        }
+    }
+
+    func setTodayOneTimeSwap(trackSlotKey: String, canonicalExerciseID: String, replacementID: String?) {
+        let key = WorkoutTemplate.overrideKey(trackSlotKey: trackSlotKey, canonicalExerciseID: canonicalExerciseID)
+        if let replacementID {
+            guard let def = exerciseCatalog.exercise(replacementID), def.status == .active else { return }
+            let permanentID = database.overriddenExerciseID(trackSlotKey: trackSlotKey, canonicalExerciseID: canonicalExerciseID) ?? canonicalExerciseID
+            if def.id == permanentID {
+                todayOneTimeSwaps.removeValue(forKey: key)
+            } else {
+                todayOneTimeSwaps[key] = def.id
+            }
+            prepareTodayVideosIfNeeded()
+            showToast(def.id == canonicalExerciseID ? "已仅今日还原「\(def.name)」" : "已仅今日替换为「\(def.name)」")
+        } else {
+            todayOneTimeSwaps.removeValue(forKey: key)
+            showToast("已恢复今日默认动作")
+        }
+    }
+
+    @discardableResult
+    func resetAllPermanentSwaps() -> Bool {
+        var updated = database
+        updated.exerciseOverrides = nil
+        guard saveWorkoutChange(updated) else { return false }
+        prepareTodayVideosIfNeeded()
+        showToast("已恢复全部官方默认动作")
+        return true
+    }
 
     func exercise(_ id: String) -> ExerciseDefinition? {
         mediaStore.exercise(id)
@@ -453,7 +570,11 @@ final class AppStore {
     func refreshDay() {
         guard !Self.isUITesting else { return }
         let now = Day()
-        if now != today { today = now }
+        if now != today {
+            today = now
+            selectedSessionMode = .standard
+            todayOneTimeSwaps.removeAll()
+        }
         restTimer.syncOnForeground()
         prepareTodayVideosIfNeeded()
     }
@@ -485,7 +606,7 @@ final class AppStore {
         if let active = database.activeWorkout {
             return active.exercises.map(\.exerciseID)
         }
-        if let tmpl = todayPlan.template {
+        if let tmpl = launchpadTemplate(for: todayPlan) {
             return tmpl.exercises.map(\.exerciseID)
         }
         return []
@@ -522,6 +643,7 @@ final class AppStore {
             }
             return ExerciseLog(
                 exerciseID: def.id,
+                canonicalExerciseID: planned.canonicalExerciseID,
                 exerciseName: def.name,
                 muscle: def.muscle,
                 targetSets: planned.sets,
@@ -531,7 +653,8 @@ final class AppStore {
             )
         }
 
-        database.activeWorkout = ActiveWorkout(
+        var updated = database
+        updated.activeWorkout = ActiveWorkout(
             day: targetDay,
             templateID: template.id,
             title: template.title,
@@ -540,7 +663,9 @@ final class AppStore {
             startedAt: Date(),
             exercises: logs
         )
-        persist()
+        guard saveWorkoutChange(updated) else { return }
+        selectedSessionMode = .standard
+        todayOneTimeSwaps.removeAll()
     }
 
     func toggleSetCompletion(exerciseIndex: Int, setIndex: Int) {
@@ -783,7 +908,14 @@ final class AppStore {
         syncRestTimerAfterExerciseMutation()
     }
 
-    private func exerciseLog(for def: ExerciseDefinition, on day: Day, sets: Int, reps: Int) -> ExerciseLog {
+    private func exerciseLog(
+        for def: ExerciseDefinition,
+        canonicalExerciseID: String? = nil,
+        restSecondsOverride: Int? = nil,
+        on day: Day,
+        sets: Int,
+        reps: Int
+    ) -> ExerciseLog {
         let previous = OverloadAdvisor.lastLog(for: def.id, before: day, in: database.workouts)
         let weight = def.isBodyweight || def.isWarmup ? 0 : (previous?.maxWeightHalfKg ?? 0)
         let entries = (1...max(1, sets)).map { index in
@@ -791,11 +923,12 @@ final class AppStore {
         }
         return ExerciseLog(
             exerciseID: def.id,
+            canonicalExerciseID: canonicalExerciseID,
             exerciseName: def.name,
             muscle: def.muscle,
             targetSets: entries.count,
             targetReps: max(1, min(100, reps)),
-            restSeconds: def.defaultRestSeconds,
+            restSeconds: restSecondsOverride ?? def.defaultRestSeconds,
             sets: entries
         )
     }
@@ -833,21 +966,92 @@ final class AppStore {
         showToast("已添加「\(resolved.name)」")
     }
 
-    func swapExercise(at exerciseIndex: Int, with replacement: ExerciseDefinition) {
+    @discardableResult
+    func swapExercise(at exerciseIndex: Int, with replacement: ExerciseDefinition, persistPermanently: Bool = false) -> Bool {
         let resolved = exerciseCatalog.exercise(replacement.id) ?? replacement
         guard resolved.status == .active else {
             showToast("「\(resolved.name)」已下线，无法替换为该动作")
-            return
+            return false
         }
         guard var active = database.activeWorkout,
-              active.exercises.indices.contains(exerciseIndex) else { return }
+              active.exercises.indices.contains(exerciseIndex) else { return false }
+
+        // Prevent creating duplicate exercises in the same active workout
+        let duplicateInActive = active.exercises.enumerated().contains { idx, ex in
+            idx != exerciseIndex && ex.exerciseID == resolved.id
+        }
+        guard !duplicateInActive else {
+            showToast("本次训练已包含「\(resolved.name)」，不能重复替换")
+            return false
+        }
+
         let current = active.exercises[exerciseIndex]
-        active.exercises[exerciseIndex] = exerciseLog(for: resolved, on: active.day, sets: current.targetSets, reps: current.targetReps)
+        let preservedCanonicalID = current.canonicalExerciseID
+        let shouldPersist = persistPermanently && preservedCanonicalID != nil && !active.templateID.hasPrefix("legacy-")
+
+        if shouldPersist, let canonicalID = preservedCanonicalID {
+            let slotKey = WorkoutTemplate.trackSlotKey(from: active.templateID)
+            let effectiveReplacement = (resolved.id == canonicalID) ? nil : resolved.id
+            guard ScientificProgram.validatePermanentOverride(
+                trackSlotKey: slotKey,
+                canonicalExerciseID: canonicalID,
+                replacementID: effectiveReplacement,
+                existingOverrides: database.exerciseOverrides,
+                catalog: exerciseCatalog
+            ) else {
+                showToast(effectiveReplacement == nil
+                          ? "官方默认动作正被本排期其他位置使用，无法永久还原（可仅今日还原）"
+                          : "该动作已在标准排期其他位置，无法永久替换（可仅今日替换）")
+                return false
+            }
+        }
+
+        let previousWasTimed = exerciseCatalog.exercise(current.exerciseID)?.isTimedHold ?? false
+        let adaptedReps: Int = {
+            if resolved.isTimedHold && !previousWasTimed {
+                return max(current.targetReps, 45)
+            }
+            if !resolved.isTimedHold && previousWasTimed {
+                return 15
+            }
+            return current.targetReps
+        }()
+        let prescribedRest: Int? = {
+            if let canonicalID = preservedCanonicalID, resolved.id == canonicalID {
+                return ScientificProgram.prescribedRestSeconds(templateID: active.templateID, canonicalExerciseID: canonicalID)
+            }
+            return nil
+        }()
+
+        active.exercises[exerciseIndex] = exerciseLog(
+            for: resolved,
+            canonicalExerciseID: preservedCanonicalID,
+            restSecondsOverride: prescribedRest,
+            on: active.day,
+            sets: current.targetSets,
+            reps: adaptedReps
+        )
         var updated = database
         updated.activeWorkout = active
-        guard saveWorkoutChange(updated) else { return }
+        if shouldPersist, let canonicalID = preservedCanonicalID {
+            let slotKey = WorkoutTemplate.trackSlotKey(from: active.templateID)
+            let overrideKey = WorkoutTemplate.overrideKey(trackSlotKey: slotKey, canonicalExerciseID: canonicalID)
+            var overrides = updated.exerciseOverrides ?? [:]
+            if resolved.id == canonicalID {
+                overrides.removeValue(forKey: overrideKey)
+            } else {
+                overrides[overrideKey] = resolved.id
+            }
+            updated.exerciseOverrides = overrides.isEmpty ? nil : overrides
+        }
+        guard saveWorkoutChange(updated) else { return false }
         syncRestTimerAfterExerciseMutation()
-        showToast("已替换为「\(resolved.name)」")
+        if shouldPersist {
+            showToast(resolved.id == preservedCanonicalID ? "已永久还原官方默认「\(resolved.name)」" : "已永久替换为「\(resolved.name)」")
+        } else {
+            showToast(resolved.id == preservedCanonicalID ? "已仅今日还原「\(resolved.name)」" : "已替换为「\(resolved.name)」")
+        }
+        return true
     }
 
     @discardableResult

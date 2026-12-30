@@ -2,9 +2,12 @@ import SwiftUI
 import UIKit
 
 enum EmberTheme {
-    static let ember = Color(red: 1.0, green: 90/255, blue: 31/255)
-    static let emberGlow = Color(red: 1.0, green: 146/255, blue: 64/255)
+    static let ember = Color(red: 1.0, green: 92/255, blue: 34/255)
+    static let emberGlow = Color(red: 1.0, green: 120/255, blue: 53/255)
     static let emberDeep = Color(red: 214/255, green: 42/255, blue: 12/255)
+    static let emberEspresso = Color(red: 18/255, green: 13/255, blue: 11/255)
+    static let emberUmber = Color(red: 50/255, green: 17/255, blue: 5/255)
+    static let emberCircleFill = Color(red: 16/255, green: 15/255, blue: 14/255)
 
     static let emberGradient = LinearGradient(
         colors: [emberGlow, ember, emberDeep],
@@ -13,33 +16,49 @@ enum EmberTheme {
     )
 
     static func canvas(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 8/255, green: 9/255, blue: 13/255) : Color(red: 245/255, green: 245/255, blue: 248/255)
+        scheme == .dark ? Color(red: 9/255, green: 9/255, blue: 10/255) : Color(red: 244/255, green: 241/255, blue: 236/255)
     }
 
     static func card(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 19/255, green: 21/255, blue: 28/255) : Color.white
+        scheme == .dark ? Color(red: 18/255, green: 18/255, blue: 21/255) : Color.white
     }
 
     static func elevated(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 29/255, green: 32/255, blue: 42/255) : Color(red: 237/255, green: 238/255, blue: 243/255)
+        scheme == .dark ? Color(red: 26/255, green: 26/255, blue: 31/255) : Color(red: 234/255, green: 229/255, blue: 220/255)
     }
 
     static func hairline(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color.white.opacity(0.10) : Color.black.opacity(0.065)
+        scheme == .dark ? Color.white.opacity(0.09) : Color(red: 18/255, green: 17/255, blue: 16/255).opacity(0.09)
+    }
+
+    static func subtleGlass(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 251/255, green: 250/255, blue: 249/255).opacity(0.06) : Color(red: 18/255, green: 17/255, blue: 16/255).opacity(0.045)
+    }
+
+    static func subtleGlassBorder(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 251/255, green: 250/255, blue: 249/255).opacity(0.18) : Color(red: 18/255, green: 17/255, blue: 16/255).opacity(0.14)
     }
 
     static func rimGradient(_ scheme: ColorScheme) -> LinearGradient {
         LinearGradient(
             colors: scheme == .dark
-                ? [Color.white.opacity(0.18), Color.white.opacity(0.03)]
-                : [Color.white.opacity(0.95), Color.black.opacity(0.07)],
+                ? [Color.white.opacity(0.14), Color.white.opacity(0.03)]
+                : [Color.white.opacity(0.95), Color(red: 18/255, green: 17/255, blue: 16/255).opacity(0.07)],
             startPoint: .top,
             endPoint: .bottom
         )
     }
 
     static func accentInk(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? emberGlow : Color(red: 204/255, green: 56/255, blue: 8/255)
+        scheme == .dark ? emberGlow : Color(red: 214/255, green: 62/255, blue: 14/255)
+    }
+
+    static func emberSlash(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 255/255, green: 87/255, blue: 34/255) : Color(red: 224/255, green: 67/255, blue: 18/255)
+    }
+
+    static func primaryInk(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 250/255, green: 250/255, blue: 248/255) : Color(red: 18/255, green: 17/255, blue: 16/255)
     }
 
     static func muscleColor(_ muscle: MuscleGroup, scheme: ColorScheme) -> Color {
@@ -72,46 +91,31 @@ enum EmberTheme {
     }
 }
 
-/// Subtle atmospheric MeshGradient behind content so iOS 26 Liquid Glass tabs,
-/// bottom accessories, and floating buttons genuinely refract living ambient light.
+/// Ambient "余燃" backdrop: pure Obsidian (#09090A) or Warm Stone Paper (#F4F1EC)
+/// with a restrained top-right ember sun-halo that harmonizes with D-Edition RestDayEmberView.
 struct AtmosphericBackdrop: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let colors: [Color] = scheme == .dark
-            ? [
-                Color(red: 28/255, green: 15/255, blue: 13/255),
-                Color(red: 12/255, green: 13/255, blue: 20/255),
-                Color(red: 16/255, green: 18/255, blue: 29/255),
-                Color(red: 11/255, green: 11/255, blue: 16/255),
-                Color(red: 17/255, green: 13/255, blue: 18/255),
-                Color(red: 9/255, green: 12/255, blue: 20/255),
-                Color(red: 7/255, green: 8/255, blue: 12/255),
-                Color(red: 14/255, green: 10/255, blue: 13/255),
-                Color(red: 8/255, green: 9/255, blue: 14/255),
-            ]
-            : [
-                Color(red: 255/255, green: 243/255, blue: 236/255),
-                Color(red: 246/255, green: 246/255, blue: 250/255),
-                Color(red: 239/255, green: 244/255, blue: 252/255),
-                Color(red: 248/255, green: 246/255, blue: 245/255),
-                Color(red: 245/255, green: 245/255, blue: 248/255),
-                Color(red: 242/255, green: 244/255, blue: 249/255),
-                Color(red: 244/255, green: 244/255, blue: 247/255),
-                Color(red: 248/255, green: 244/255, blue: 241/255),
-                Color(red: 243/255, green: 244/255, blue: 248/255),
-            ]
-
-        MeshGradient(
-            width: 3,
-            height: 3,
-            points: [
-                [0.0, 0.0], [0.5, 0.0], [1.0, 0.0],
-                [0.0, 0.5], [0.5, 0.45], [1.0, 0.5],
-                [0.0, 1.0], [0.5, 1.0], [1.0, 1.0]
-            ],
-            colors: colors
-        )
+        ZStack(alignment: .topTrailing) {
+            EmberTheme.canvas(scheme)
+            RadialGradient(
+                stops: scheme == .dark
+                    ? [
+                        .init(color: Color(red: 255/255, green: 87/255, blue: 34/255).opacity(0.24), location: 0.0),
+                        .init(color: Color(red: 255/255, green: 87/255, blue: 34/255).opacity(0.08), location: 0.42),
+                        .init(color: Color.clear, location: 0.78),
+                    ]
+                    : [
+                        .init(color: Color(red: 255/255, green: 92/255, blue: 34/255).opacity(0.17), location: 0.0),
+                        .init(color: Color(red: 255/255, green: 92/255, blue: 34/255).opacity(0.05), location: 0.44),
+                        .init(color: Color.clear, location: 0.78),
+                    ],
+                center: UnitPoint(x: 0.92, y: 0.02),
+                startRadius: 12,
+                endRadius: 340
+            )
+        }
         .ignoresSafeArea()
     }
 }
@@ -331,6 +335,7 @@ struct OfflinePosterView: View {
     var height: CGFloat = 46
     var cornerRadius: CGFloat = 12
     var showPlayBadge: Bool = true
+    var fallbackTitle: String? = nil
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -344,7 +349,7 @@ struct OfflinePosterView: View {
                     .scaledToFill()
                     .frame(width: width, height: height)
                     .clipped()
-                Color.black.opacity(showPlayBadge ? 0.06 : 0.12)
+                Color.black.opacity(showPlayBadge ? 0.06 : 0.08)
             } else {
                 LinearGradient(
                     colors: [
@@ -354,7 +359,14 @@ struct OfflinePosterView: View {
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
-                if !showPlayBadge {
+                if let fallbackTitle, !fallbackTitle.isEmpty {
+                    Text(fallbackTitle)
+                        .font(.subheadline.weight(.black))
+                        .foregroundStyle(EmberTheme.primaryInk(scheme))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .padding(.horizontal, 10)
+                } else if !showPlayBadge {
                     Image(systemName: def?.isWarmup == true ? "figure.flexibility" : "figure.strengthtraining.traditional")
                         .font(.system(size: min(width, height) * 0.28, weight: .semibold))
                         .foregroundStyle(accent.opacity(0.65))

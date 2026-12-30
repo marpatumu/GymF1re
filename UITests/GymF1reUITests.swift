@@ -367,6 +367,72 @@ final class GymF1reUITests: XCTestCase {
         closeVideo.tap()
     }
 
+    func testV18ExpressModePermanentSwapAndCleanPlan() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--seed-demo"]
+        app.launch()
+
+        let summary = app.staticTexts["launchpad-session-summary"].firstMatch
+        XCTAssertTrue(wait(summary, timeout: 10), "Launchpad session summary should appear")
+        XCTAssertTrue(summary.label.contains("5 个动作"), "Expected 5 exercises in standard mode, got: \(summary.label)")
+
+        // Switch to 30-min Express mode and verify trimmed exercise/set counts
+        let expressBtn = app.buttons["launchpad-mode-express"].firstMatch
+        XCTAssertTrue(wait(expressBtn, timeout: 5))
+        expressBtn.tap()
+        XCTAssertTrue(summary.label.contains("4 个动作"), "Expected 4 exercises in express mode, got: \(summary.label)")
+        capture("24-V18-Express-Mode")
+
+        // Switch to Boost (+1 set) then back to Standard
+        let boostBtn = app.buttons["launchpad-mode-boost"].firstMatch
+        XCTAssertTrue(wait(boostBtn, timeout: 4))
+        boostBtn.tap()
+        XCTAssertTrue(summary.label.contains("20 组"), "Expected 20 sets in boost mode, got: \(summary.label)")
+        app.buttons["launchpad-mode-standard"].firstMatch.tap()
+        XCTAssertTrue(summary.label.contains("19 组"), "Expected 19 sets restored in standard mode, got: \(summary.label)")
+
+        // Open swap sheet on primary chest exercise, permanently swap to Dumbbell Incline Press
+        let swapBtn = app.buttons["preview-swap-chest-smith-incline-press"].firstMatch
+        XCTAssertTrue(wait(swapBtn, timeout: 5))
+        swapBtn.tap()
+        let permScope = app.buttons["swap-scope-permanent"].firstMatch
+        XCTAssertTrue(wait(permScope, timeout: 5), "Permanent swap scope card should appear")
+        permScope.tap()
+        let candidate = app.buttons["swap-option-chest-dumbbell-incline-press"].firstMatch
+        XCTAssertTrue(wait(candidate, timeout: 5))
+        candidate.tap()
+        XCTAssertTrue(permScope.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(wait(app.buttons["preview-detail-chest-dumbbell-incline-press"].firstMatch, timeout: 5), "Swapped exercise should appear on Launchpad")
+
+        // Switch to Plan tab, expand Today's clean schedule, verify permanent swap propagated, then check future Chest B (Dec 15) & restore default
+        tapTab(app, title: "计划")
+        XCTAssertTrue(wait(app.staticTexts["plan-schedule-heading"].firstMatch, timeout: 6))
+        let todayRow = app.buttons["plan-day-2026-12-07"].firstMatch
+        XCTAssertTrue(wait(todayRow, timeout: 5))
+        todayRow.tap()
+        let planSwap = app.buttons["plan-swap-chest-dumbbell-incline-press"].firstMatch
+        XCTAssertTrue(wait(planSwap, timeout: 5), "Expanded plan day should reflect permanent swap")
+        capture("25-V18-Plan-Expanded")
+
+        // Collapse today and scroll to future Chest B (2026-12-15, P4) to prove permanent cross-cycle persistence (not today-only)
+        todayRow.tap()
+        let futureChestB = app.buttons["plan-day-2026-12-15"].firstMatch
+        for _ in 0..<4 where !futureChestB.exists || !futureChestB.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(wait(futureChestB, timeout: 5), "Future Chest B row (2026-12-15) should appear in 12-day schedule")
+        futureChestB.tap()
+        let futurePlanSwap = app.buttons["plan-swap-chest-dumbbell-incline-press"].firstMatch
+        XCTAssertTrue(wait(futurePlanSwap, timeout: 5), "Permanent swap must persist on future Chest B day across phases")
+
+        futurePlanSwap.tap()
+        let restoreDefault = app.buttons["swap-restore-default"].firstMatch
+        XCTAssertTrue(wait(restoreDefault, timeout: 5), "Restore official default button should appear for overridden slot")
+        restoreDefault.tap()
+        XCTAssertTrue(restoreDefault.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(wait(app.buttons["plan-swap-chest-smith-incline-press"].firstMatch, timeout: 5), "Restoring default should bring back Smith Incline Press")
+    }
+
     private func verifyShareStyles(_ app: XCUIApplication, full: Bool) {
         let prefix = full ? "Full" : "Partial"
         let progress = full ? "已练 5 个动作，19 组" : "已练 1 个动作，2 组"

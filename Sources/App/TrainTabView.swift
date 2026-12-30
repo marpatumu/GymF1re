@@ -2,7 +2,8 @@ import SwiftUI
 
 struct TrainTabView: View {
     private enum TrainModal: Identifiable {
-        case swapExercise(Int)
+        case swapActive(Int)
+        case swapPlanned(ExerciseSwapContext)
         case addExercise
         case exerciseDetail(ExerciseDefinition)
         case editNote(id: String, name: String)
@@ -11,7 +12,8 @@ struct TrainTabView: View {
 
         var id: String {
             switch self {
-            case .swapExercise(let idx): "swap-\(idx)"
+            case .swapActive(let idx): "swap-active-\(idx)"
+            case .swapPlanned(let ctx): "swap-planned-\(ctx.id.uuidString)"
             case .addExercise: "add-exercise"
             case .exerciseDetail(let def): "detail-\(def.id)"
             case .editNote(let id, _): "note-\(id)"
@@ -72,14 +74,15 @@ struct TrainTabView: View {
                                 activeExercisesList(active, scrollProxy: scrollProxy)
                                 activeFooterActions(active)
                             } else {
-                                launchpadHero(plan)
+                                launchpadHero(plan, warmups: todayWarmups)
                                 if let done = plan.completedWorkout {
                                     completedTodaySummary(done)
-                                } else if let template = plan.template {
-                                    if !todayWarmups.isEmpty {
-                                        preWorkoutWarmupCard(warmups: todayWarmups)
+                                } else if let baseTemplate = store.launchpadTemplate(for: plan) {
+                                    if warmupExpanded && !todayWarmups.isEmpty {
+                                        warmupChecklistPanel(warmups: todayWarmups)
+                                            .transition(.opacity.combined(with: .move(edge: .top)))
                                     }
-                                    templatePreviewList(template)
+                                    templatePreviewList(baseTemplate)
                                 }
                             }
                         }
@@ -161,18 +164,92 @@ struct TrainTabView: View {
             switch modal {
             case .share(let workout):
                 WorkoutShareSheet(workout: workout)
-            case .swapExercise(let idx):
+            case .swapActive(let idx):
                 if let active = store.database.activeWorkout, active.exercises.indices.contains(idx) {
-                    SwapExerciseSheet(
-                        current: active.exercises[idx],
-                        store: store
-                    ) { chosen in
-                        setInlineEdit(nil)
-                        store.swapExercise(at: idx, with: chosen)
-                        activeModal = nil
-                    }
+                    let current = active.exercises[idx]
+                    let canPersist = current.canonicalExerciseID != nil && !active.templateID.hasPrefix("legacy-")
+                    let slotKey = WorkoutTemplate.trackSlotKey(from: active.templateID)
+                    let canonicalID = current.canonicalExerciseID ?? current.exerciseID
+                    let siblings = Set(active.exercises.enumerated().compactMap { i, ex in i == idx ? nil : ex.exerciseID })
+                    let permSiblings = canPersist
+                        ? ScientificProgram.permanentSiblingExerciseIDs(
+                            trackSlotKey: slotKey,
+                            excludingCanonicalID: canonicalID,
+                            overrides: store.database.exerciseOverrides,
+                            catalog: store.exerciseCatalog
+                        )
+                        : []
+                    let ctx = ExerciseSwapContext(
+                        dayTitle: active.displayTitle,
+                        trackSlotKey: slotKey,
+                        currentExerciseID: current.exerciseID,
+                        canonicalExerciseID: canonicalID,
+                        muscle: current.muscle,
+                        completedSetsCount: current.completedAnySetsCount,
+                        excludedExerciseIDs: siblings,
+                        permanentExcludedExerciseIDs: permSiblings,
+                        allowTodayOnly: true,
+                        allowPermanent: canPersist,
+                        defaultScope: .todayOnly
+                    )
+                    ExerciseSwapSheet(
+                        context: ctx,
+                        store: store,
+                        onApply: { chosen, scope in
+                            setInlineEdit(nil)
+                            _ = store.swapExercise(at: idx, with: chosen, persistPermanently: scope == .permanent)
+                            activeModal = nil
+                        },
+                        onRestoreDefault: canPersist && current.exerciseID != canonicalID ? { scope in
+                            if let orig = store.exercise(canonicalID) {
+                                setInlineEdit(nil)
+                                _ = store.swapExercise(at: idx, with: orig, persistPermanently: scope == .permanent)
+                            }
+                            activeModal = nil
+                        } : nil
+                    )
                     .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
                 }
+            case .swapPlanned(let ctx):
+                ExerciseSwapSheet(
+                    context: ctx,
+                    store: store,
+                    onApply: { chosen, scope in
+                        if scope == .permanent {
+                            _ = store.setPermanentExerciseSwap(
+                                trackSlotKey: ctx.trackSlotKey,
+                                canonicalExerciseID: ctx.canonicalExerciseID,
+                                replacementID: chosen.id
+                            )
+                        } else {
+                            store.setTodayOneTimeSwap(
+                                trackSlotKey: ctx.trackSlotKey,
+                                canonicalExerciseID: ctx.canonicalExerciseID,
+                                replacementID: chosen.id
+                            )
+                        }
+                        activeModal = nil
+                    },
+                    onRestoreDefault: ctx.currentExerciseID != ctx.canonicalExerciseID ? { scope in
+                        if scope == .permanent {
+                            _ = store.setPermanentExerciseSwap(
+                                trackSlotKey: ctx.trackSlotKey,
+                                canonicalExerciseID: ctx.canonicalExerciseID,
+                                replacementID: nil
+                            )
+                        } else {
+                            store.setTodayOneTimeSwap(
+                                trackSlotKey: ctx.trackSlotKey,
+                                canonicalExerciseID: ctx.canonicalExerciseID,
+                                replacementID: ctx.canonicalExerciseID
+                            )
+                        }
+                        activeModal = nil
+                    } : nil
+                )
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
             case .addExercise:
                 AddExercisePickerSheet(store: store) { chosen, sets, reps in
                     store.addExerciseToActiveWorkout(chosen, sets: sets, reps: reps)
@@ -223,160 +300,404 @@ struct TrainTabView: View {
         }
     }
 
-    // MARK: - Launchpad (Pre-Workout)
+    // MARK: - Editorial "余燃" Launchpad (Pre-Workout, Unified Dark & Warm-Stone Light)
 
-    private func launchpadHero(_ plan: DayPlan) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+    private func launchpadHero(_ plan: DayPlan, warmups: [ExerciseDefinition]) -> some View {
+        let baseTemplate = store.launchpadTemplate(for: plan)
+        let effectiveTemplate = baseTemplate?.applying(mode: store.selectedSessionMode, catalog: store.exerciseCatalog)
+        let stdMinutes = baseTemplate?.estimatedMinutes ?? 45
+        let expressMinutes = baseTemplate?.applying(mode: .express, catalog: store.exerciseCatalog).estimatedMinutes ?? 30
+        let doneWarmups = warmups.filter { completedWarmupIDs.contains($0.id) }.count
 
-        return VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 8) {
-                Text("\(store.today.short) · \(store.today.weekdayTitle)")
-                    .font(.caption.monospaced().weight(.bold))
-                    .foregroundStyle(Color.white.opacity(0.65))
-                Spacer(minLength: 4)
-                EmberBadge(
-                    text: plan.state.title,
-                    foreground: plan.state == .completed ? Color.black : Color.white,
-                    background: plan.state == .completed ? EmberTheme.emberGlow : Color.white.opacity(0.14)
+        return VStack(alignment: .leading, spacing: 0) {
+            // Slanted vector date lockup matching D-Edition "余燃"
+            HStack(alignment: .bottom, spacing: 8) {
+                RestVectorDateView(
+                    text: store.today.short,
+                    capHeight: 24,
+                    horizontalScale: 1.08,
+                    skewDegrees: -9.0,
+                    ink: EmberTheme.primaryInk(scheme),
+                    separator: EmberTheme.emberSlash(scheme)
                 )
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text(plan.displayTitle)
-                    .font(.system(size: 28, weight: .black))
-                    .foregroundStyle(Color.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.82)
-
+                Text(store.today.weekdayTitle)
+                    .font(.system(size: 14, weight: .bold))
+                    .tracking(0.6)
+                    .foregroundStyle(.secondary)
+                    .modifier(RestSkewXModifier(degrees: -8.0, anchorHeight: 15))
+                    .padding(.bottom, 1)
+                Spacer(minLength: 4)
                 if let done = plan.completedWorkout {
-                    Text("今日已练 \(done.totalCompletedSets) 组 · 共 \(WeightFormatter.tonnageString(fromHalfKg: done.totalTonnageHalfKg))")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(EmberTheme.emberGlow)
-                } else if let tmpl = plan.template {
-                    Text("\(tmpl.exercises.count) 个动作 · \(tmpl.totalSets) 组 · 约 \(tmpl.estimatedMinutes) 分钟")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(EmberTheme.emberGlow)
-                } else {
-                    Text("今天没有安排训练")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color.white.opacity(0.75))
+                    EmberBadge(
+                        text: done.isPartial ? "部分完成" : "已完成",
+                        foreground: EmberTheme.emberEspresso,
+                        background: EmberTheme.emberGlow
+                    )
                 }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(store.today.short) \(store.today.weekdayTitle)")
+            .padding(.top, 2)
 
+            // Editorial Hero Title + Ember Double Slash
+            HStack(alignment: .center, spacing: 10) {
+                Text(plan.displayTitle)
+                    .font(.system(size: 38, weight: .black))
+                    .tracking(-0.8)
+                    .foregroundStyle(EmberTheme.primaryInk(scheme))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                EmberDoubleSlashGlyph(height: 26, color: EmberTheme.emberSlash(scheme))
+                Spacer(minLength: 0)
+            }
+            .padding(.top, 14)
+
+            // Clean numeric subline
+            Group {
+                if let done = plan.completedWorkout {
+                    Text("今日已练 \(done.totalCompletedSets) 组 · 共 \(WeightFormatter.tonnageString(fromHalfKg: done.totalTonnageHalfKg))")
+                } else if let effective = effectiveTemplate {
+                    Text("\(effective.exercises.count) 个动作 · \(effective.totalSets) 组 · 约 \(effective.estimatedMinutes) 分钟")
+                        .accessibilityIdentifier("launchpad-session-summary")
+                } else {
+                    Text("今天没有安排训练")
+                }
+            }
+            .font(.subheadline.weight(.medium).monospacedDigit())
+            .foregroundStyle(.secondary)
+            .padding(.top, 6)
+
+            // Ultra-restrained 4-step hairline rhythm bar
             if store.database.preferences.scheduleMode == .rollingThreeOnOneOff {
-                rollingOrbit(step: plan.stepInBlock, isRest: plan.isRestDay, completed: plan.state == .completed)
+                rollingRhythmRail(step: plan.stepInBlock, isRest: plan.isRestDay, completed: plan.state == .completed)
+                    .padding(.top, 16)
             }
 
             if let done = plan.completedWorkout, !done.exercises.isEmpty {
-                if done.totalCompletedSets > 0 {
-                    Button {
-                        activeModal = .share(done)
-                    } label: {
-                        Label("分享打卡图", systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .gymGlassButton(prominent: !done.isPartial)
-                    .accessibilityIdentifier("share-today-workout")
-                }
-                Button {
-                    store.resumeTodayWorkout(done.id)
-                } label: {
-                    Label(done.isPartial ? "继续训练" : "撤销完成，继续训练", systemImage: "arrow.uturn.backward")
-                        .font(.headline.weight(.bold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .gymGlassButton(prominent: done.isPartial)
-                .accessibilityIdentifier("resume-today-workout")
-            } else if let tmpl = plan.template, plan.completedWorkout == nil {
-                Button {
-                    store.startWorkout(template: tmpl)
-                } label: {
-                    HStack(spacing: 8) {
-                        Image("LaunchMark").renderingMode(.template)
-                            .resizable().scaledToFit().frame(width: 22, height: 19)
-                            .accessibilityHidden(true)
-                        Text("开始今日训练")
-                    }
-                    .font(.headline.weight(.bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                }
-                .gymGlassButton(prominent: true)
-                .tint(EmberTheme.ember)
-                .accessibilityIdentifier("start-workout-button")
-                if plan.state == .ready {
-                    Button {
-                        withAnimation(reduceMotion ? nil : .smooth(duration: 0.32)) {
-                            store.setTemporaryRest(true, on: plan.day)
+                VStack(spacing: 10) {
+                    if done.totalCompletedSets > 0 {
+                        Button {
+                            activeModal = .share(done)
+                        } label: {
+                            Label("分享打卡图", systemImage: "square.and.arrow.up")
+                                .font(.headline.weight(.bold))
+                                .frame(maxWidth: .infinity, minHeight: 46)
                         }
-                    } label: {
-                        Label("今天练不了", systemImage: "moon.stars")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(Color.white.opacity(0.8))
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .contentShape(Rectangle())
+                        .gymGlassButton(prominent: !done.isPartial)
+                        .tint(EmberTheme.ember)
+                        .accessibilityIdentifier("share-today-workout")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("标记今天临时休息，今天内可撤销")
-                    .accessibilityIdentifier("temporary-rest")
+                    Button {
+                        store.resumeTodayWorkout(done.id)
+                    } label: {
+                        Label(done.isPartial ? "继续训练" : "撤销完成，继续训练", systemImage: "arrow.uturn.backward")
+                            .font(.subheadline.weight(.bold))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .gymGlassButton(prominent: done.isPartial)
+                    .accessibilityIdentifier("resume-today-workout")
                 }
-            }
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack(alignment: .topLeading) {
-                Color(red: 14/255, green: 15/255, blue: 20/255)
-                RadialGradient(
-                    colors: [EmberTheme.ember.opacity(plan.isRestDay ? 0.14 : 0.32), Color.clear],
-                    center: .topTrailing,
-                    startRadius: 10,
-                    endRadius: 240
+                .padding(.top, 18)
+            } else if let effective = effectiveTemplate, plan.completedWorkout == nil {
+                // 3-Way Session Mode Rail (Standard / Express ~30m / Boost +1 Set)
+                HStack(spacing: 6) {
+                    sessionModeButton(mode: .standard, title: "标准 · \(stdMinutes)分")
+                    sessionModeButton(mode: .express, title: "极速 · \(expressMinutes)分")
+                    sessionModeButton(mode: .boost, title: "拉满 · +1组")
+                }
+                .padding(4)
+                .background(EmberTheme.subtleGlass(scheme), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75)
+                        .allowsHitTesting(false)
                 )
+                .padding(.top, 16)
+
+                // Signature 17-Stripe Ember CTA Card (exact DNA from D-Edition "余燃")
+                Button {
+                    store.startWorkout(template: effective)
+                } label: {
+                    HStack(alignment: .center, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            HStack(spacing: 6) {
+                                Image("LaunchMark")
+                                    .renderingMode(.template)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 16, height: 13)
+                                    .accessibilityHidden(true)
+                                Text(launchpadCTAKicker(for: effective))
+                                    .font(.caption.weight(.bold).monospacedDigit())
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
+                            }
+                            .foregroundStyle(EmberTheme.emberUmber.opacity(0.92))
+
+                            Text("开始今日训练")
+                                .font(.system(size: 26, weight: .black))
+                                .tracking(-0.5)
+                                .foregroundStyle(EmberTheme.emberEspresso)
+                                .modifier(RestSkewXModifier(degrees: -6.0, anchorHeight: 28))
+                        }
+                        Spacer(minLength: 8)
+                        ZStack {
+                            Circle()
+                                .fill(EmberTheme.emberCircleFill)
+                                .frame(width: 46, height: 46)
+                            RestJumpArrowGlyph(scale: 0.90)
+                        }
+                    }
+                    .padding(.leading, 22)
+                    .padding(.trailing, 20)
+                    .frame(maxWidth: .infinity, minHeight: 102, alignment: .leading)
+                    .background {
+                        RestScheduleCardBackground(cornerRadius: 22)
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .shadow(color: EmberTheme.ember.opacity(scheme == .dark ? 0.24 : 0.16), radius: 18, y: 8)
+                .accessibilityLabel("开始今日训练")
+                .accessibilityHint("进入今日训练记组")
+                .accessibilityIdentifier("start-workout-button")
+                .padding(.top, 14)
+
+                // Quiet secondary action row: Temporary Rest + Inline Warmup Pill
+                HStack(spacing: 10) {
+                    if plan.state == .ready {
+                        Button {
+                            withAnimation(reduceMotion ? nil : .smooth(duration: 0.32)) {
+                                store.setTemporaryRest(true, on: plan.day)
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "moon.stars")
+                                    .font(.caption.weight(.semibold))
+                                Text("今天练不了")
+                                    .font(.footnote.weight(.semibold))
+                                    .lineLimit(1)
+                            }
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 40)
+                            .background(EmberTheme.subtleGlass(scheme), in: Capsule())
+                            .overlay(
+                                Capsule()
+                                    .strokeBorder(EmberTheme.subtleGlassBorder(scheme), lineWidth: 0.8)
+                                    .allowsHitTesting(false)
+                            )
+                            .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("标记今天临时休息，今天内可撤销")
+                        .accessibilityIdentifier("temporary-rest")
+                    }
+
+                    if !warmups.isEmpty {
+                        let teal = EmberTheme.muscleColor(.warmup, scheme: scheme)
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.22)) {
+                                warmupExpanded.toggle()
+                            }
+                        } label: {
+                            HStack(spacing: 7) {
+                                Circle()
+                                    .fill(teal)
+                                    .frame(width: 7, height: 7)
+                                Text("练前分部位热身")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(EmberTheme.primaryInk(scheme))
+                                    .lineLimit(1)
+                                Spacer(minLength: 4)
+                                Text(doneWarmups > 0 ? "\(doneWarmups)/\(warmups.count)" : "\(warmups.count) 项 · 5 分")
+                                    .font(.caption2.weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                Image(systemName: warmupExpanded ? "chevron.up" : "chevron.down")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.horizontal, 14)
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(EmberTheme.card(scheme), in: Capsule())
+                            .overlay(
+                                Capsule()
+                                    .strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.8)
+                                    .allowsHitTesting(false)
+                            )
+                            .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("today-warmup-toggle")
+                    }
+                }
+                .padding(.top, 12)
             }
-            .clipShape(shape)
         }
-        .overlay(
-            shape.strokeBorder(
-                LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0.05)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing),
-                lineWidth: 1
-            )
-            .allowsHitTesting(false)
-        )
-        .shadow(color: EmberTheme.ember.opacity(scheme == .dark ? 0.18 : 0.14), radius: 22, y: 10)
     }
 
-    private func rollingOrbit(step: Int, isRest: Bool, completed: Bool) -> some View {
-        let nodes: [(idx: Int, title: String, icon: String)] = [
-            (1, "胸", "flame.fill"),
-            (2, "背", "figure.strengthtraining.traditional"),
-            (3, "肩", "bolt.fill"),
-            (0, "休", "moon.stars.fill"),
+    private func launchpadCTAKicker(for template: WorkoutTemplate) -> String {
+        switch store.selectedSessionMode {
+        case .express:
+            return "极速精简 · 保留主项与核心"
+        case .boost:
+            if let first = template.exercises.first,
+               let advice = OverloadAdvisor.suggest(
+                   for: first,
+                   before: store.today,
+                   in: store.database.workouts,
+                   catalog: store.exerciseCatalog,
+                   isDeload: template.phaseIndex == 3
+               ),
+               advice.suggestedWeightHalfKg > 0 {
+                return "精力拉满 · 主项加 1 组 · \(WeightFormatter.kgString(fromHalfKg: advice.suggestedWeightHalfKg))"
+            }
+            return "精力拉满 · 主项加 1 组冲量"
+        case .standard:
+            if let first = template.exercises.first,
+               let advice = OverloadAdvisor.suggest(
+                   for: first,
+                   before: store.today,
+                   in: store.database.workouts,
+                   catalog: store.exerciseCatalog,
+                   isDeload: template.phaseIndex == 3
+               ),
+               advice.suggestedWeightHalfKg > 0 {
+                let prev = OverloadAdvisor.lastLog(for: first.exerciseID, before: store.today, in: store.database.workouts)
+                if let prevW = prev?.maxWeightHalfKg, prevW > 0, prevW != advice.suggestedWeightHalfKg {
+                    return "建议主推 \(WeightFormatter.kgString(fromHalfKg: advice.suggestedWeightHalfKg)) · 上次 \(WeightFormatter.kgString(fromHalfKg: prevW))"
+                }
+                return "建议主推 \(WeightFormatter.kgString(fromHalfKg: advice.suggestedWeightHalfKg))"
+            }
+            return "状态就绪 · 点击即刻开练"
+        }
+    }
+
+    private func sessionModeButton(mode: WorkoutSessionMode, title: String) -> some View {
+        let active = store.selectedSessionMode == mode
+        return Button {
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.18)) {
+                store.selectedSessionMode = mode
+            }
+        } label: {
+            Text(title)
+                .font(.caption.weight(.bold).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .foregroundStyle(active ? EmberTheme.primaryInk(scheme) : Color.secondary)
+                .frame(maxWidth: .infinity, minHeight: 32)
+                .background(
+                    active ? EmberTheme.card(scheme) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                )
+                .shadow(color: active ? Color.black.opacity(scheme == .dark ? 0.24 : 0.08) : .clear, radius: 6, y: 2)
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
+        .accessibilityIdentifier("launchpad-mode-\(mode.rawValue)")
+    }
+
+    private func rollingRhythmRail(step: Int, isRest: Bool, completed: Bool) -> some View {
+        let nodes: [(idx: Int, title: String, code: String)] = [
+            (1, "胸", "01"),
+            (2, "背", "02"),
+            (3, "肩", "03"),
+            (0, "休", "04"),
         ]
-        return HStack(spacing: 8) {
+        return HStack(spacing: 10) {
             ForEach(nodes, id: \.idx) { node in
                 let isCurrent = isRest ? (node.idx == 0) : (node.idx == step)
                 let isDone = (isRest && node.idx != 0) || (!isRest && node.idx > 0 && node.idx < step) || (isCurrent && completed)
-                HStack(spacing: 4) {
-                    Image(systemName: isDone ? "checkmark.circle.fill" : node.icon)
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(isCurrent ? EmberTheme.emberGlow : (isDone ? EmberTheme.emberGlow.opacity(0.75) : Color.white.opacity(0.32)))
-                    Text(node.title)
-                        .font(.caption2.weight(isCurrent ? .black : .semibold))
-                        .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(isDone ? 0.78 : 0.45))
+                VStack(alignment: .leading, spacing: 6) {
+                    Capsule()
+                        .fill(isCurrent ? EmberTheme.ember : (isDone ? EmberTheme.ember.opacity(0.45) : EmberTheme.hairline(scheme)))
+                        .frame(height: 3)
+                    HStack(spacing: 4) {
+                        Text(node.title)
+                            .font(.caption2.weight(isCurrent ? .heavy : .semibold))
+                            .foregroundStyle(isCurrent ? EmberTheme.primaryInk(scheme) : Color.secondary)
+                        Spacer(minLength: 2)
+                        if isCurrent {
+                            Text(completed ? "已完" : "今日")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(EmberTheme.accentInk(scheme))
+                        } else if isDone {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(EmberTheme.accentInk(scheme).opacity(0.75))
+                        } else {
+                            Text(node.code)
+                                .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(Color.secondary.opacity(0.65))
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-                .background(
-                    Capsule().fill(isCurrent ? Color.white.opacity(0.16) : Color.white.opacity(0.06))
-                )
-                .overlay(
-                    Capsule().strokeBorder(isCurrent ? EmberTheme.emberGlow.opacity(0.7) : Color.clear, lineWidth: 1)
-                        .allowsHitTesting(false)
-                )
             }
         }
+    }
+
+    private func warmupChecklistPanel(warmups: [ExerciseDefinition]) -> some View {
+        let teal = EmberTheme.muscleColor(.warmup, scheme: scheme)
+        return VStack(spacing: 8) {
+            ForEach(warmups) { item in
+                let isDone = completedWarmupIDs.contains(item.id)
+                HStack(spacing: 10) {
+                    Button {
+                        if completedWarmupDay != store.today {
+                            completedWarmupDay = store.today
+                            completedWarmupIDs.removeAll()
+                        }
+                        if isDone {
+                            completedWarmupIDs.remove(item.id)
+                        } else {
+                            completedWarmupIDs.insert(item.id)
+                        }
+                    } label: {
+                        Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(isDone ? teal : Color.secondary.opacity(0.5))
+                            .frame(width: 30, height: 30)
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        activeModal = .exerciseDetail(item)
+                    } label: {
+                        HStack(spacing: 10) {
+                            OfflinePosterView(
+                                exerciseID: item.id,
+                                mediaStore: store.mediaStore,
+                                width: 52,
+                                height: 38,
+                                cornerRadius: 9,
+                                showPlayBadge: false
+                            )
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.name)
+                                    .font(.footnote.weight(.bold))
+                                    .foregroundStyle(isDone ? Color.secondary : Color.primary)
+                                    .strikethrough(isDone, color: Color.secondary)
+                                    .lineLimit(1)
+                                Text(item.recordingRule)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 2)
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .surfaceCard(padding: 14, radius: 20)
     }
 
     private func preWorkoutWarmupCard(warmups: [ExerciseDefinition]) -> some View {
@@ -487,124 +808,205 @@ struct TrainTabView: View {
     private func templatePreviewList(_ template: WorkoutTemplate) -> some View {
         let exerciseIDs = template.exercises.map(\.exerciseID)
         let status = store.mediaStore.offlineCount(for: exerciseIDs)
+        let trimmedIDs = template.trimmedCanonicalIDs(for: store.selectedSessionMode, catalog: store.exerciseCatalog)
+        let adapted = template.applying(mode: store.selectedSessionMode, catalog: store.exerciseCatalog)
+        let adaptedByCanonical = Dictionary(uniqueKeysWithValues: adapted.exercises.map { ($0.canonicalExerciseID, $0) })
 
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack {
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
                 Text("今日动作")
-                    .font(.title3.weight(.heavy))
+                    .font(.headline.weight(.heavy))
                 Spacer()
-                Text("点文字看详解 · 点播放看示范")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            if status.total > 0 {
-                HStack(spacing: 8) {
+                if status.total > 0 {
                     if status.ready >= status.total {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Color(red: 52/255, green: 211/255, blue: 153/255))
-                        Text("今日示范已离线就绪（\(status.ready)/\(status.total)）")
-                            .font(.caption.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                    } else {
-                        Image(systemName: "icloud.and.arrow.down")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(EmberTheme.accentInk(scheme))
-                        Text("示范视频已离线 \(status.ready) / \(status.total)")
-                            .font(.caption.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        if store.mediaStore.isBatchDownloading {
-                            Text("准备中 \(store.mediaStore.batchDoneCount)/\(store.mediaStore.batchTotalCount)")
-                                .font(.caption2.weight(.bold).monospacedDigit())
-                                .foregroundStyle(EmberTheme.accentInk(scheme))
-                        } else {
-                            Button("下载剩余") {
-                                store.prepareTodayVideosNow()
-                            }
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(EmberTheme.accentInk(scheme))
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("train-download-today-videos")
+                        HStack(spacing: 5) {
+                            Circle()
+                                .fill(Color(red: 52/255, green: 211/255, blue: 153/255))
+                                .frame(width: 6, height: 6)
+                            Text("\(status.ready)/\(status.total) 示范已离线")
+                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(.secondary)
                         }
+                    } else if store.mediaStore.isBatchDownloading {
+                        Text("准备中 \(store.mediaStore.batchDoneCount)/\(store.mediaStore.batchTotalCount)")
+                            .font(.caption2.weight(.bold).monospacedDigit())
+                            .foregroundStyle(EmberTheme.accentInk(scheme))
+                    } else {
+                        Button {
+                            store.prepareTodayVideosNow()
+                        } label: {
+                            HStack(spacing: 5) {
+                                Circle()
+                                    .fill(EmberTheme.ember)
+                                    .frame(width: 6, height: 6)
+                                Text("离线 \(status.ready)/\(status.total) · 下载")
+                                    .font(.caption2.weight(.bold).monospacedDigit())
+                                    .foregroundStyle(EmberTheme.accentInk(scheme))
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("train-download-today-videos")
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(EmberTheme.card(scheme).opacity(0.85), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75)
-                        .allowsHitTesting(false)
-                )
             }
+            .padding(.top, 4)
 
-            ForEach(template.exercises) { planned in
-                if let def = store.exercise(planned.exerciseID) {
-                    let advice = OverloadAdvisor.suggest(
-                        for: planned,
-                        before: store.today,
-                        in: store.database.workouts,
-                        catalog: store.exerciseCatalog,
-                        isDeload: template.phaseIndex == 3
-                    )
-                    let accent = EmberTheme.muscleColor(def.muscle, scheme: scheme)
-                    HStack(spacing: 12) {
-                        Button {
-                            store.openVideo(exerciseID: def.id)
-                        } label: {
-                            OfflinePosterView(exerciseID: def.id, mediaStore: store.mediaStore, width: 68, height: 50, cornerRadius: 12)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("播放\(def.name)示范视频")
+            VStack(spacing: 0) {
+                Rectangle()
+                    .fill(EmberTheme.hairline(scheme))
+                    .frame(height: 0.75)
 
-                        Button {
-                            activeModal = .exerciseDetail(def)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack(spacing: 6) {
-                                    Text(def.name)
-                                        .font(.subheadline.weight(.bold))
-                                        .foregroundStyle(Color.primary)
-                                        .lineLimit(1)
-                                    EmberBadge(text: def.muscle.title, foreground: accent, background: accent.opacity(0.14))
-                                }
-                                HStack(spacing: 8) {
-                                    Text("\(planned.sets) 组 × \(planned.reps) 次")
-                                        .font(.caption.weight(.bold).monospacedDigit())
-                                        .foregroundStyle(Color.primary)
-                                    Text("休 \(WeightFormatter.restLabel(planned.restSeconds))")
-                                        .font(.caption.monospacedDigit())
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let advice {
-                                    Text(advice.badgeText)
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(advice.isUpgrade ? EmberTheme.accentInk(scheme) : Color.secondary)
-                                }
+                ForEach(Array(template.exercises.enumerated()), id: \.element.canonicalExerciseID) { idx, planned in
+                    if let def = store.exercise(planned.exerciseID) {
+                        let isTrimmed = trimmedIDs.contains(planned.canonicalExerciseID)
+                        let effectivePlanned = adaptedByCanonical[planned.canonicalExerciseID] ?? planned
+                        let advice = OverloadAdvisor.suggest(
+                            for: effectivePlanned,
+                            before: store.today,
+                            in: store.database.workouts,
+                            catalog: store.exerciseCatalog,
+                            isDeload: template.phaseIndex == 3
+                        )
+                        let isSwapped = planned.isOverridden
+                        let siblings = Set(template.exercises.enumerated().compactMap { i, item in i == idx ? nil : item.exerciseID })
+
+                        HStack(spacing: 12) {
+                            Button {
+                                store.openVideo(exerciseID: def.id)
+                            } label: {
+                                OfflinePosterView(
+                                    exerciseID: def.id,
+                                    mediaStore: store.mediaStore,
+                                    width: 58,
+                                    height: 43,
+                                    cornerRadius: 10,
+                                    showPlayBadge: false
+                                )
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("preview-detail-\(def.id)")
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("播放\(def.name)示范视频")
 
-                        Button {
-                            store.openVideo(exerciseID: def.id)
-                        } label: {
-                            Image(systemName: "play.circle.fill")
-                                .font(.title3)
-                                .foregroundStyle(EmberTheme.ember.opacity(0.88))
-                                .frame(width: 36, height: 36)
+                            Button {
+                                activeModal = .exerciseDetail(def)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    HStack(spacing: 6) {
+                                        Text(def.name)
+                                            .font(.subheadline.weight(.bold))
+                                            .foregroundStyle(EmberTheme.primaryInk(scheme))
+                                            .strikethrough(isTrimmed, color: .secondary)
+                                            .lineLimit(1)
+                                        Text(def.muscle.title)
+                                            .font(.system(size: 10, weight: .bold))
+                                            .foregroundStyle(.secondary)
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background(EmberTheme.subtleGlass(scheme), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                                        if isSwapped && !isTrimmed {
+                                            Text("已换")
+                                                .font(.system(size: 10, weight: .bold))
+                                                .foregroundStyle(EmberTheme.accentInk(scheme))
+                                                .padding(.horizontal, 5)
+                                                .padding(.vertical, 2)
+                                                .background(EmberTheme.ember.opacity(0.14), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                                        }
+                                    }
+
+                                    if isTrimmed {
+                                        Text("极速模式已精简")
+                                            .font(.caption2.weight(.medium))
+                                            .foregroundStyle(.secondary)
+                                    } else {
+                                        HStack(spacing: 7) {
+                                            Text(def.isTimedHold
+                                                 ? "\(effectivePlanned.sets)组×\(effectivePlanned.reps)秒 · 休\(WeightFormatter.restLabel(effectivePlanned.restSeconds))"
+                                                 : "\(effectivePlanned.sets)×\(effectivePlanned.reps) · 休\(WeightFormatter.restLabel(effectivePlanned.restSeconds))")
+                                                .font(.caption.monospacedDigit())
+                                                .foregroundStyle(.secondary)
+                                            if let advice {
+                                                Text(advice.badgeText)
+                                                    .font(.caption2.weight(.bold))
+                                                    .foregroundStyle(advice.isUpgrade ? EmberTheme.accentInk(scheme) : Color.secondary)
+                                                    .lineLimit(1)
+                                            }
+                                        }
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("preview-detail-\(def.id)")
+
+                            HStack(spacing: 2) {
+                                if !isTrimmed && !store.alternatives(for: def.id).isEmpty {
+                                    let permSiblings = ScientificProgram.permanentSiblingExerciseIDs(
+                                        trackSlotKey: template.trackSlotKey,
+                                        excludingCanonicalID: planned.canonicalExerciseID,
+                                        overrides: store.database.exerciseOverrides,
+                                        catalog: store.exerciseCatalog
+                                    )
+                                    Button {
+                                        activeModal = .swapPlanned(ExerciseSwapContext(
+                                            dayTitle: template.title,
+                                            trackSlotKey: template.trackSlotKey,
+                                            currentExerciseID: def.id,
+                                            canonicalExerciseID: planned.canonicalExerciseID,
+                                            muscle: def.muscle,
+                                            completedSetsCount: 0,
+                                            excludedExerciseIDs: siblings,
+                                            permanentExcludedExerciseIDs: permSiblings,
+                                            allowTodayOnly: true,
+                                            allowPermanent: true,
+                                            defaultScope: .permanent
+                                        ))
+                                    } label: {
+                                        Image(systemName: "arrow.left.arrow.right")
+                                            .font(.system(size: 11, weight: .bold))
+                                            .foregroundStyle(.secondary)
+                                            .frame(width: 32, height: 32)
+                                            .background(EmberTheme.subtleGlass(scheme), in: Circle())
+                                            .overlay(
+                                                Circle()
+                                                    .strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.75)
+                                                    .allowsHitTesting(false)
+                                            )
+                                            .frame(width: 40, height: 40)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("替换\(def.name)")
+                                    .accessibilityIdentifier("preview-swap-\(def.id)")
+                                }
+
+                                Button {
+                                    store.openVideo(exerciseID: def.id)
+                                } label: {
+                                    Image(systemName: "play.fill")
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundStyle(EmberTheme.ember)
+                                        .frame(width: 32, height: 32)
+                                        .background(EmberTheme.ember.opacity(0.11), in: Circle())
+                                        .overlay(
+                                            Circle()
+                                                .strokeBorder(EmberTheme.ember.opacity(0.26), lineWidth: 0.75)
+                                                .allowsHitTesting(false)
+                                        )
+                                        .frame(width: 40, height: 40)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("播放\(def.name)示范")
+                                .accessibilityIdentifier("preview-video-\(def.id)")
+                            }
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("播放\(def.name)示范")
-                        .accessibilityIdentifier("preview-video-\(def.id)")
+                        .padding(.vertical, 12)
+                        .opacity(isTrimmed ? 0.42 : 1.0)
+
+                        Rectangle()
+                            .fill(EmberTheme.hairline(scheme))
+                            .frame(height: 0.75)
                     }
-                    .surfaceCard(padding: 12, radius: 20)
                 }
             }
         }
@@ -762,7 +1164,7 @@ struct TrainTabView: View {
                                     store.removeSet(exerciseIndex: exIndex, setIndex: setIdx)
                                 }
                             },
-                            onSwap: { activeModal = .swapExercise(exIndex) },
+                            onSwap: { activeModal = .swapActive(exIndex) },
                             onInspectDetail: {
                                 if let def = store.exercise(exerciseLog.exerciseID) {
                                     activeModal = .exerciseDetail(def)
@@ -1560,14 +1962,16 @@ private struct InlineSetEditorDock: View {
                                 Text("同步后组")
                                     .font(.caption2.weight(.bold))
                                     .lineLimit(1)
+                                    .fixedSize(horizontal: true, vertical: false)
                             }
                             .foregroundStyle(cascadeRemaining ? EmberTheme.accentInk(scheme) : Color.secondary)
-                            .padding(.horizontal, 9)
+                            .padding(.horizontal, 10)
                             .frame(height: 30)
                             .background(
                                 cascadeRemaining ? EmberTheme.ember.opacity(0.16) : EmberTheme.elevated(scheme),
                                 in: Capsule()
                             )
+                            .fixedSize(horizontal: true, vertical: false)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("inline-cascade-toggle")
@@ -1655,6 +2059,8 @@ private struct InlineSetEditorDock: View {
             commitChange()
         }
         .font(.caption.weight(.bold).monospacedDigit())
+        .lineLimit(1)
+        .minimumScaleFactor(0.82)
         .frame(maxWidth: .infinity, minHeight: 30)
         .foregroundStyle(delta > 0 ? EmberTheme.accentInk(scheme) : Color.primary)
         .background(
@@ -1887,53 +2293,268 @@ private struct ExerciseNoteEditorSheet: View {
     }
 }
 
-// MARK: - Mid-Workout Exercise Swapper
+// MARK: - Unified Exercise Swapper (Today-Only vs Permanent Template Override)
 
-private struct SwapExerciseSheet: View {
-    let current: ExerciseLog
+enum ExerciseSwapScope: Equatable {
+    case todayOnly
+    case permanent
+}
+
+struct ExerciseSwapContext: Identifiable {
+    let id = UUID()
+    let dayTitle: String
+    let trackSlotKey: String
+    let currentExerciseID: String
+    let canonicalExerciseID: String
+    let muscle: MuscleGroup
+    let completedSetsCount: Int
+    let excludedExerciseIDs: Set<String>
+    let permanentExcludedExerciseIDs: Set<String>
+    let allowTodayOnly: Bool
+    let allowPermanent: Bool
+    let defaultScope: ExerciseSwapScope
+}
+
+struct ExerciseSwapSheet: View {
+    let context: ExerciseSwapContext
     let store: AppStore
-    let onSelect: (ExerciseDefinition) -> Void
+    let onApply: (ExerciseDefinition, ExerciseSwapScope) -> Void
+    let onRestoreDefault: ((ExerciseSwapScope) -> Void)?
+
+    @State private var scope: ExerciseSwapScope
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+
+    init(
+        context: ExerciseSwapContext,
+        store: AppStore,
+        onApply: @escaping (ExerciseDefinition, ExerciseSwapScope) -> Void,
+        onRestoreDefault: ((ExerciseSwapScope) -> Void)? = nil
+    ) {
+        self.context = context
+        self.store = store
+        self.onApply = onApply
+        self.onRestoreDefault = onRestoreDefault
+        _scope = State(initialValue: context.defaultScope)
+    }
+
+    private var effectiveScope: ExerciseSwapScope {
+        if !context.allowPermanent { return .todayOnly }
+        if !context.allowTodayOnly { return .permanent }
+        return scope
+    }
+
+    private var activeExcludedIDs: Set<String> {
+        effectiveScope == .permanent
+            ? context.excludedExerciseIDs.union(context.permanentExcludedExerciseIDs)
+            : context.excludedExerciseIDs
+    }
+
+    private var candidateOptions: [ExerciseDefinition] {
+        let excluded = activeExcludedIDs
+        let base = store.alternatives(for: context.currentExerciseID)
+            .filter { $0.id != context.currentExerciseID && !excluded.contains($0.id) }
+        if !base.isEmpty { return base }
+        return store.exerciseCatalog.exercises(in: context.muscle)
+            .filter { $0.id != context.currentExerciseID && !excluded.contains($0.id) }
+    }
 
     var body: some View {
-        let options = store.alternatives(for: current.exerciseID)
-        let doneSets = current.completedAnySetsCount
+        let currentName = store.exercise(context.currentExerciseID)?.name ?? "当前动作"
+        let canonicalName = store.exercise(context.canonicalExerciseID)?.name
+        let options = candidateOptions
+        let canRestoreInCurrentScope = !activeExcludedIDs.contains(context.canonicalExerciseID)
+
         NavigationStack {
-            List {
-                if doneSets > 0 {
-                    Section {
-                        Label("当前动作已完成 \(doneSets) 组，替换后将按新动作重新记组。", systemImage: "exclamationmark.triangle.fill")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.orange)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("替换 · \(currentName)")
+                                .font(.headline.weight(.black))
+                                .foregroundStyle(EmberTheme.primaryInk(scheme))
+                                .lineLimit(1)
+                            Spacer(minLength: 6)
+                            Text(context.dayTitle)
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(EmberTheme.accentInk(scheme))
+                        }
+                        Text("系统会自动加载新动作的历史负重与器械备忘。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                }
-                Section {
-                    ForEach(options) { option in
+
+                    if context.completedSetsCount > 0 {
+                        HStack(spacing: 8) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.orange)
+                            Text("当前动作已完成 \(context.completedSetsCount) 组，替换后将按新动作重新记组。")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.orange)
+                        }
+                        .padding(11)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+
+                    if context.allowTodayOnly && context.allowPermanent {
+                        HStack(spacing: 8) {
+                            scopeCard(
+                                target: .todayOnly,
+                                title: "仅今日替换",
+                                detail: "器械被占，下次自动恢复",
+                                id: "swap-scope-today"
+                            )
+                            scopeCard(
+                                target: .permanent,
+                                title: "以后永久替换",
+                                detail: "\(context.dayTitle)默认采用，随时还原",
+                                id: "swap-scope-permanent"
+                            )
+                        }
+                    } else if context.allowPermanent {
+                        Text("将永久替换后续\(context.dayTitle)中的该动作，随时可一键还原官方默认。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    if let onRestoreDefault, let canonicalName,
+                       context.currentExerciseID != context.canonicalExerciseID,
+                       canRestoreInCurrentScope {
+                        let restoreTitle = effectiveScope == .permanent
+                            ? "永久还原官方默认（\(canonicalName)）"
+                            : "仅今日还原默认（\(canonicalName)）"
                         Button {
-                            onSelect(option)
+                            onRestoreDefault(effectiveScope)
                         } label: {
-                            HStack(spacing: 12) {
-                                OfflinePosterView(exerciseID: option.id, mediaStore: store.mediaStore, width: 56, height: 42, cornerRadius: 10)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(option.name).font(.headline).foregroundStyle(Color.primary)
-                                    Text("\(option.equipmentSummary) · 休 \(WeightFormatter.restLabel(option.defaultRestSeconds))")
-                                        .font(.caption).foregroundStyle(.secondary)
+                            HStack(spacing: 8) {
+                                Image(systemName: "arrow.uturn.backward.circle.fill")
+                                    .font(.subheadline.weight(.bold))
+                                Text(restoreTitle)
+                                    .font(.subheadline.weight(.bold))
+                                    .lineLimit(1)
+                                Spacer()
+                            }
+                            .foregroundStyle(EmberTheme.accentInk(scheme))
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(EmberTheme.ember.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(EmberTheme.ember.opacity(0.32), lineWidth: 0.9)
+                                    .allowsHitTesting(false)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("swap-restore-default")
+                    }
+
+                    VStack(spacing: 0) {
+                        Rectangle()
+                            .fill(EmberTheme.hairline(scheme))
+                            .frame(height: 0.75)
+
+                        if options.isEmpty {
+                            Text("当前暂无可替换的同肌群动作。")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .padding(.vertical, 24)
+                        } else {
+                            ForEach(options) { option in
+                                HStack(spacing: 12) {
+                                    OfflinePosterView(
+                                        exerciseID: option.id,
+                                        mediaStore: store.mediaStore,
+                                        width: 58,
+                                        height: 43,
+                                        cornerRadius: 10,
+                                        showPlayBadge: false
+                                    )
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(option.name)
+                                            .font(.subheadline.weight(.bold))
+                                            .foregroundStyle(EmberTheme.primaryInk(scheme))
+                                            .lineLimit(1)
+                                        Text("\(option.subRegion.isEmpty ? option.muscle.title : option.subRegion) · \(option.equipmentSummary) · 休 \(WeightFormatter.restLabel(option.defaultRestSeconds))")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                    Spacer(minLength: 6)
+                                    Button {
+                                        onApply(option, effectiveScope)
+                                    } label: {
+                                        Text("替换")
+                                            .font(.caption.weight(.black))
+                                            .foregroundStyle(EmberTheme.emberEspresso)
+                                            .padding(.horizontal, 14)
+                                            .frame(height: 32)
+                                            .background(EmberTheme.ember, in: Capsule())
+                                            .frame(minHeight: 44)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("替换为\(option.name)")
+                                    .accessibilityIdentifier("swap-option-\(option.id)")
                                 }
+                                .padding(.vertical, 7)
+
+                                Rectangle()
+                                    .fill(EmberTheme.hairline(scheme))
+                                    .frame(height: 0.75)
                             }
                         }
                     }
-                } header: {
-                    Text("同肌群推荐替代（\(current.muscle.title)）")
-                } footer: {
-                    Text("优先推荐相同动作模式与器械，切换后自动读取新动作的历史负重。")
                 }
+                .padding(.horizontal, 18)
+                .padding(.top, 12)
+                .padding(.bottom, 28)
             }
+            .background { AtmosphericBackdrop() }
             .navigationTitle("替换动作")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("关闭") { dismiss() }
+                        .accessibilityIdentifier("swap-sheet-close")
+                }
             }
         }
+    }
+
+    private func scopeCard(target: ExerciseSwapScope, title: String, detail: String, id: String) -> some View {
+        let active = scope == target
+        return Button {
+            withAnimation(.snappy(duration: 0.16)) { scope = target }
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.caption.weight(.black))
+                    .foregroundStyle(EmberTheme.primaryInk(scheme))
+                Text(detail)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 62, alignment: .topLeading)
+            .background(
+                active ? EmberTheme.ember.opacity(scheme == .dark ? 0.15 : 0.11) : EmberTheme.subtleGlass(scheme),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(active ? EmberTheme.ember : EmberTheme.hairline(scheme), lineWidth: active ? 1.2 : 0.8)
+                    .allowsHitTesting(false)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
+        .accessibilityIdentifier(id)
     }
 }
 

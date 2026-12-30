@@ -49,6 +49,26 @@ public enum BackupImporter {
             }
             db.exerciseNotes = mergedNotes.isEmpty ? nil : mergedNotes
         }
+        if let incomingOverrides = incoming.exerciseOverrides, !incomingOverrides.isEmpty {
+            var mergedOverrides = db.exerciseOverrides ?? [:]
+            for slotKey in incomingOverrides.keys.sorted() {
+                guard let exerciseID = incomingOverrides[slotKey],
+                      !slotKey.isEmpty, !exerciseID.isEmpty,
+                      mergedOverrides[slotKey] == nil else { continue }
+                let parts = slotKey.components(separatedBy: "::")
+                if parts.count == 2,
+                   !ScientificProgram.validatePermanentOverride(
+                       trackSlotKey: parts[0],
+                       canonicalExerciseID: parts[1],
+                       replacementID: exerciseID,
+                       existingOverrides: mergedOverrides
+                   ) {
+                    continue
+                }
+                mergedOverrides[slotKey] = exerciseID
+            }
+            db.exerciseOverrides = mergedOverrides.isEmpty ? nil : mergedOverrides
+        }
         let existingSuppIDs = Set(db.supplements.map(\.id))
         for item in incoming.supplements where !existingSuppIDs.contains(item.id) {
             db.supplements.append(item)

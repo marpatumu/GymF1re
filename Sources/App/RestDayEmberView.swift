@@ -340,7 +340,7 @@ private struct RestNextWorkoutCard: View {
     }
 }
 
-private struct RestScheduleCardBackground: View {
+struct RestScheduleCardBackground: View {
     let cornerRadius: CGFloat
 
     var body: some View {
@@ -440,35 +440,23 @@ struct UpcomingWorkoutPreviewSheet: View {
     }
 
     private func heroSummaryCard(_ template: WorkoutTemplate) -> some View {
-        let phase = MesocyclePhase(index: template.phaseIndex)
-        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
 
         return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                Text(dayHeadline)
-                    .font(.caption.monospaced().weight(.bold))
-                    .foregroundStyle(Color.white.opacity(0.68))
-                Spacer(minLength: 4)
-                EmberBadge(
-                    text: "\(phase.code) \(phase.title)",
-                    foreground: Color.white,
-                    background: Color.white.opacity(0.14)
-                )
-            }
+            Text(dayHeadline)
+                .font(.caption.monospaced().weight(.bold))
+                .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 5) {
-                Text(template.title)
-                    .font(.system(size: 28, weight: .black))
-                    .foregroundStyle(Color.white)
-                Text("\(template.exercises.count) 个动作 · \(template.totalSets) 组 · 约 \(template.estimatedMinutes) 分钟")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(EmberTheme.emberGlow)
-                if !template.subtitle.isEmpty {
-                    Text(template.subtitle)
-                        .font(.caption)
-                        .foregroundStyle(Color.white.opacity(0.68))
-                        .padding(.top, 2)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(template.title)
+                        .font(.system(size: 30, weight: .black))
+                        .foregroundStyle(EmberTheme.primaryInk(scheme))
+                    EmberDoubleSlashGlyph(height: 22, color: EmberTheme.emberSlash(scheme))
                 }
+                Text("\(template.exercises.count) 个动作 · \(template.totalSets) 组 · 约 \(template.estimatedMinutes) 分钟")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(EmberTheme.accentInk(scheme))
             }
 
             if isTemporaryRest {
@@ -500,28 +488,10 @@ struct UpcomingWorkoutPreviewSheet: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack(alignment: .topLeading) {
-                Color(red: 14/255, green: 15/255, blue: 20/255)
-                RadialGradient(
-                    colors: [EmberTheme.ember.opacity(0.30), Color.clear],
-                    center: .topTrailing,
-                    startRadius: 10,
-                    endRadius: 230
-                )
-            }
-            .clipShape(shape)
-        }
+        .background(EmberTheme.card(scheme), in: shape)
         .overlay(
-            shape.strokeBorder(
-                LinearGradient(
-                    colors: [Color.white.opacity(0.20), Color.white.opacity(0.05)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: 1
-            )
-            .allowsHitTesting(false)
+            shape.strokeBorder(EmberTheme.hairline(scheme), lineWidth: 0.85)
+                .allowsHitTesting(false)
         )
     }
 
@@ -577,7 +547,7 @@ struct UpcomingWorkoutPreviewSheet: View {
                                     EmberBadge(text: def.muscle.title, foreground: accent, background: accent.opacity(0.14))
                                 }
                                 HStack(spacing: 8) {
-                                    Text("\(planned.sets) 组 × \(planned.reps) 次")
+                                    Text("\(planned.sets) 组 × \(planned.reps) \(def.targetUnitLabel)")
                                         .font(.caption.weight(.bold).monospacedDigit())
                                         .foregroundStyle(Color.primary)
                                     Text("休 \(WeightFormatter.restLabel(planned.restSeconds))")
@@ -607,7 +577,7 @@ struct UpcomingWorkoutPreviewSheet: View {
 
 // MARK: - Vector Glyphs (Exact Paths from 设计包 date-glyphs.json & 组件/*.svg)
 
-private struct RestSkewXModifier: ViewModifier {
+struct RestSkewXModifier: ViewModifier {
     let degrees: Double
     let anchorHeight: CGFloat
 
@@ -619,7 +589,38 @@ private struct RestSkewXModifier: ViewModifier {
     }
 }
 
-private struct RestVectorDateView: View {
+struct EmberDoubleSlashGlyph: View {
+    let height: CGFloat
+    let color: Color
+
+    var body: some View {
+        Canvas { context, size in
+            let w = size.width
+            let h = size.height
+            let slant = w * 0.36
+            let barW = w * 0.24
+            var p = Path()
+            // First slash
+            p.move(to: CGPoint(x: slant, y: 0))
+            p.addLine(to: CGPoint(x: slant + barW, y: 0))
+            p.addLine(to: CGPoint(x: barW, y: h))
+            p.addLine(to: CGPoint(x: 0, y: h))
+            p.closeSubpath()
+            // Second slash
+            let offset = w * 0.40
+            p.move(to: CGPoint(x: offset + slant, y: 0))
+            p.addLine(to: CGPoint(x: offset + slant + barW, y: 0))
+            p.addLine(to: CGPoint(x: offset + barW, y: h))
+            p.addLine(to: CGPoint(x: offset, y: h))
+            p.closeSubpath()
+            context.fill(p, with: .color(color))
+        }
+        .frame(width: height * 1.15, height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+struct RestVectorDateView: View {
     let text: String
     let capHeight: CGFloat
     let horizontalScale: CGFloat
@@ -740,7 +741,7 @@ private struct RestRestoreArrowGlyph: View {
     }
 }
 
-private struct RestJumpArrowGlyph: View {
+struct RestJumpArrowGlyph: View {
     let scale: CGFloat
 
     var body: some View {

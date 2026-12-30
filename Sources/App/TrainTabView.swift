@@ -683,6 +683,7 @@ struct TrainTabView: View {
             }
         }
         .surfaceCard(padding: 16, radius: 24)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("active-workout-header")
     }
 
@@ -1586,19 +1587,16 @@ private struct InlineSetEditorDock: View {
                     ForEach(["1", "2", "3", "4", "5"], id: \.self) { digit in
                         numKey(digit) { appendDigit(digit) }
                     }
-                    numKey("⌫", systemImage: "delete.left") { handleBackspace() }
-                        .accessibilityIdentifier("inline-key-backspace")
+                    numKey("⌫", systemImage: "delete.left", id: "inline-key-backspace") { handleBackspace() }
                 }
                 HStack(spacing: 6) {
                     ForEach(["6", "7", "8", "9", "0"], id: \.self) { digit in
                         numKey(digit) { appendDigit(digit) }
                     }
                     if target.field == .weight {
-                        numKey(".5") { toggleHalfKg() }
-                            .accessibilityIdentifier("inline-key-half")
+                        numKey(".5", id: "inline-key-half") { toggleHalfKg() }
                     } else {
-                        numKey("清空") { clearCurrentValue() }
-                            .accessibilityIdentifier("inline-key-clear")
+                        numKey("清空", id: "inline-key-clear") { clearCurrentValue() }
                     }
                 }
             }
@@ -1617,6 +1615,7 @@ private struct InlineSetEditorDock: View {
         .shadow(color: Color.black.opacity(scheme == .dark ? 0.45 : 0.14), radius: 18, y: -4)
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("inline-editor-dock")
         .onAppear(perform: syncFromStore)
         .onChange(of: target) { _, _ in syncFromStore() }
@@ -1666,7 +1665,7 @@ private struct InlineSetEditorDock: View {
         .accessibilityIdentifier("inline-step-\(label)")
     }
 
-    private func numKey(_ label: String, systemImage: String? = nil, action: @escaping () -> Void) -> some View {
+    private func numKey(_ label: String, systemImage: String? = nil, id: String? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Group {
                 if let systemImage {
@@ -1682,7 +1681,7 @@ private struct InlineSetEditorDock: View {
             .background(EmberTheme.elevated(scheme), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("inline-key-\(label)")
+        .accessibilityIdentifier(id ?? "inline-key-\(label)")
     }
 
     private func syncFromStore() {

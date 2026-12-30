@@ -707,7 +707,7 @@ struct TrainTabView: View {
                         store: store
                     ) {
                         withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) {
-                            expandedCompletedIDs.insert(exerciseLog.id)
+                            _ = expandedCompletedIDs.insert(exerciseLog.id)
                         }
                     }
                 } else {
@@ -781,7 +781,7 @@ struct TrainTabView: View {
                                 setInlineEdit(nil)
                             }
                             withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) {
-                                expandedCompletedIDs.remove(exerciseLog.id)
+                                _ = expandedCompletedIDs.remove(exerciseLog.id)
                             }
                         } : nil
                     )

@@ -85,7 +85,7 @@ struct TrainTabView: View {
                         }
                         .padding(.horizontal, 18)
                         .padding(.top, 8)
-                        .padding(.bottom, 36)
+                        .padding(.bottom, store.database.activeWorkout != nil ? 110 : 36)
                     }
                     .background { AtmosphericBackdrop() }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -673,19 +673,12 @@ struct TrainTabView: View {
                 }
                 Spacer(minLength: 4)
 
-                TimelineView(.periodic(from: active.startedAt, by: 1)) { context in
-                    let elapsed = max(0, Int(context.date.timeIntervalSince(active.startedAt)))
-                    HStack(spacing: 4) {
-                        Image(systemName: "clock.fill")
-                            .font(.caption2.weight(.bold))
-                        Text(Self.formatElapsed(elapsed))
-                            .font(.caption.weight(.bold).monospacedDigit())
+                if AppStore.isUITesting {
+                    elapsedTimerPill(seconds: max(0, Int(Date().timeIntervalSince(active.startedAt))))
+                } else {
+                    TimelineView(.periodic(from: active.startedAt, by: 1)) { context in
+                        elapsedTimerPill(seconds: max(0, Int(context.date.timeIntervalSince(active.startedAt))))
                     }
-                    .foregroundStyle(EmberTheme.accentInk(scheme))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(EmberTheme.ember.opacity(0.14), in: Capsule())
-                    .accessibilityIdentifier("active-elapsed-timer")
                 }
             }
         }
@@ -693,131 +686,158 @@ struct TrainTabView: View {
         .accessibilityIdentifier("active-workout-header")
     }
 
-    private func activeExercisesList(_ active: ActiveWorkout, scrollProxy: ScrollViewProxy) -> some View {
-        ForEach(Array(active.exercises.enumerated()), id: \.element.id) { exIndex, exerciseLog in
-            let isAllDone = exerciseLog.isAllTargetSetsDone
-            let isCollapsed = isAllDone
-                && !expandedCompletedIDs.contains(exerciseLog.id)
-                && inlineEditTarget?.exerciseIndex != exIndex
+    private func elapsedTimerPill(seconds: Int) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: "clock.fill")
+                .font(.caption2.weight(.bold))
+            Text(Self.formatElapsed(seconds))
+                .font(.caption.weight(.bold).monospacedDigit())
+        }
+        .foregroundStyle(EmberTheme.accentInk(scheme))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(EmberTheme.ember.opacity(0.14), in: Capsule())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("已练时长 \(Self.formatElapsed(seconds))")
+        .accessibilityIdentifier("active-elapsed-timer")
+    }
 
-            Group {
-                if isCollapsed {
-                    CollapsedExerciseCard(
-                        exerciseLog: exerciseLog,
-                        store: store
-                    ) {
-                        withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) {
-                            _ = expandedCompletedIDs.insert(exerciseLog.id)
+    private func activeExercisesList(_ active: ActiveWorkout, scrollProxy: ScrollViewProxy) -> some View {
+        VStack(spacing: 12) {
+            ForEach(Array(active.exercises.enumerated()), id: \.element.id) { exIndex, exerciseLog in
+                let isAllDone = exerciseLog.isAllTargetSetsDone
+                let isCollapsed = isAllDone
+                    && !expandedCompletedIDs.contains(exerciseLog.id)
+                    && inlineEditTarget?.exerciseIndex != exIndex
+
+                Group {
+                    if isCollapsed {
+                        CollapsedExerciseCard(
+                            exerciseLog: exerciseLog,
+                            store: store
+                        ) {
+                            withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) {
+                                _ = expandedCompletedIDs.insert(exerciseLog.id)
+                            }
                         }
-                    }
-                } else {
-                    ActiveExerciseCard(
-                        exerciseIndex: exIndex,
-                        totalExercises: active.exercises.count,
-                        exerciseLog: exerciseLog,
-                        previousLog: OverloadAdvisor.lastLog(for: exerciseLog.exerciseID, before: active.day, in: store.database.workouts),
-                        noteText: store.exerciseNote(for: exerciseLog.exerciseID),
-                        activeEditTarget: inlineEditTarget?.exerciseIndex == exIndex ? inlineEditTarget : nil,
-                        store: store,
-                        onTapSetLoad: { setIdx, field in
-                            setInlineEdit(SetEditTarget(exerciseIndex: exIndex, setIndex: setIdx, field: field))
-                            if exerciseLog.sets.indices.contains(setIdx) {
-                                let rowID = "set-row-\(exerciseLog.id.uuidString)-\(exerciseLog.sets[setIdx].id.uuidString)"
-                                Task { @MainActor in
-                                    try? await Task.sleep(for: .milliseconds(70))
-                                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
-                                        scrollProxy.scrollTo(rowID, anchor: .center)
+                    } else {
+                        ActiveExerciseCard(
+                            exerciseIndex: exIndex,
+                            totalExercises: active.exercises.count,
+                            exerciseLog: exerciseLog,
+                            previousLog: OverloadAdvisor.lastLog(for: exerciseLog.exerciseID, before: active.day, in: store.database.workouts),
+                            noteText: store.exerciseNote(for: exerciseLog.exerciseID),
+                            activeEditTarget: inlineEditTarget?.exerciseIndex == exIndex ? inlineEditTarget : nil,
+                            store: store,
+                            onTapSetLoad: { setIdx, field in
+                                setInlineEdit(SetEditTarget(exerciseIndex: exIndex, setIndex: setIdx, field: field))
+                                if exerciseLog.sets.indices.contains(setIdx) {
+                                    let rowID = "set-row-\(exerciseLog.id.uuidString)-\(exerciseLog.sets[setIdx].id.uuidString)"
+                                    Task { @MainActor in
+                                        try? await Task.sleep(for: .milliseconds(70))
+                                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
+                                            scrollProxy.scrollTo(rowID, anchor: .center)
+                                        }
                                     }
                                 }
-                            }
-                        },
-                        onToggleSetCompletion: { setIdx in
-                            let willBeCompleted = !exerciseLog.sets[setIdx].isCompleted
-                            if !willBeCompleted {
-                                expandedCompletedIDs.remove(exerciseLog.id)
-                            }
-                            if inlineEditTarget?.exerciseIndex == exIndex && inlineEditTarget?.setIndex == setIdx {
-                                setInlineEdit(nil)
-                            }
-                            withAnimation(reduceMotion ? nil : .smooth(duration: 0.26)) {
-                                store.toggleSetCompletion(exerciseIndex: exIndex, setIndex: setIdx)
-                            }
-                        },
-                        onDeleteSet: { setIdx in
-                            if inlineEditTarget?.exerciseIndex == exIndex {
-                                setInlineEdit(nil)
-                            }
-                            withAnimation(reduceMotion ? nil : .smooth(duration: 0.22)) {
-                                store.removeSet(exerciseIndex: exIndex, setIndex: setIdx)
-                            }
-                        },
-                        onSwap: { activeModal = .swapExercise(exIndex) },
-                        onInspectDetail: {
-                            if let def = store.exercise(exerciseLog.exerciseID) {
-                                activeModal = .exerciseDetail(def)
-                            }
-                        },
-                        onEditNote: {
-                            activeModal = .editNote(id: exerciseLog.exerciseID, name: exerciseLog.exerciseName)
-                        },
-                        onMove: { delta in
-                            setInlineEdit(nil)
-                            withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) {
-                                store.moveExercise(at: exIndex, by: delta)
-                            }
-                        },
-                        onRemove: {
-                            if exerciseLog.completedAnySetsCount > 0 {
-                                pendingRemoveExerciseIndex = exIndex
-                            } else {
+                            },
+                            onToggleSetCompletion: { setIdx in
+                                let willBeCompleted = !exerciseLog.sets[setIdx].isCompleted
+                                if !willBeCompleted {
+                                    expandedCompletedIDs.remove(exerciseLog.id)
+                                }
+                                if inlineEditTarget?.exerciseIndex == exIndex && inlineEditTarget?.setIndex == setIdx {
+                                    setInlineEdit(nil)
+                                }
+                                withAnimation(reduceMotion ? nil : .smooth(duration: 0.26)) {
+                                    store.toggleSetCompletion(exerciseIndex: exIndex, setIndex: setIdx)
+                                }
+                            },
+                            onDeleteSet: { setIdx in
+                                if inlineEditTarget?.exerciseIndex == exIndex {
+                                    setInlineEdit(nil)
+                                }
+                                withAnimation(reduceMotion ? nil : .smooth(duration: 0.22)) {
+                                    store.removeSet(exerciseIndex: exIndex, setIndex: setIdx)
+                                }
+                            },
+                            onSwap: { activeModal = .swapExercise(exIndex) },
+                            onInspectDetail: {
+                                if let def = store.exercise(exerciseLog.exerciseID) {
+                                    activeModal = .exerciseDetail(def)
+                                }
+                            },
+                            onEditNote: {
+                                activeModal = .editNote(id: exerciseLog.exerciseID, name: exerciseLog.exerciseName)
+                            },
+                            onMove: { delta in
                                 setInlineEdit(nil)
                                 withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) {
-                                    store.removeExerciseFromActiveWorkout(at: exIndex)
+                                    store.moveExercise(at: exIndex, by: delta)
                                 }
-                            }
-                        },
-                        onCollapse: isAllDone ? {
-                            if inlineEditTarget?.exerciseIndex == exIndex {
-                                setInlineEdit(nil)
-                            }
-                            withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) {
-                                _ = expandedCompletedIDs.remove(exerciseLog.id)
-                            }
-                        } : nil
-                    )
+                            },
+                            onRemove: {
+                                if exerciseLog.completedAnySetsCount > 0 {
+                                    pendingRemoveExerciseIndex = exIndex
+                                } else {
+                                    setInlineEdit(nil)
+                                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) {
+                                        store.removeExerciseFromActiveWorkout(at: exIndex)
+                                    }
+                                }
+                            },
+                            onCollapse: isAllDone ? {
+                                if inlineEditTarget?.exerciseIndex == exIndex {
+                                    setInlineEdit(nil)
+                                }
+                                withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) {
+                                    _ = expandedCompletedIDs.remove(exerciseLog.id)
+                                }
+                            } : nil
+                        )
+                    }
                 }
+                .id(exerciseLog.id)
             }
-            .id(exerciseLog.id)
         }
     }
 
     private func activeFooterActions(_ active: ActiveWorkout) -> some View {
-        VStack(spacing: 12) {
-            Button {
-                activeModal = .addExercise
-            } label: {
-                Label("从动作库添加动作", systemImage: "plus.circle.fill")
-                    .font(.subheadline.weight(.bold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .gymGlassButton(prominent: false)
-            .accessibilityIdentifier("active-add-exercise-button")
+        let allCompleted = active.completedSetsCount >= active.totalTargetSets && active.totalTargetSets > 0
+        let addExerciseButton = Button {
+            activeModal = .addExercise
+        } label: {
+            Label("从动作库添加动作", systemImage: "plus.circle.fill")
+                .font(.subheadline.weight(.bold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .gymGlassButton(prominent: false)
+        .accessibilityIdentifier("active-add-exercise-button")
 
-            Button {
-                store.finishActiveWorkout()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill")
-                    Text(active.completedSetsCount >= active.totalTargetSets ? "完成本次训练" : "今天先练到这，保存 \(active.completedSetsCount) 组")
-                }
-                .font(.headline.weight(.bold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+        let finishButton = Button {
+            store.finishActiveWorkout()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill")
+                Text(allCompleted ? "完成本次训练" : "今天先练到这，保存 \(active.completedSetsCount) 组")
             }
-            .gymGlassButton(prominent: true)
-            .tint(EmberTheme.ember)
-            .disabled(active.completedSetsCount == 0)
-            .accessibilityIdentifier("finish-workout-button")
+            .font(.headline.weight(.bold))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+        }
+        .gymGlassButton(prominent: true)
+        .tint(EmberTheme.ember)
+        .disabled(active.completedSetsCount == 0)
+        .accessibilityIdentifier("finish-workout-button")
+
+        return VStack(spacing: 12) {
+            if allCompleted {
+                finishButton
+                addExerciseButton
+            } else {
+                addExerciseButton
+                finishButton
+            }
 
             Button(active.previousCompletion == nil ? "放弃本次训练" : "放弃本次修改", role: .destructive) {
                 confirmingDiscard = true

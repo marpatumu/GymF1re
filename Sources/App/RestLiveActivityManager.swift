@@ -26,7 +26,27 @@ final class RestLiveActivityManager {
         #endif
     }
 
+    func activeOngoingActivityState() -> (workoutTitle: String, state: GymF1reRestAttributes.ContentState)? {
+        #if canImport(ActivityKit) && os(iOS)
+        guard !AppStore.isUITesting else { return nil }
+        let now = Date()
+        guard let act = Activity<GymF1reRestAttributes>.activities.first(where: {
+            ($0.activityState == .active || $0.activityState == .stale)
+                && !$0.content.state.isFinished
+                && $0.content.state.endDate > now
+        }) else {
+            return nil
+        }
+        return (act.attributes.workoutTitle, act.content.state)
+        #else
+        return nil
+        #endif
+    }
+
     func startOrUpdate(
+        sessionID: String,
+        sourceExerciseLogID: String = "",
+        isExerciseTransition: Bool = false,
         workoutTitle: String,
         exerciseName: String,
         setProgress: String,
@@ -42,6 +62,9 @@ final class RestLiveActivityManager {
         }
 
         let state = GymF1reRestAttributes.ContentState(
+            sessionID: sessionID,
+            sourceExerciseLogID: sourceExerciseLogID,
+            isExerciseTransition: isExerciseTransition,
             exerciseName: exerciseName,
             setProgress: setProgress,
             startDate: startDate,
@@ -82,7 +105,14 @@ final class RestLiveActivityManager {
         #endif
     }
 
-    func finish(exerciseName: String, setProgress: String, totalSeconds: Int) {
+    func finish(
+        sessionID: String,
+        sourceExerciseLogID: String = "",
+        isExerciseTransition: Bool = false,
+        exerciseName: String,
+        setProgress: String,
+        totalSeconds: Int
+    ) {
         #if canImport(ActivityKit) && os(iOS)
         guard !AppStore.isUITesting else { return }
         operation?.cancel()
@@ -90,6 +120,9 @@ final class RestLiveActivityManager {
         guard !activities.isEmpty else { return }
         let now = Date()
         let finalState = GymF1reRestAttributes.ContentState(
+            sessionID: sessionID,
+            sourceExerciseLogID: sourceExerciseLogID,
+            isExerciseTransition: isExerciseTransition,
             exerciseName: exerciseName,
             setProgress: setProgress,
             startDate: now.addingTimeInterval(-TimeInterval(max(1, totalSeconds))),

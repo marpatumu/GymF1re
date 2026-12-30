@@ -483,6 +483,42 @@ public struct ExerciseLog: Codable, Identifiable, Equatable, Sendable {
     public var bestEstimatedOneRMHalfKg: Int {
         completedWorkingSets.map(\.estimatedOneRMHalfKg).max() ?? 0
     }
+
+    public func workingOrdinal(at setIndex: Int) -> Int? {
+        guard sets.indices.contains(setIndex) else { return nil }
+        if muscle == .warmup { return setIndex + 1 }
+        guard !sets[setIndex].isWarmup else { return nil }
+        var ord = 0
+        for idx in 0...setIndex where !sets[idx].isWarmup {
+            ord += 1
+        }
+        return ord
+    }
+
+    public func setShortBadge(at setIndex: Int) -> String {
+        guard sets.indices.contains(setIndex) else { return "\(setIndex + 1)" }
+        if muscle != .warmup && sets[setIndex].isWarmup { return "W" }
+        return "\(workingOrdinal(at: setIndex) ?? (setIndex + 1))"
+    }
+
+    public func setDisplayLabel(at setIndex: Int) -> String {
+        guard sets.indices.contains(setIndex) else { return "第 \(setIndex + 1) 组" }
+        if muscle == .warmup { return "热身第 \(setIndex + 1) 组" }
+        if sets[setIndex].isWarmup { return "热身组 W" }
+        return "第 \(workingOrdinal(at: setIndex) ?? (setIndex + 1)) 组"
+    }
+
+    public func completedWorkingSet(forWorkingOrdinal ordinal: Int) -> SetEntry? {
+        guard muscle != .warmup, ordinal >= 1 else { return nil }
+        var currentOrdinal = 0
+        for set in sets where !set.isWarmup {
+            currentOrdinal += 1
+            if currentOrdinal == ordinal {
+                return set.isCompleted ? set : nil
+            }
+        }
+        return nil
+    }
 }
 
 public struct ActiveWorkout: Codable, Identifiable, Equatable, Sendable {
@@ -630,6 +666,7 @@ public struct GymF1reDatabase: Codable, Equatable, Sendable {
     public static let formatName = "gymf1re-backup"
     public static let currentVersion = 1
     public static let maxBytes = 16 * 1024 * 1024
+    public static let maxExerciseNoteLength = 80
 
     public var format: String
     public var version: Int
@@ -637,11 +674,13 @@ public struct GymF1reDatabase: Codable, Equatable, Sendable {
     public var workouts: [CompletedWorkout]
     public var activeWorkout: ActiveWorkout?
     public var temporaryRestDays: Set<Day>?
+    public var exerciseNotes: [String: String]?
     public var supplements: [SupplementItem]
     public var supplementLogs: [SupplementLog]
     public var preferences: UserPreferences
 
     public init(started: Day = Day(), workouts: [CompletedWorkout] = [], activeWorkout: ActiveWorkout? = nil,
+                exerciseNotes: [String: String]? = nil,
                 supplements: [SupplementItem] = SupplementItem.starter, supplementLogs: [SupplementLog] = [],
                 preferences: UserPreferences = UserPreferences()) {
         self.format = Self.formatName
@@ -649,9 +688,14 @@ public struct GymF1reDatabase: Codable, Equatable, Sendable {
         self.started = started
         self.workouts = workouts
         self.activeWorkout = activeWorkout
+        self.exerciseNotes = exerciseNotes
         self.supplements = supplements
         self.supplementLogs = supplementLogs
         self.preferences = preferences
+    }
+
+    public func note(for exerciseID: String) -> String {
+        exerciseNotes?[exerciseID] ?? ""
     }
 
     public func isTemporaryRest(_ day: Day) -> Bool {

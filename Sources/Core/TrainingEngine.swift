@@ -343,21 +343,34 @@ public enum RestIntervalAdvisor {
     public static let maximumExerciseTransitionSeconds = 210
 
     /// Compute the rest timer plan right after a set is marked completed.
-    /// - Intra-exercise set: uses `exercise.restSeconds`.
+    /// - Warmup set (`W`) on a working exercise: grants a crisp 45s prep rest without interfering with working sets.
+    /// - Intra-exercise working set: uses `exercise.restSeconds`.
     /// - Final set of an exercise with another unfinished exercise remaining: grants a longer station-transition rest.
     /// - Final set of the entire workout (no unfinished exercises left): returns `nil` so no unnecessary timer starts.
-    public static func planAfterCompletingSet(in exercises: [ExerciseLog], exerciseIndex: Int) -> RestTransitionPlan? {
+    public static func planAfterCompletingSet(
+        in exercises: [ExerciseLog],
+        exerciseIndex: Int,
+        completedSetIsWarmup: Bool = false
+    ) -> RestTransitionPlan? {
         guard exercises.indices.contains(exerciseIndex) else { return nil }
         let ex = exercises[exerciseIndex]
-        let isWarmup = ex.muscle == .warmup
-        let doneSets = isWarmup ? ex.completedAnySetsCount : ex.completedWorkingSets.count
-        let totalSets = max(1, isWarmup ? ex.sets.count : ex.sets.filter { !$0.isWarmup }.count)
+        let isWarmupExercise = ex.muscle == .warmup
+        if completedSetIsWarmup && !isWarmupExercise {
+            return RestTransitionPlan(
+                seconds: 45,
+                exerciseName: ex.exerciseName,
+                setProgress: "热身组 · 准备正式组",
+                isExerciseTransition: false
+            )
+        }
+        let doneSets = isWarmupExercise ? ex.completedAnySetsCount : ex.completedWorkingSets.count
+        let totalSets = max(1, isWarmupExercise ? ex.sets.count : ex.sets.filter { !$0.isWarmup }.count)
 
         if doneSets < totalSets {
             return RestTransitionPlan(
                 seconds: max(15, ex.restSeconds),
                 exerciseName: ex.exerciseName,
-                setProgress: isWarmup ? "热身 \(doneSets)/\(totalSets) 组" : "第 \(doneSets)/\(totalSets) 组",
+                setProgress: isWarmupExercise ? "热身 \(doneSets)/\(totalSets) 组" : "第 \(doneSets)/\(totalSets) 组",
                 isExerciseTransition: false
             )
         }
@@ -375,7 +388,7 @@ public enum RestIntervalAdvisor {
         }
 
         let nextEx = exercises[nextIdx]
-        let transitionSeconds: Int = isWarmup
+        let transitionSeconds: Int = isWarmupExercise
             ? max(60, min(120, ex.restSeconds + 30))
             : max(minimumExerciseTransitionSeconds, min(maximumExerciseTransitionSeconds, ex.restSeconds + exerciseTransitionBonusSeconds))
 
@@ -428,6 +441,26 @@ public struct ExerciseTrendPoint: Identifiable, Equatable, Sendable {
     public let tonnageHalfKg: Int
     public let maxWeightHalfKg: Int
     public var id: Day { day }
+}
+
+public struct PRBreakthrough: Identifiable, Equatable, Sendable {
+    public let exerciseID: String
+    public let exerciseName: String
+    public let previousWeightHalfKg: Int
+    public let newWeightHalfKg: Int
+    public let previousOneRMHalfKg: Int
+    public let newOneRMHalfKg: Int
+    public var id: String { exerciseID }
+
+    public var weightDeltaHalfKg: Int { newWeightHalfKg - previousWeightHalfKg }
+    public var oneRMDeltaHalfKg: Int { newOneRMHalfKg - previousOneRMHalfKg }
+
+    public var summaryText: String {
+        if newWeightHalfKg > previousWeightHalfKg && previousWeightHalfKg > 0 {
+            return "\(WeightFormatter.string(fromHalfKg: previousWeightHalfKg)) → \(WeightFormatter.kgString(fromHalfKg: newWeightHalfKg)) (+\(WeightFormatter.kgString(fromHalfKg: weightDeltaHalfKg)))"
+        }
+        return "e1RM \(WeightFormatter.string(fromHalfKg: previousOneRMHalfKg)) → \(WeightFormatter.kgString(fromHalfKg: newOneRMHalfKg)) (+\(WeightFormatter.kgString(fromHalfKg: max(1, oneRMDeltaHalfKg))))"
+    }
 }
 
 public struct PersonalRecord: Identifiable, Equatable, Sendable {
@@ -582,19 +615,44 @@ public enum AnalyticsEngine {
             }
     }
 
-    public static func detectNewPRs(in completed: CompletedWorkout, priorWorkouts: [CompletedWorkout]) -> [String] {
-        var broken: [String] = []
+    public static func detectPRBreakthroughs(in completed: CompletedWorkout, priorWorkouts: [CompletedWorkout]) -> [PRBreakthrough] {
+        var order: [String] = []
+        var aggregated: [String: (name: String, maxWeight: Int, bestOneRM: Int)] = [:]
         for ex in completed.exercises where ex.bestEstimatedOneRMHalfKg > 0 {
-            let prevBest = priorWorkouts
+            if var cur = aggregated[ex.exerciseID] {
+                cur.maxWeight = max(cur.maxWeight, ex.maxWeightHalfKg)
+                cur.bestOneRM = max(cur.bestOneRM, ex.bestEstimatedOneRMHalfKg)
+                aggregated[ex.exerciseID] = cur
+            } else {
+                order.append(ex.exerciseID)
+                aggregated[ex.exerciseID] = (ex.exerciseName, ex.maxWeightHalfKg, ex.bestEstimatedOneRMHalfKg)
+            }
+        }
+
+        var broken: [PRBreakthrough] = []
+        for exerciseID in order {
+            guard let summary = aggregated[exerciseID] else { continue }
+            let matching = priorWorkouts
                 .filter { $0.id != completed.id }
                 .flatMap(\.exercises)
-                .filter { $0.exerciseID == ex.exerciseID }
-                .map(\.bestEstimatedOneRMHalfKg)
-                .max() ?? 0
-            if prevBest > 0 && ex.bestEstimatedOneRMHalfKg > prevBest {
-                broken.append(ex.exerciseName)
+                .filter { $0.exerciseID == exerciseID }
+            let prevBestOneRM = matching.map(\.bestEstimatedOneRMHalfKg).max() ?? 0
+            let prevBestWeight = matching.map(\.maxWeightHalfKg).max() ?? 0
+            if prevBestOneRM > 0 && (summary.bestOneRM > prevBestOneRM || summary.maxWeight > prevBestWeight) {
+                broken.append(PRBreakthrough(
+                    exerciseID: exerciseID,
+                    exerciseName: summary.name,
+                    previousWeightHalfKg: prevBestWeight,
+                    newWeightHalfKg: summary.maxWeight,
+                    previousOneRMHalfKg: prevBestOneRM,
+                    newOneRMHalfKg: summary.bestOneRM
+                ))
             }
         }
         return broken
+    }
+
+    public static func detectNewPRs(in completed: CompletedWorkout, priorWorkouts: [CompletedWorkout]) -> [String] {
+        detectPRBreakthroughs(in: completed, priorWorkouts: priorWorkouts).map(\.exerciseName)
     }
 }

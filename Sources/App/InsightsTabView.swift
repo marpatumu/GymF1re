@@ -8,12 +8,19 @@ struct InsightsTabView: View {
     @State private var selectedExerciseID: String? = nil
     @State private var metric: ChartMetric = .oneRM
     @State private var selectedWorkout: CompletedWorkout? = nil
+    @State private var showAllPRs = false
+    @State private var showAllHistory = false
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let snap = store.analytics
         let sortedWorkouts = store.database.workouts.sorted { $0.day > $1.day }
-        let prID = selectedExerciseID ?? snap.personalRecords.first?.exerciseID
+        let prID: String? = {
+            if let selectedExerciseID, snap.personalRecords.contains(where: { $0.exerciseID == selectedExerciseID }) {
+                return selectedExerciseID
+            }
+            return snap.personalRecords.first?.exerciseID
+        }()
 
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -142,9 +149,16 @@ struct InsightsTabView: View {
     }
 
     private func prHallCard(_ records: [PersonalRecord]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("个人最佳 PR 榜").font(.headline.weight(.heavy))
-            ForEach(records.prefix(8)) { pr in
+        let displayed = showAllPRs ? records : Array(records.prefix(8))
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("个人最佳 PR 榜").font(.headline.weight(.heavy))
+                Spacer()
+                Text("共 \(records.count) 项")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(displayed) { pr in
                 HStack(spacing: 10) {
                     Circle()
                         .fill(EmberTheme.muscleColor(pr.muscle, scheme: scheme))
@@ -163,14 +177,31 @@ struct InsightsTabView: View {
                             .foregroundStyle(EmberTheme.accentInk(scheme))
                     }
                 }
-                if pr.id != records.prefix(8).last?.id { Divider() }
+                if pr.id != displayed.last?.id { Divider() }
+            }
+            if records.count > 8 {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) { showAllPRs.toggle() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(showAllPRs ? "收起 PR 榜" : "查看全部 \(records.count) 项 PR")
+                        Image(systemName: showAllPRs ? "chevron.up" : "chevron.down")
+                            .font(.caption2.weight(.bold))
+                    }
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(EmberTheme.accentInk(scheme))
+                    .frame(maxWidth: .infinity, minHeight: 34)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("insights-toggle-all-prs")
             }
         }
         .surfaceCard()
     }
 
     private func historyTimeline(_ workouts: [CompletedWorkout]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let displayed = showAllHistory ? workouts : Array(workouts.prefix(12))
+        return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("训练历史").font(.title3.weight(.heavy))
                 Spacer()
@@ -186,7 +217,7 @@ struct InsightsTabView: View {
                 }
                 .surfaceCard()
             } else {
-                ForEach(workouts.prefix(12)) { w in
+                ForEach(displayed) { w in
                     Button {
                         selectedWorkout = w
                     } label: {
@@ -212,6 +243,24 @@ struct InsightsTabView: View {
                         .surfaceCard(padding: 13, radius: 20)
                     }
                     .buttonStyle(.plain)
+                }
+
+                if workouts.count > 12 {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) { showAllHistory.toggle() }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Text(showAllHistory ? "仅显示最近 12 次" : "查看全部 \(workouts.count) 次训练")
+                            Image(systemName: showAllHistory ? "chevron.up" : "chevron.down")
+                                .font(.caption2.weight(.bold))
+                        }
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(EmberTheme.accentInk(scheme))
+                        .frame(maxWidth: .infinity, minHeight: 42)
+                        .background(EmberTheme.card(scheme), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("insights-toggle-all-history")
                 }
             }
         }
@@ -446,42 +495,241 @@ private struct TrainingHeatmap: View {
 private struct WorkoutDetailSheet: View {
     let workout: CompletedWorkout
     let store: AppStore
+    @State private var showingShare = false
+    @State private var showingEditor = false
+    @State private var confirmingDelete = false
+    @State private var actionError: String? = nil
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+
+    private var liveWorkout: CompletedWorkout {
+        store.database.workouts.first(where: { $0.id == workout.id }) ?? workout
+    }
 
     var body: some View {
+        let current = liveWorkout
         NavigationStack {
             List {
-                Section {
-                    LabeledContent("日期", value: "\(workout.day.id) · \(workout.day.weekdayTitle)")
-                    LabeledContent("完成组数", value: "\(workout.totalCompletedSets) 组")
-                    LabeledContent("总训练容量", value: WeightFormatter.tonnageString(fromHalfKg: workout.totalTonnageHalfKg))
-                    LabeledContent("训练耗时", value: "\(max(1, workout.durationSeconds / 60)) 分钟")
-                } header: {
-                    Text(workout.displayTitle)
+                if let actionError {
+                    Section {
+                        Text(actionError)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.red)
+                    }
                 }
 
-                ForEach(workout.exercises) { ex in
-                    let shownSets = ex.muscle == .warmup ? ex.sets.filter(\.isCompleted) : ex.completedWorkingSets
-                    Section {
-                        ForEach(shownSets) { s in
-                            HStack {
-                                Text(ex.muscle == .warmup ? "热身第 \(s.index) 组" : "第 \(s.index) 组")
-                                    .font(.subheadline.weight(.semibold))
-                                Spacer()
-                                Text(ex.muscle == .warmup ? "\(s.reps) 次" : "\(WeightFormatter.kgString(fromHalfKg: s.weightHalfKg)) × \(s.reps) 次")
-                                    .font(.subheadline.monospacedDigit())
-                            }
+                Section {
+                    LabeledContent("日期", value: "\(current.day.id) · \(current.day.weekdayTitle)")
+                    LabeledContent("完成组数", value: "\(current.totalCompletedSets) 组")
+                    LabeledContent("总训练容量", value: WeightFormatter.tonnageString(fromHalfKg: current.totalTonnageHalfKg))
+                    LabeledContent("训练耗时", value: "\(max(1, current.durationSeconds / 60)) 分钟")
+                    if current.totalCompletedSets > 0 {
+                        Button {
+                            showingShare = true
+                        } label: {
+                            Label("分享打卡图（6 款高清模板）", systemImage: "square.and.arrow.up")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(EmberTheme.ember)
                         }
-                    } header: {
-                        Text("\(ex.exerciseName)（\(ex.muscle.title)）")
+                        .accessibilityIdentifier("history-detail-share")
                     }
+                } header: {
+                    Text(current.displayTitle)
+                }
+
+                ForEach(current.exercises) { ex in
+                    let completedIndices = ex.sets.indices.filter { ex.sets[$0].isCompleted }
+                    if !completedIndices.isEmpty {
+                        Section {
+                            ForEach(completedIndices, id: \.self) { sIdx in
+                                let s = ex.sets[sIdx]
+                                let isWarmupRow = ex.muscle != .warmup && s.isWarmup
+                                HStack(spacing: 8) {
+                                    Text(ex.setDisplayLabel(at: sIdx))
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(isWarmupRow ? EmberTheme.muscleColor(.warmup, scheme: scheme) : Color.primary)
+                                    if isWarmupRow {
+                                        Text("不计容量")
+                                            .font(.caption2.weight(.semibold))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Text(ex.muscle == .warmup ? "\(s.reps) 次" : "\(WeightFormatter.kgString(fromHalfKg: s.weightHalfKg)) × \(s.reps) 次")
+                                        .font(.subheadline.monospacedDigit())
+                                }
+                            }
+                        } header: {
+                            Text("\(ex.exerciseName)（\(ex.muscle.title)）")
+                        }
+                    }
+                }
+
+                Section {
+                    Button(role: .destructive) {
+                        confirmingDelete = true
+                    } label: {
+                        Label("删除本次训练记录", systemImage: "trash")
+                    }
+                    .accessibilityIdentifier("history-detail-delete")
                 }
             }
             .navigationTitle("训练明细")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("编辑") {
+                        showingEditor = true
+                    }
+                    .accessibilityIdentifier("history-detail-edit")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { dismiss() }
+                        .accessibilityIdentifier("history-detail-close")
+                }
+            }
+            .confirmationDialog("删除这条训练记录？", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("确认删除", role: .destructive) {
+                    if store.deleteCompletedWorkout(current.id) {
+                        dismiss()
+                    } else {
+                        actionError = "删除失败，已保留原记录，请重试。"
+                    }
+                }
+                Button("取消", role: .cancel) {}
+            } message: {
+                Text("删除后该日的容量与 PR 统计将同步重算，操作不可撤销。")
+            }
+            .sheet(isPresented: $showingShare) {
+                WorkoutShareSheet(workout: current)
+            }
+            .sheet(isPresented: $showingEditor) {
+                EditCompletedWorkoutSheet(workout: current, store: store)
             }
         }
+    }
+}
+
+private struct EditCompletedWorkoutSheet: View {
+    let workout: CompletedWorkout
+    let store: AppStore
+    @State private var exercises: [ExerciseLog]
+    @State private var saveError: String? = nil
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+
+    init(workout: CompletedWorkout, store: AppStore) {
+        self.workout = workout
+        self.store = store
+        _exercises = State(initialValue: workout.exercises)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let saveError {
+                    Section {
+                        Text(saveError)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.red)
+                    }
+                }
+
+                ForEach(Array(exercises.enumerated()), id: \.element.id) { exIdx, ex in
+                    let editableIndices = ex.sets.indices.filter { ex.sets[$0].isCompleted }
+                    if !editableIndices.isEmpty {
+                        Section("\(ex.exerciseName)（\(ex.muscle.title)）") {
+                            ForEach(editableIndices, id: \.self) { sIdx in
+                                let set = exercises[exIdx].sets[sIdx]
+                                let isWarmupRow = ex.muscle != .warmup && set.isWarmup
+                                VStack(alignment: .leading, spacing: 8) {
+                                    HStack(spacing: 8) {
+                                        Text(ex.setDisplayLabel(at: sIdx))
+                                            .font(.caption.weight(.bold))
+                                            .foregroundStyle(isWarmupRow ? EmberTheme.muscleColor(.warmup, scheme: scheme) : Color.secondary)
+
+                                        Spacer(minLength: 4)
+
+                                        HStack(spacing: 6) {
+                                            Button {
+                                                exercises[exIdx].sets[sIdx].reps = max(1, set.reps - 1)
+                                            } label: {
+                                                Image(systemName: "minus.circle")
+                                                    .foregroundStyle(.secondary)
+                                            }
+                                            .buttonStyle(.plain)
+
+                                            Text("\(set.reps) 次")
+                                                .font(.subheadline.weight(.bold).monospacedDigit())
+                                                .frame(minWidth: 44)
+
+                                            Button {
+                                                exercises[exIdx].sets[sIdx].reps = min(100, set.reps + 1)
+                                            } label: {
+                                                Image(systemName: "plus.circle")
+                                                    .foregroundStyle(EmberTheme.ember)
+                                            }
+                                            .buttonStyle(.plain)
+                                        }
+                                    }
+
+                                    if ex.muscle != .warmup {
+                                        HStack(spacing: 6) {
+                                            weightAdjustChip("-2.5", delta: -5, exIdx: exIdx, sIdx: sIdx, idSuffix: "minus-25")
+                                            weightAdjustChip("-0.5", delta: -1, exIdx: exIdx, sIdx: sIdx, idSuffix: "minus-half")
+
+                                            Text(WeightFormatter.kgString(fromHalfKg: set.weightHalfKg))
+                                                .font(.subheadline.weight(.black).monospacedDigit())
+                                                .frame(maxWidth: .infinity)
+                                                .accessibilityIdentifier("history-edit-weight-\(exIdx)-\(sIdx)")
+
+                                            weightAdjustChip("+0.5", delta: 1, exIdx: exIdx, sIdx: sIdx, idSuffix: "plus-half")
+                                            weightAdjustChip("+2.5", delta: 5, exIdx: exIdx, sIdx: sIdx, idSuffix: "plus-25")
+                                        }
+                                    }
+                                }
+                                .padding(.vertical, 3)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("编辑训练记录")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") {
+                        var updated = workout
+                        updated.exercises = exercises
+                        if store.updateCompletedWorkout(updated) {
+                            dismiss()
+                        } else {
+                            saveError = "保存失败，已保留当前修改，请重试。"
+                        }
+                    }
+                    .fontWeight(.bold)
+                    .accessibilityIdentifier("history-edit-save")
+                }
+            }
+        }
+    }
+
+    private func weightAdjustChip(_ label: String, delta: Int, exIdx: Int, sIdx: Int, idSuffix: String) -> some View {
+        Button(label) {
+            let current = exercises[exIdx].sets[sIdx].weightHalfKg
+            exercises[exIdx].sets[sIdx].weightHalfKg = max(0, min(1000, current + delta))
+        }
+        .font(.caption2.weight(.bold).monospacedDigit())
+        .foregroundStyle(delta > 0 ? EmberTheme.accentInk(scheme) : Color.primary)
+        .padding(.horizontal, 8)
+        .frame(height: 28)
+        .background(
+            delta > 0 ? EmberTheme.ember.opacity(0.14) : EmberTheme.elevated(scheme),
+            in: Capsule()
+        )
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("history-edit-weight-\(idSuffix)-\(exIdx)-\(sIdx)")
     }
 }

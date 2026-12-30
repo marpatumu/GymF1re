@@ -40,7 +40,7 @@ final class GymF1reCoreTests: XCTestCase {
         XCTAssertLessThan(blockSets[0], blockSets[1])
         XCTAssertLessThan(blockSets[1], blockSets[2])
         XCTAssertLessThan(blockSets[3], blockSets[0])
-        XCTAssertEqual(blockSets, [84, 94, 102, 57])
+        XCTAssertEqual(blockSets, [90, 100, 108, 72])
 
         // Verify rep diversity spans strength-hypertrophy through metabolic isolation
         let allReps = Set(ScientificProgram.mesocycleTemplates.flatMap(\.exercises).map(\.reps))
@@ -73,7 +73,10 @@ final class GymF1reCoreTests: XCTestCase {
         }
         let peakTotal = peakAudit.metrics.reduce(0.0) { $0 + $1.effectiveWeeklySets }
         let deloadTotal = deloadAudit.metrics.reduce(0.0) { $0 + $1.effectiveWeeklySets }
-        XCTAssertLessThan(deloadTotal, peakTotal * 0.65)
+        XCTAssertLessThan(deloadTotal, peakTotal * 0.72)
+        let peakUpper = peakAudit.metrics.filter { $0.id != "腹" }.reduce(0.0) { $0 + $1.effectiveWeeklySets }
+        let deloadUpper = deloadAudit.metrics.filter { $0.id != "腹" }.reduce(0.0) { $0 + $1.effectiveWeeklySets }
+        XCTAssertLessThan(deloadUpper, peakUpper * 0.62)
     }
 
     func testRollingThreeOnOneOffScheduleAndMissedDayPause() {
@@ -500,7 +503,7 @@ final class GymF1reCoreTests: XCTestCase {
         let exercise = warmup("chest-barbell-flat-press", for: [.chest])
         let catalog = ExerciseCatalog(exercises: [exercise])
         let audit = FractionalVolumeAudit(phaseIndex: 0, scheduleMode: .weeklySixDay, catalog: catalog)
-        XCTAssertEqual(audit.totalBlockSets, 84 - 3)
+        XCTAssertEqual(audit.totalBlockSets, 90 - 3)
         XCTAssertTrue(audit.metrics.allSatisfy { $0.effectiveWeeklySets == 0 })
         let log = ExerciseLog(exerciseID: exercise.id, exerciseName: exercise.name, muscle: .warmup,
                               targetSets: 1, targetReps: 10, restSeconds: 30,
@@ -731,12 +734,11 @@ final class GymF1reCoreTests: XCTestCase {
             XCTAssertFalse(backB.exercises.contains(where: { $0.exerciseID == "back-wide-pullup" }))
             XCTAssertTrue(backB.exercises.contains(where: { $0.exerciseID == "back-pronated-wide-lat-pulldown" }))
 
-            // P1..P3 cover abs on all 6 days (including Back A and Back B)
-            if phase < 3 {
-                for tmpl in [chestA, backA, shoulderA, chestB, backB, shoulderB] {
-                    let muscles = tmpl.exercises.compactMap { ScientificProgram.exercise($0.exerciseID)?.muscle }
-                    XCTAssertTrue(muscles.contains(.abs), "\(tmpl.id) should include abs in phase \(phase + 1)")
-                }
+            // All 4 phases (including P4 Deload) retain 4 sets of abs on every training day
+            for tmpl in [chestA, backA, shoulderA, chestB, backB, shoulderB] {
+                let absPlanned = tmpl.exercises.filter { ScientificProgram.exercise($0.exerciseID)?.muscle == .abs }
+                XCTAssertFalse(absPlanned.isEmpty, "\(tmpl.id) should include abs in phase \(phase + 1)")
+                XCTAssertTrue(absPlanned.allSatisfy { $0.sets == 4 }, "\(tmpl.id) abs should have 4 sets in phase \(phase + 1)")
             }
         }
     }
@@ -812,6 +814,79 @@ final class GymF1reCoreTests: XCTestCase {
         // Completing very last set of entire workout returns nil (no pointless timer)
         let allDone = RestIntervalAdvisor.planAfterCompletingSet(in: [ex1Done, ex2Done], exerciseIndex: 1)
         XCTAssertNil(allDone)
+
+        // Completing a warmup set (`W`) on a working exercise triggers a crisp 45s prep rest
+        let warmupRest = RestIntervalAdvisor.planAfterCompletingSet(
+            in: [ex1, ex2],
+            exerciseIndex: 0,
+            completedSetIsWarmup: true
+        )
+        XCTAssertEqual(warmupRest?.seconds, 45)
+        XCTAssertEqual(warmupRest?.isExerciseTransition, false)
+        XCTAssertEqual(warmupRest?.setProgress, "热身组 · 准备正式组")
+    }
+
+    func testPRBreakthroughDeltasAndExerciseNotesBackupCompat() throws {
+        let day1 = Day("2026-12-01")!
+        let day2 = Day("2026-12-05")!
+        let tmpl = ScientificProgram.template(at: 0)
+
+        let prior = makeWorkout(day: day1, template: tmpl, weightHalfKg: 105) // 52.5 kg
+        let newer = makeWorkout(day: day2, template: tmpl, weightHalfKg: 110) // 55 kg
+        let breakthroughs = AnalyticsEngine.detectPRBreakthroughs(in: newer, priorWorkouts: [prior])
+        let benchPR = try XCTUnwrap(breakthroughs.first { $0.exerciseID == tmpl.exercises[0].exerciseID })
+        XCTAssertEqual(benchPR.previousWeightHalfKg, 105)
+        XCTAssertEqual(benchPR.newWeightHalfKg, 110)
+        XCTAssertEqual(benchPR.weightDeltaHalfKg, 5)
+        XCTAssertEqual(benchPR.summaryText, "52.5 → 55 kg (+2.5 kg)")
+
+        // Duplicate exerciseID logs in the same workout aggregate cleanly into a single PRBreakthrough
+        var duplicated = newer
+        var heavierClone = duplicated.exercises[0]
+        heavierClone.id = UUID()
+        heavierClone.sets[0].weightHalfKg = 115 // 57.5 kg
+        duplicated.exercises.append(heavierClone)
+        let dedupedPRs = AnalyticsEngine.detectPRBreakthroughs(in: duplicated, priorWorkouts: [prior])
+        let matchingBenchPRs = dedupedPRs.filter { $0.exerciseID == tmpl.exercises[0].exerciseID }
+        XCTAssertEqual(matchingBenchPRs.count, 1)
+        XCTAssertEqual(matchingBenchPRs.first?.newWeightHalfKg, 115)
+
+        // Warmup W display labels preserve working set ordinals cleanly
+        let mixedLog = ExerciseLog(
+            exerciseID: "chest-barbell-flat-press",
+            exerciseName: "杠铃平板卧推",
+            muscle: .chest,
+            targetSets: 2,
+            targetReps: 8,
+            restSeconds: 150,
+            sets: [
+                SetEntry(index: 1, weightHalfKg: 40, reps: 10, isWarmup: true, isCompleted: true),
+                SetEntry(index: 2, weightHalfKg: 100, reps: 8, isWarmup: false, isCompleted: false),
+                SetEntry(index: 3, weightHalfKg: 100, reps: 8, isWarmup: false, isCompleted: true),
+            ]
+        )
+        XCTAssertEqual(mixedLog.setShortBadge(at: 0), "W")
+        XCTAssertEqual(mixedLog.setDisplayLabel(at: 0), "热身组 W")
+        XCTAssertEqual(mixedLog.setShortBadge(at: 1), "1")
+        XCTAssertEqual(mixedLog.setDisplayLabel(at: 2), "第 2 组")
+        XCTAssertNil(mixedLog.completedWorkingSet(forWorkingOrdinal: 1))
+        XCTAssertEqual(mixedLog.completedWorkingSet(forWorkingOrdinal: 2)?.weightHalfKg, 100)
+
+        // Exercise notes encode cleanly, decode backward-compatibly when omitted, and merge non-destructively with length cap
+        var source = GymF1reDatabase(started: day1)
+        let bareBytes = try source.encoded()
+        XCTAssertFalse(String(decoding: bareBytes, as: UTF8.self).contains("exerciseNotes"))
+        XCTAssertEqual(try GymF1reDatabase.decode(bareBytes).note(for: "chest-smith-incline-press"), "")
+
+        let overlongNote = String(repeating: "凳", count: 100)
+        source.exerciseNotes = [
+            "chest-smith-incline-press": "斜凳第 3 格",
+            "back-t-bar-row": overlongNote,
+        ]
+        var target = GymF1reDatabase(started: day1, exerciseNotes: ["chest-smith-incline-press": "本地已有备忘"])
+        _ = try BackupImporter.merge(bytes: source.encoded(), into: &target)
+        XCTAssertEqual(target.note(for: "chest-smith-incline-press"), "本地已有备忘")
+        XCTAssertEqual(target.note(for: "back-t-bar-row").count, GymF1reDatabase.maxExerciseNoteLength)
     }
 
     func testSharePosterRecordBindingAndChineseFormatting() {

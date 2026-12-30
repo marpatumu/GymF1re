@@ -39,6 +39,16 @@ public enum BackupImporter {
         db.started = min(db.started, incoming.started)
         let restDays = (db.temporaryRestDays ?? []).union(incoming.temporaryRestDays ?? []).subtracting(existingDays)
         db.temporaryRestDays = restDays.isEmpty ? nil : restDays
+        if let incomingNotes = incoming.exerciseNotes, !incomingNotes.isEmpty {
+            var mergedNotes = db.exerciseNotes ?? [:]
+            for (exerciseID, note) in incomingNotes {
+                let clean = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(GymF1reDatabase.maxExerciseNoteLength))
+                if !clean.isEmpty && (mergedNotes[exerciseID]?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) {
+                    mergedNotes[exerciseID] = clean
+                }
+            }
+            db.exerciseNotes = mergedNotes.isEmpty ? nil : mergedNotes
+        }
         let existingSuppIDs = Set(db.supplements.map(\.id))
         for item in incoming.supplements where !existingSuppIDs.contains(item.id) {
             db.supplements.append(item)

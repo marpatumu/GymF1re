@@ -12,7 +12,7 @@ enum AppTab: String, CaseIterable, Identifiable {
 struct WorkoutCelebration: Identifiable, Equatable {
     let id = UUID()
     let workout: CompletedWorkout
-    let newPRs: [String]
+    let newPRs: [PRBreakthrough]
     let animateCompletion: Bool
 }
 
@@ -31,12 +31,17 @@ final class RestTimerController {
     private(set) var totalSeconds = 90
     private(set) var exerciseName: String?
     private(set) var completedTick = 0
+    private(set) var sessionID: String = ""
+    private(set) var sourceExerciseLogID: UUID?
+    private(set) var isExerciseTransition = false
+    private(set) var isWarmupSetRest = false
     let liveActivity = RestLiveActivityManager()
 
     @ObservationIgnored private var startDate: Date?
     @ObservationIgnored private var endDate: Date?
     @ObservationIgnored private var workoutTitle: String = AppBrand.name
     @ObservationIgnored private var setProgress: String = "组间休息"
+    @ObservationIgnored private var terminatedSessionIDs: Set<String> = []
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var notificationTask: Task<Void, Never>?
     @ObservationIgnored private let center = UNUserNotificationCenter.current()
@@ -54,21 +59,32 @@ final class RestTimerController {
         seconds: Int,
         exerciseName: String?,
         workoutTitle: String = AppBrand.name,
-        setProgress: String = "组间休息"
+        setProgress: String = "组间休息",
+        sourceExerciseLogID: UUID? = nil,
+        isExerciseTransition: Bool = false,
+        isWarmupSetRest: Bool = false
     ) {
         let clamped = max(15, seconds)
         let now = Date()
         let end = now.addingTimeInterval(TimeInterval(clamped))
+        let newSessionID = UUID().uuidString
         totalSeconds = clamped
         remainingSeconds = clamped
+        self.sessionID = newSessionID
         self.exerciseName = exerciseName
         self.workoutTitle = workoutTitle
         self.setProgress = setProgress
+        self.sourceExerciseLogID = sourceExerciseLogID
+        self.isExerciseTransition = isExerciseTransition
+        self.isWarmupSetRest = isWarmupSetRest
         self.startDate = now
         self.endDate = end
         isRunning = true
         scheduleNotification(at: end, exerciseName: exerciseName)
         liveActivity.startOrUpdate(
+            sessionID: newSessionID,
+            sourceExerciseLogID: sourceExerciseLogID?.uuidString ?? "",
+            isExerciseTransition: isExerciseTransition,
             workoutTitle: workoutTitle,
             exerciseName: exerciseName ?? "组间休息",
             setProgress: setProgress,
@@ -79,9 +95,49 @@ final class RestTimerController {
         startTicker()
     }
 
+    func updateDisplay(exerciseName: String, setProgress: String, isExerciseTransition: Bool? = nil) {
+        guard isRunning, let startDate, let endDate, endDate > Date() else { return }
+        let nextTransition = isExerciseTransition ?? self.isExerciseTransition
+        guard self.exerciseName != exerciseName || self.setProgress != setProgress || self.isExerciseTransition != nextTransition else { return }
+        self.exerciseName = exerciseName
+        self.setProgress = setProgress
+        self.isExerciseTransition = nextTransition
+        scheduleNotification(at: endDate, exerciseName: exerciseName)
+        liveActivity.startOrUpdate(
+            sessionID: sessionID,
+            sourceExerciseLogID: sourceExerciseLogID?.uuidString ?? "",
+            isExerciseTransition: nextTransition,
+            workoutTitle: workoutTitle,
+            exerciseName: exerciseName,
+            setProgress: setProgress,
+            startDate: startDate,
+            endDate: endDate,
+            totalSeconds: totalSeconds
+        )
+    }
+
     func adjust(by delta: Int) {
-        guard isRunning, let endDate else { return }
+        _ = adjust(by: delta, matchingSessionID: nil)
+    }
+
+    @discardableResult
+    func adjust(by delta: Int, matchingSessionID: String?) -> Bool {
+        if let target = matchingSessionID, !target.isEmpty, terminatedSessionIDs.contains(target) {
+            return true
+        }
+        if !isRunning {
+            restoreFromLiveActivityIfNeeded()
+        }
+        guard isRunning, let endDate else { return false }
+        if let target = matchingSessionID, !target.isEmpty, target != sessionID {
+            // Stale button tap from an older rest round -> absorb without touching current round
+            return true
+        }
         let now = Date()
+        guard endDate > now else {
+            finish()
+            return true
+        }
         let left = max(5, Int(ceil(endDate.timeIntervalSince(now))) + delta)
         let newEnd = now.addingTimeInterval(TimeInterval(left))
         let effectiveStart = min(startDate ?? now, now)
@@ -91,6 +147,9 @@ final class RestTimerController {
         self.endDate = newEnd
         scheduleNotification(at: newEnd, exerciseName: exerciseName)
         liveActivity.startOrUpdate(
+            sessionID: sessionID,
+            sourceExerciseLogID: sourceExerciseLogID?.uuidString ?? "",
+            isExerciseTransition: isExerciseTransition,
             workoutTitle: workoutTitle,
             exerciseName: exerciseName ?? "组间休息",
             setProgress: setProgress,
@@ -98,9 +157,32 @@ final class RestTimerController {
             endDate: newEnd,
             totalSeconds: totalSeconds
         )
+        return true
     }
 
     func stop() {
+        _ = stop(matchingSessionID: nil)
+    }
+
+    @discardableResult
+    func stop(matchingSessionID: String?) -> Bool {
+        if let target = matchingSessionID, !target.isEmpty, terminatedSessionIDs.contains(target) {
+            return true
+        }
+        if !isRunning {
+            restoreFromLiveActivityIfNeeded()
+        }
+        if let target = matchingSessionID, !target.isEmpty, isRunning, target != sessionID {
+            // Stale stop tap from a previous rest round -> ignore safely
+            return true
+        }
+        guard isRunning || matchingSessionID == nil else { return false }
+        if !sessionID.isEmpty {
+            terminatedSessionIDs.insert(sessionID)
+        }
+        if let target = matchingSessionID, !target.isEmpty {
+            terminatedSessionIDs.insert(target)
+        }
         notificationTask?.cancel()
         task?.cancel()
         task = nil
@@ -109,11 +191,41 @@ final class RestTimerController {
         isRunning = false
         remainingSeconds = 0
         exerciseName = nil
+        sessionID = ""
+        sourceExerciseLogID = nil
+        isExerciseTransition = false
+        isWarmupSetRest = false
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
         liveActivity.stopImmediately()
+        return true
+    }
+
+    func restoreFromLiveActivityIfNeeded() {
+        // When already running in-process, controller state is authoritative (prevents stale async Activity snapshots from overwriting).
+        guard !isRunning else { return }
+        guard let ongoing = liveActivity.activeOngoingActivityState() else { return }
+        let state = ongoing.state
+        guard state.sessionID.isEmpty || !terminatedSessionIDs.contains(state.sessionID) else { return }
+        let now = Date()
+        let left = Int(ceil(state.endDate.timeIntervalSince(now)))
+        guard left > 0 else { return }
+        sessionID = state.sessionID
+        sourceExerciseLogID = UUID(uuidString: state.sourceExerciseLogID)
+        isExerciseTransition = state.isExerciseTransition
+        isWarmupSetRest = state.setProgress.hasPrefix("热身组")
+        workoutTitle = ongoing.workoutTitle
+        exerciseName = state.exerciseName
+        setProgress = state.setProgress
+        startDate = state.startDate
+        endDate = state.endDate
+        totalSeconds = max(left, state.totalSeconds)
+        remainingSeconds = left
+        isRunning = true
+        startTicker()
     }
 
     func syncOnForeground() {
+        restoreFromLiveActivityIfNeeded()
         guard isRunning, let endDate else { return }
         let left = Int(ceil(endDate.timeIntervalSinceNow))
         if left <= 0 {
@@ -148,9 +260,15 @@ final class RestTimerController {
     private func finish() {
         guard isRunning, let deadline = endDate else { return }
         let isRecent = deadline.timeIntervalSinceNow >= -2
+        let finishedSessionID = sessionID
+        let finishedSourceLogID = sourceExerciseLogID?.uuidString ?? ""
+        let finishedTransition = isExerciseTransition
         let finishedName = exerciseName ?? "组间休息"
         let finishedProgress = setProgress
         let finishedTotal = totalSeconds
+        if !finishedSessionID.isEmpty {
+            terminatedSessionIDs.insert(finishedSessionID)
+        }
         task?.cancel()
         task = nil
         startDate = nil
@@ -158,6 +276,10 @@ final class RestTimerController {
         isRunning = false
         remainingSeconds = 0
         exerciseName = nil
+        sessionID = ""
+        sourceExerciseLogID = nil
+        isExerciseTransition = false
+        isWarmupSetRest = false
         notificationTask?.cancel()
         if UIApplication.shared.applicationState == .active {
             center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
@@ -170,7 +292,14 @@ final class RestTimerController {
             liveActivity.stopImmediately()
             return
         }
-        liveActivity.finish(exerciseName: finishedName, setProgress: finishedProgress, totalSeconds: finishedTotal)
+        liveActivity.finish(
+            sessionID: finishedSessionID,
+            sourceExerciseLogID: finishedSourceLogID,
+            isExerciseTransition: finishedTransition,
+            exerciseName: finishedName,
+            setProgress: finishedProgress,
+            totalSeconds: finishedTotal
+        )
     }
 
     private func scheduleNotification(at deadline: Date, exerciseName: String?) {
@@ -240,6 +369,24 @@ final class AppStore {
         database.preferences.favoriteExerciseIDs.contains(exerciseID)
     }
 
+    func exerciseNote(for exerciseID: String) -> String {
+        database.note(for: exerciseID)
+    }
+
+    @discardableResult
+    func setExerciseNote(_ note: String, for exerciseID: String) -> Bool {
+        let clean = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        var updated = database
+        var notes = updated.exerciseNotes ?? [:]
+        if clean.isEmpty {
+            notes.removeValue(forKey: exerciseID)
+        } else {
+            notes[exerciseID] = String(clean.prefix(GymF1reDatabase.maxExerciseNoteLength))
+        }
+        updated.exerciseNotes = notes.isEmpty ? nil : notes
+        return saveWorkoutChange(updated)
+    }
+
     func toggleFavoriteExercise(_ exerciseID: String) {
         var updated = database
         if isFavoriteExercise(exerciseID) {
@@ -287,7 +434,18 @@ final class AppStore {
         #endif
         mediaStore.wifiOnlyAutoDownload = database.preferences.wifiOnlyAutoDownload
         if !Self.isUITesting {
+            #if canImport(AppIntents) && canImport(ActivityKit) && os(iOS)
+            RestTimerIntentBridge.onAdjust = { [weak self] delta, targetSessionID in
+                guard let self else { return false }
+                return self.restTimer.adjust(by: delta, matchingSessionID: targetSessionID)
+            }
+            RestTimerIntentBridge.onStop = { [weak self] targetSessionID in
+                guard let self else { return false }
+                return self.restTimer.stop(matchingSessionID: targetSessionID)
+            }
+            #endif
             restTimer.liveActivity.cleanupStaleOnLaunch()
+            restTimer.restoreFromLiveActivityIfNeeded()
             prepareTodayVideosIfNeeded()
         }
     }
@@ -358,7 +516,7 @@ final class AppStore {
             let suggestion = OverloadAdvisor.suggest(for: planned, before: targetDay, in: database.workouts, catalog: exerciseCatalog, isDeload: isDeload)
             let defaultWeight = suggestion?.suggestedWeightHalfKg ?? prev?.maxWeightHalfKg ?? 0
             let sets: [SetEntry] = (1...max(1, planned.sets)).map { idx in
-                let prevSetWeight = prev?.completedWorkingSets.dropFirst(idx - 1).first?.weightHalfKg
+                let prevSetWeight = prev?.completedWorkingSet(forWorkingOrdinal: idx)?.weightHalfKg
                 let w = (suggestion?.isUpgrade == true || isDeload) ? defaultWeight : (prevSetWeight ?? defaultWeight)
                 return SetEntry(index: idx, weightHalfKg: def.isBodyweight || def.isWarmup ? 0 : w, reps: planned.reps, isWarmup: def.isWarmup, isCompleted: false)
             }
@@ -391,17 +549,175 @@ final class AppStore {
               active.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
 
         let nowCompleted = !active.exercises[exerciseIndex].sets[setIndex].isCompleted
+        let setIsWarmup = active.exercises[exerciseIndex].sets[setIndex].isWarmup
+        let sourceLogID = active.exercises[exerciseIndex].id
         active.exercises[exerciseIndex].sets[setIndex].isCompleted = nowCompleted
-        database.activeWorkout = active
-        persist()
+        var updated = database
+        updated.activeWorkout = active
+        guard saveWorkoutChange(updated) else { return }
 
         if nowCompleted && database.preferences.autoStartRestTimer {
-            if let plan = RestIntervalAdvisor.planAfterCompletingSet(in: active.exercises, exerciseIndex: exerciseIndex) {
+            if let plan = RestIntervalAdvisor.planAfterCompletingSet(
+                in: active.exercises,
+                exerciseIndex: exerciseIndex,
+                completedSetIsWarmup: setIsWarmup
+            ) {
                 restTimer.start(
                     seconds: plan.seconds,
                     exerciseName: plan.exerciseName,
                     workoutTitle: active.displayTitle,
-                    setProgress: plan.setProgress
+                    setProgress: plan.setProgress,
+                    sourceExerciseLogID: sourceLogID,
+                    isExerciseTransition: plan.isExerciseTransition,
+                    isWarmupSetRest: setIsWarmup && active.exercises[exerciseIndex].muscle != .warmup
+                )
+            } else {
+                restTimer.stop()
+            }
+        } else if !nowCompleted {
+            syncRestTimerAfterExerciseMutation()
+        }
+    }
+
+    func canRemoveSet(exerciseIndex: Int, setIndex: Int) -> Bool {
+        guard let active = database.activeWorkout,
+              active.exercises.indices.contains(exerciseIndex),
+              active.exercises[exerciseIndex].sets.count > 1,
+              active.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return false }
+        let ex = active.exercises[exerciseIndex]
+        if ex.muscle != .warmup && !ex.sets[setIndex].isWarmup {
+            return ex.sets.filter { !$0.isWarmup }.count > 1
+        }
+        return true
+    }
+
+    func canRemoveExercise(at exerciseIndex: Int) -> Bool {
+        guard let active = database.activeWorkout,
+              active.exercises.indices.contains(exerciseIndex),
+              active.exercises.count > 1 else { return false }
+        let target = active.exercises[exerciseIndex]
+        if target.muscle != .warmup {
+            return active.exercises.filter { $0.muscle != .warmup }.count > 1
+        }
+        return true
+    }
+
+    func toggleSetWarmup(exerciseIndex: Int, setIndex: Int) {
+        guard var active = database.activeWorkout,
+              active.exercises.indices.contains(exerciseIndex),
+              active.exercises[exerciseIndex].muscle != .warmup,
+              active.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
+
+        let currentlyWarmup = active.exercises[exerciseIndex].sets[setIndex].isWarmup
+        if !currentlyWarmup {
+            let remainingWorking = active.exercises[exerciseIndex].sets.filter { !$0.isWarmup }.count
+            guard remainingWorking > 1 else {
+                showToast("至少保留 1 组正式组")
+                return
+            }
+        }
+        active.exercises[exerciseIndex].sets[setIndex].isWarmup = !currentlyWarmup
+        var updated = database
+        updated.activeWorkout = active
+        guard saveWorkoutChange(updated) else { return }
+        syncRestTimerAfterExerciseMutation()
+    }
+
+    func applyPreviousSet(exerciseIndex: Int, setIndex: Int, weightHalfKg: Int, reps: Int) {
+        updateSet(
+            exerciseIndex: exerciseIndex,
+            setIndex: setIndex,
+            weightHalfKg: weightHalfKg,
+            reps: reps,
+            cascadeRemaining: false
+        )
+    }
+
+    func moveExercise(at exerciseIndex: Int, by delta: Int) {
+        guard var active = database.activeWorkout,
+              active.exercises.indices.contains(exerciseIndex) else { return }
+        let targetIndex = exerciseIndex + delta
+        guard active.exercises.indices.contains(targetIndex) else { return }
+        let moved = active.exercises.remove(at: exerciseIndex)
+        active.exercises.insert(moved, at: targetIndex)
+        var updated = database
+        updated.activeWorkout = active
+        guard saveWorkoutChange(updated) else { return }
+        syncRestTimerAfterExerciseMutation()
+    }
+
+    func removeExerciseFromActiveWorkout(at exerciseIndex: Int) {
+        guard var active = database.activeWorkout,
+              active.exercises.indices.contains(exerciseIndex) else { return }
+        guard canRemoveExercise(at: exerciseIndex) else {
+            showToast("至少保留 1 个正式训练动作")
+            return
+        }
+        let removed = active.exercises.remove(at: exerciseIndex)
+        var updated = database
+        updated.activeWorkout = active
+        guard saveWorkoutChange(updated) else { return }
+        syncRestTimerAfterExerciseMutation()
+        showToast("已移除「\(removed.exerciseName)」")
+    }
+
+    private func syncRestTimerAfterExerciseMutation() {
+        guard restTimer.isRunning, let active = database.activeWorkout else { return }
+
+        let hasAnyUnfinished = active.exercises.contains { item in
+            let itemWarmup = item.muscle == .warmup
+            let itemDone = itemWarmup ? item.completedAnySetsCount : item.completedWorkingSets.count
+            let itemTotal = max(1, itemWarmup ? item.sets.count : item.sets.filter { !$0.isWarmup }.count)
+            return itemDone < itemTotal
+        }
+        guard hasAnyUnfinished else {
+            restTimer.stop()
+            return
+        }
+
+        if let srcLogID = restTimer.sourceExerciseLogID {
+            if let srcIdx = active.exercises.firstIndex(where: { $0.id == srcLogID }) {
+                if restTimer.isWarmupSetRest {
+                    return
+                }
+                if let plan = RestIntervalAdvisor.planAfterCompletingSet(in: active.exercises, exerciseIndex: srcIdx) {
+                    restTimer.updateDisplay(
+                        exerciseName: plan.exerciseName,
+                        setProgress: plan.setProgress,
+                        isExerciseTransition: plan.isExerciseTransition
+                    )
+                } else {
+                    restTimer.stop()
+                }
+            } else if restTimer.isExerciseTransition {
+                if let nextEx = active.exercises.first(where: { item in
+                    let itemWarmup = item.muscle == .warmup
+                    let itemDone = itemWarmup ? item.completedAnySetsCount : item.completedWorkingSets.count
+                    let itemTotal = max(1, itemWarmup ? item.sets.count : item.sets.filter { !$0.isWarmup }.count)
+                    return itemDone < itemTotal
+                }) {
+                    restTimer.updateDisplay(
+                        exerciseName: "换项 · \(nextEx.exerciseName)",
+                        setProgress: "换项过渡 · 下一项",
+                        isExerciseTransition: true
+                    )
+                } else {
+                    restTimer.stop()
+                }
+            } else {
+                restTimer.stop()
+            }
+        } else if restTimer.isExerciseTransition {
+            if let nextEx = active.exercises.first(where: { item in
+                let itemWarmup = item.muscle == .warmup
+                let itemDone = itemWarmup ? item.completedAnySetsCount : item.completedWorkingSets.count
+                let itemTotal = max(1, itemWarmup ? item.sets.count : item.sets.filter { !$0.isWarmup }.count)
+                return itemDone < itemTotal
+            }) {
+                restTimer.updateDisplay(
+                    exerciseName: "换项 · \(nextEx.exerciseName)",
+                    setProgress: "换项过渡 · 下一项",
+                    isExerciseTransition: true
                 )
             } else {
                 restTimer.stop()
@@ -414,17 +730,22 @@ final class AppStore {
               active.exercises.indices.contains(exerciseIndex),
               active.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
 
-        active.exercises[exerciseIndex].sets[setIndex].weightHalfKg = max(0, min(1000, weightHalfKg))
-        active.exercises[exerciseIndex].sets[setIndex].reps = max(1, min(100, reps))
+        let clampedWeight = max(0, min(1000, weightHalfKg))
+        let clampedReps = max(1, min(100, reps))
+        let sourceIsWarmup = active.exercises[exerciseIndex].sets[setIndex].isWarmup
+        active.exercises[exerciseIndex].sets[setIndex].weightHalfKg = clampedWeight
+        active.exercises[exerciseIndex].sets[setIndex].reps = clampedReps
         if cascadeRemaining {
             for idx in (setIndex + 1)..<active.exercises[exerciseIndex].sets.count {
-                if !active.exercises[exerciseIndex].sets[idx].isCompleted {
-                    active.exercises[exerciseIndex].sets[idx].weightHalfKg = max(0, min(1000, weightHalfKg))
+                let candidate = active.exercises[exerciseIndex].sets[idx]
+                if !candidate.isCompleted && candidate.isWarmup == sourceIsWarmup {
+                    active.exercises[exerciseIndex].sets[idx].weightHalfKg = clampedWeight
                 }
             }
         }
-        database.activeWorkout = active
-        persist()
+        var updated = database
+        updated.activeWorkout = active
+        _ = saveWorkoutChange(updated)
     }
 
     func addSet(exerciseIndex: Int) {
@@ -440,21 +761,26 @@ final class AppStore {
             isCompleted: false
         )
         active.exercises[exerciseIndex].sets.append(newSet)
-        database.activeWorkout = active
-        persist()
+        var updated = database
+        updated.activeWorkout = active
+        guard saveWorkoutChange(updated) else { return }
+        syncRestTimerAfterExerciseMutation()
     }
 
     func removeSet(exerciseIndex: Int, setIndex: Int) {
-        guard var active = database.activeWorkout,
-              active.exercises.indices.contains(exerciseIndex),
-              active.exercises[exerciseIndex].sets.count > 1,
-              active.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
+        guard canRemoveSet(exerciseIndex: exerciseIndex, setIndex: setIndex),
+              var active = database.activeWorkout else {
+            showToast("至少保留 1 组正式组")
+            return
+        }
         active.exercises[exerciseIndex].sets.remove(at: setIndex)
         for idx in active.exercises[exerciseIndex].sets.indices {
             active.exercises[exerciseIndex].sets[idx].index = idx + 1
         }
-        database.activeWorkout = active
-        persist()
+        var updated = database
+        updated.activeWorkout = active
+        guard saveWorkoutChange(updated) else { return }
+        syncRestTimerAfterExerciseMutation()
     }
 
     private func exerciseLog(for def: ExerciseDefinition, on day: Day, sets: Int, reps: Int) -> ExerciseLog {
@@ -495,6 +821,7 @@ final class AppStore {
             var updated = database
             updated.activeWorkout = active
             guard saveWorkoutChange(updated) else { return }
+            syncRestTimerAfterExerciseMutation()
             showToast("「\(resolved.name)」已在训练中，已追加 1 组")
             return
         }
@@ -502,6 +829,7 @@ final class AppStore {
         var updated = database
         updated.activeWorkout = active
         guard saveWorkoutChange(updated) else { return }
+        syncRestTimerAfterExerciseMutation()
         showToast("已添加「\(resolved.name)」")
     }
 
@@ -515,8 +843,10 @@ final class AppStore {
               active.exercises.indices.contains(exerciseIndex) else { return }
         let current = active.exercises[exerciseIndex]
         active.exercises[exerciseIndex] = exerciseLog(for: resolved, on: active.day, sets: current.targetSets, reps: current.targetReps)
-        database.activeWorkout = active
-        persist()
+        var updated = database
+        updated.activeWorkout = active
+        guard saveWorkoutChange(updated) else { return }
+        syncRestTimerAfterExerciseMutation()
         showToast("已替换为「\(resolved.name)」")
     }
 
@@ -574,7 +904,7 @@ final class AppStore {
             exercises: active.exercises,
             isPartial: isPartial
         )
-        let prs = AnalyticsEngine.detectNewPRs(in: finished, priorWorkouts: database.workouts)
+        let prs = AnalyticsEngine.detectPRBreakthroughs(in: finished, priorWorkouts: database.workouts)
         var updated = database
         updated.workouts.removeAll { $0.day == finished.day }
         updated.workouts.append(finished)
@@ -587,17 +917,30 @@ final class AppStore {
         scheduleDailyReminderIfNeeded()
     }
 
-    func updateCompletedWorkout(_ updated: CompletedWorkout) {
-        if let idx = database.workouts.firstIndex(where: { $0.id == updated.id }) {
-            database.workouts[idx] = updated
-            persist()
-            showToast("记录已更新")
+    @discardableResult
+    func updateCompletedWorkout(_ updated: CompletedWorkout) -> Bool {
+        var next = database
+        guard let idx = next.workouts.firstIndex(where: { $0.id == updated.id }) else { return false }
+        next.workouts[idx] = updated
+        if saveWorkoutChange(next) {
+            showToast("训练记录已更新")
+            return true
         }
+        return false
     }
 
-    func deleteCompletedWorkout(_ id: UUID) {
-        database.workouts.removeAll { $0.id == id }
-        persist()
+    @discardableResult
+    func deleteCompletedWorkout(_ id: UUID) -> Bool {
+        var next = database
+        let before = next.workouts.count
+        next.workouts.removeAll { $0.id == id }
+        guard next.workouts.count != before else { return false }
+        if saveWorkoutChange(next) {
+            scheduleDailyReminderIfNeeded()
+            showToast("已删除该条训练记录")
+            return true
+        }
+        return false
     }
 
     // MARK: - Supplements
@@ -783,6 +1126,9 @@ final class AppStore {
             }
         }
         database.workouts = seeded
+        database.exerciseNotes = [
+            "chest-smith-incline-press": "斜凳第 3 格 · 落点锁骨下方",
+        ]
         // Mark 2 of 3 supplements taken today
         for item in database.supplements.prefix(2) {
             database.supplementLogs.append(SupplementLog(day: fixedToday, itemID: item.id, itemName: item.name))

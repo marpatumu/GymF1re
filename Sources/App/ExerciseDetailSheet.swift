@@ -74,8 +74,10 @@ struct ExerciseDetailSheet: View {
                         store.toggleFavoriteExercise(ex.id)
                     } label: {
                         Image(systemName: isFav ? "heart.fill" : "heart")
-                            .foregroundStyle(isFav ? EmberTheme.ember : Color.primary)
+                            .renderingMode(.template)
+                            .font(.body.weight(.semibold))
                     }
+                    .tint(isFav ? EmberTheme.ember : (scheme == .dark ? Color.white : Color.primary))
                     .accessibilityLabel(isFav ? "取消收藏" : "收藏动作")
                     .accessibilityIdentifier("detail-favorite-button")
                 }

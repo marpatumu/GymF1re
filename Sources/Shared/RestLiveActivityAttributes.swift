@@ -4,6 +4,9 @@ import Foundation
 
 public struct GymF1reRestAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
+        public var sessionID: String
+        public var sourceExerciseLogID: String
+        public var isExerciseTransition: Bool
         public var exerciseName: String
         public var setProgress: String
         public var startDate: Date
@@ -12,6 +15,9 @@ public struct GymF1reRestAttributes: ActivityAttributes {
         public var isFinished: Bool
 
         public init(
+            sessionID: String = "",
+            sourceExerciseLogID: String = "",
+            isExerciseTransition: Bool = false,
             exerciseName: String,
             setProgress: String,
             startDate: Date,
@@ -19,6 +25,9 @@ public struct GymF1reRestAttributes: ActivityAttributes {
             totalSeconds: Int,
             isFinished: Bool = false
         ) {
+            self.sessionID = sessionID
+            self.sourceExerciseLogID = sourceExerciseLogID
+            self.isExerciseTransition = isExerciseTransition
             self.exerciseName = exerciseName
             self.setProgress = setProgress
             self.startDate = startDate

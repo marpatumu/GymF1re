@@ -39,6 +39,77 @@ final class GymF1reUITests: XCTestCase {
         XCTAssertTrue(wait(detail, timeout: 5))
         detail.tap()
         XCTAssertTrue(wait(app.navigationBars["训练明细"], timeout: 5))
+        XCTAssertTrue(wait(app.buttons["history-detail-share"].firstMatch, timeout: 5), "History detail should offer Share Poster CTA")
+        XCTAssertTrue(wait(app.buttons["history-detail-edit"].firstMatch, timeout: 5), "History detail should offer Edit CTA")
+        capture("23-History-Detail-Actions")
+        app.buttons["history-detail-edit"].firstMatch.tap()
+        let saveEdit = app.buttons["history-edit-save"].firstMatch
+        XCTAssertTrue(wait(saveEdit, timeout: 5), "History editor sheet should open")
+        let weightDisplay = app.staticTexts["history-edit-weight-0-0"].firstMatch
+        XCTAssertTrue(wait(weightDisplay, timeout: 4))
+        let originalWeight = weightDisplay.label
+        let plusHalf = app.buttons["history-edit-weight-plus-half-0-0"].firstMatch
+        XCTAssertTrue(wait(plusHalf, timeout: 4))
+        plusHalf.tap()
+        let mutatedWeight = weightDisplay.label
+        XCTAssertNotEqual(mutatedWeight, originalWeight, "0.5 kg step should mutate historical weight")
+        saveEdit.tap()
+        XCTAssertTrue(saveEdit.waitForNonExistence(timeout: 5))
+        let updatedRow = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", mutatedWeight)).firstMatch
+        XCTAssertTrue(wait(updatedRow, timeout: 5), "Updated historical weight \(mutatedWeight) should persist in detail view")
+    }
+
+    func testV17InlineSetEditorWarmupAndAutoCollapse() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--seed-demo", "--active-workout"]
+        app.launch()
+
+        let activeHeader = app.descendants(matching: .any)["active-workout-header"].firstMatch
+        XCTAssertTrue(wait(activeHeader, timeout: 10))
+        XCTAssertTrue(wait(app.descendants(matching: .any)["active-elapsed-timer"].firstMatch, timeout: 5))
+        XCTAssertTrue(wait(app.buttons["active-note-chest-smith-incline-press"].firstMatch, timeout: 5), "Seeded equipment note should appear")
+
+        // Tap weight cell on set 3 to open inline docked keypad editor
+        let weightCell = app.buttons["set-weight-chest-smith-incline-press-3"].firstMatch
+        XCTAssertTrue(wait(weightCell, timeout: 5))
+        weightCell.tap()
+        let dock = app.descendants(matching: .any)["inline-editor-dock"].firstMatch
+        XCTAssertTrue(wait(dock, timeout: 5), "Inline set editor dock should appear without modal sheet")
+
+        // Verify 6 -> .5 -> backspace -> 0 -> .5 produces 60.5 kg cleanly
+        app.buttons["inline-key-6"].firstMatch.tap()
+        app.buttons["inline-key-half"].firstMatch.tap()
+        app.buttons["inline-key-backspace"].firstMatch.tap()
+        app.buttons["inline-key-0"].firstMatch.tap()
+        app.buttons["inline-key-half"].firstMatch.tap()
+        let valueLabel = app.staticTexts["inline-editor-value"].firstMatch
+        XCTAssertTrue(wait(valueLabel, timeout: 3))
+        XCTAssertTrue(valueLabel.label.contains("60.5 kg"), "Unexpected inline value: \(valueLabel.label)")
+        capture("21-Inline-Set-Editor")
+
+        app.buttons["inline-editor-done"].firstMatch.tap()
+        XCTAssertTrue(dock.waitForNonExistence(timeout: 5))
+
+        // Toggle set 4 to Warmup W (strict before/after label & working-set total assertions), then restore
+        let warmupBtn = app.buttons["set-warmup-chest-smith-incline-press-4"].firstMatch
+        XCTAssertTrue(wait(warmupBtn, timeout: 4))
+        XCTAssertTrue(warmupBtn.label.hasPrefix("第 4 组"), "Expected working set label before toggle, got: \(warmupBtn.label)")
+        warmupBtn.tap()
+        XCTAssertTrue(warmupBtn.label.hasPrefix("热身组 W"), "Expected warmup label after toggle, got: \(warmupBtn.label)")
+        XCTAssertTrue(wait(app.staticTexts["2/18"].firstMatch, timeout: 4), "Marking set as warmup should exclude it from working target count")
+        warmupBtn.tap()
+        XCTAssertTrue(warmupBtn.label.hasPrefix("第 4 组"), "Expected working set label restored, got: \(warmupBtn.label)")
+        XCTAssertTrue(wait(app.staticTexts["2/19"].firstMatch, timeout: 4), "Restoring working set should restore target count")
+
+        app.buttons["set-check-chest-smith-incline-press-3"].firstMatch.tap()
+        app.buttons["set-check-chest-smith-incline-press-4"].firstMatch.tap()
+        let collapsed = app.buttons["collapsed-exercise-chest-smith-incline-press"].firstMatch
+        XCTAssertTrue(wait(collapsed, timeout: 5), "Completed exercise card should auto-collapse into compact summary row")
+        capture("22-Auto-Collapse-And-Notes")
+
+        // Tap collapsed card to re-expand cleanly
+        collapsed.tap()
+        XCTAssertTrue(wait(app.buttons["set-check-chest-smith-incline-press-4"].firstMatch, timeout: 5))
     }
 
     func testResumeAfterSavingPartialWorkout() {
@@ -298,7 +369,7 @@ final class GymF1reUITests: XCTestCase {
 
     private func verifyShareStyles(_ app: XCUIApplication, full: Bool) {
         let prefix = full ? "Full" : "Partial"
-        let progress = full ? "已练 5 个动作，18 组" : "已练 1 个动作，2 组"
+        let progress = full ? "已练 5 个动作，19 组" : "已练 1 个动作，2 组"
         let styles = [
             ("titan", "液钛"), ("noir", "暗房"), ("club", "火苗社"),
             ("summit", "远山"), ("atlas", "肌理"), ("dusk", "晚风")

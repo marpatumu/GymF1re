@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -107,9 +108,12 @@ struct RestTimerLiveActivity: Widget {
                             statusIcon(finished)
                             Text(state.exerciseName)
                                 .font(.headline.bold())
-                                .lineLimit(2)
+                                .lineLimit(1)
                         }
                         progress(state, finished: finished)
+                        if !finished {
+                            interactiveControls(sessionID: state.sessionID)
+                        }
                     }
                     .padding(.horizontal, 6)
                     .padding(.top, 4)
@@ -170,6 +174,37 @@ struct RestTimerLiveActivity: Widget {
         }
     }
 
+    private func interactiveControls(sessionID: String) -> some View {
+        HStack(spacing: 8) {
+            Button(intent: AdjustRestTimerIntent(deltaSeconds: -15, sessionID: sessionID)) {
+                Text("-15s")
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity, minHeight: 30)
+                    .background(Color.white.opacity(0.14), in: Capsule())
+            }
+            .buttonStyle(.plain)
+
+            Button(intent: AdjustRestTimerIntent(deltaSeconds: 15, sessionID: sessionID)) {
+                Text("+15s")
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .foregroundStyle(LiveEmber.glow)
+                    .frame(maxWidth: .infinity, minHeight: 30)
+                    .background(LiveEmber.ember.opacity(0.24), in: Capsule())
+            }
+            .buttonStyle(.plain)
+
+            Button(intent: StopRestTimerIntent(sessionID: sessionID)) {
+                Text("跳过")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.white.opacity(0.88))
+                    .frame(maxWidth: .infinity, minHeight: 30)
+                    .background(Color.white.opacity(0.12), in: Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
     private func lockScreenBanner(state: GymF1reRestAttributes.ContentState, finished: Bool) -> some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
@@ -187,6 +222,9 @@ struct RestTimerLiveActivity: Widget {
                 RestCountdown(state: state, finished: finished)
             }
             progress(state, finished: finished)
+            if !finished {
+                interactiveControls(sessionID: state.sessionID)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
